@@ -35,6 +35,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
                 || M.match("/v1/payments/**", path) || M.match("/v1/packages/*/purchase", path)
                 || M.match("/v1/membership-plans/*/subscribe", path))) return RateLimiter.CHECKOUT;
         if ("POST".equals(method) && M.match("/v1/uploads", path)) return RateLimiter.UPLOAD;
+        if ("POST".equals(method) && M.match("/v1/business/*/assistant/**", path)) return RateLimiter.ASSISTANT;
         return null;
     }
 

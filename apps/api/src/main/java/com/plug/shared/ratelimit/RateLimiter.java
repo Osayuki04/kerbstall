@@ -25,6 +25,7 @@ public class RateLimiter {
     public static final Limit OTP = new Limit("otp", 5, Duration.ofMinutes(10));
     public static final Limit SEARCH = new Limit("search", 60, Duration.ofMinutes(1));
     public static final Limit CHECKOUT = new Limit("checkout", 20, Duration.ofMinutes(1));
+    public static final Limit ASSISTANT = new Limit("assistant", 10, Duration.ofMinutes(1));
     public static final Limit UPLOAD = new Limit("upload", 30, Duration.ofMinutes(10));
 
     private final RedisClient client;

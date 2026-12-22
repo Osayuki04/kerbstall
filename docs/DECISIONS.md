@@ -86,3 +86,11 @@ Choices made while building Plug where the handoff brief left room. Newest at th
 56. **Staff who only see their own calendar cannot open the client book**, which needs the `all_bookings` permission.
 57. **Location sharing (B42) is one setting per business**, stored on every location row so older per-location reads keep working. With client sharing off, staff tied to a location see only clients who visited that location (plus clients added by hand). Owners and managers always see everyone.
 58. **Staff have an optional job title** ("Junior stylist"). B41's second line is built by the app from the title, the staff member's services and an access label from the API ("own calendar", "all bookings · payouts").
+
+## Assistant
+
+59. **The assistant uses Claude Opus 5.5 (`claude-opus-5-5`) by default**, set by `ANTHROPIC_MODEL`. It runs through the official Java SDK at low effort for short writing (descriptions, reply drafts, the weekly round-up) and medium effort for planning and questions. Server-side refusal fallbacks are on, so a declined request is retried on a fallback model within the same call.
+60. **The model only ever sees facts built by `BusinessFacts` for the business asking**: its own takings, bookings, services, hours, drops, stock and the first names of lapsed regulars. No phone numbers or emails are sent. Customer messages being replied to go inside tags and are marked as data, not instructions.
+61. **The numbers on the weekly card ("£1,180 from 42 bookings, up 12%") are computed, not written by the model.** The model writes only the two or three sentences beneath them. The card's buttons open existing screens (a 10% code for the quiet slot, a message to lapsed regulars); nothing is sent automatically.
+62. **Allowance: 20 assistant requests a day on free and 200 on Pro**, counted per business in its own time zone, plus a burst limit of 10 a minute. The Monday round-up does not count. Every call is logged with its input and output tokens in `assistant_usage`.
+63. **Reply drafts are never sent by the assistant.** The owner edits and sends them from the inbox.
