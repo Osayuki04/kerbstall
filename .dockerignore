@@ -1,0 +1,12 @@
+**/node_modules
+**/.next
+**/.expo
+**/build
+**/.gradle
+**/.env
+**/.env.*
+!**/.env.example
+apps/mobile
+apps/api
+.git
+infra/terraform/.terraform

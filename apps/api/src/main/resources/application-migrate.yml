@@ -1,0 +1,9 @@
+# One-off migration run (the deploy pipeline's "migrate" ECS task): apply Flyway over the direct connection,
+# then exit. No web server, no scheduler, no seed data.
+spring:
+  main:
+    web-application-type: none
+  flyway:
+    enabled: true
+db-scheduler:
+  enabled: false
