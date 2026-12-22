@@ -24,3 +24,5 @@ test-results/
 apps/mobile/ios/
 apps/mobile/android/
 apps/api/bin/
+*.tsbuildinfo
+.maestro/output/
