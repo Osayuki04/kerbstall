@@ -69,7 +69,7 @@ public class MeController {
     }
 
     @GetMapping("/notification-preferences")
-    public Map<String, Boolean> prefs() { return users.notificationPrefs(users.ensureCurrent().id); }
+    public Map<String, Boolean> prefs() { return users.notificationPrefs(users.ensureCurrent().id()); }
 
     public record Pref(@Pattern(regexp = "reminders|orders|messages|offers") String topic,
                        @Pattern(regexp = "push|sms|email|whatsapp") String channel, boolean enabled) {}
