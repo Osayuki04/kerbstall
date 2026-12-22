@@ -119,6 +119,30 @@ public class OrderQueries implements CustomerRelationship {
         return views.many(orders.findByBusinessIdAndGuestPhoneOrderByCreatedAtDesc(businessId, phone), true);
     }
 
+    /** One paid order, for B22 insights: where it came from and whether the customer had ordered before. */
+    public record Visit(String source, boolean returning, int isoWeekday, String who) {}
+
+    @Transactional(readOnly = true)
+    public List<Visit> visits(UUID businessId, String timezone, Instant from, Instant to) {
+        return jdbc.sql("""
+            SELECT o.source,
+                   EXISTS (SELECT 1 FROM orders p
+                           WHERE p.business_id = o.business_id AND p.id <> o.id
+                             AND p.status IN ('paid','preparing','ready','out_for_delivery','completed')
+                             AND p.created_at < o.created_at
+                             AND ((o.customer_id IS NOT NULL AND p.customer_id = o.customer_id)
+                               OR (o.customer_id IS NULL AND o.guest_phone IS NOT NULL AND p.guest_phone = o.guest_phone))) AS returning,
+                   extract(isodow FROM o.created_at AT TIME ZONE :tz)::int AS dow,
+                   COALESCE(o.customer_id::text, o.guest_phone, o.id::text) AS who
+            FROM orders o
+            WHERE o.business_id = :b AND o.status IN ('paid','preparing','ready','out_for_delivery','completed')
+              AND o.created_at >= :f AND o.created_at < :t""")
+            .param("b", businessId).param("tz", timezone)
+            .param("f", java.sql.Timestamp.from(from)).param("t", java.sql.Timestamp.from(to))
+            .query((rs, i) -> new Visit(rs.getString("source"), rs.getBoolean("returning"), rs.getInt("dow"), rs.getString("who")))
+            .list();
+    }
+
     /** B22 insights and the weekly summary. */
     @Transactional(readOnly = true)
     public OrderStats stats(UUID businessId, Instant from, Instant to) {

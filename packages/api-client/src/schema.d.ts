@@ -994,6 +994,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/business/{businessId}/insights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Bookings, repeat clients, busiest days and where bookings come from (B22). period=week|month|year */
+        get: operations["insights"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/business/{businessId}/locations": {
         parameters: {
             query?: never;
@@ -3768,6 +3785,49 @@ export interface components {
             messages?: components["schemas"]["InboxServiceMessageView"][];
             /** Format: date-time */
             nextBefore?: string;
+        };
+        InsightsServiceDay: {
+            /** Format: int32 */
+            count?: number;
+            key?: string;
+            label?: string;
+        };
+        InsightsServiceInsights: {
+            /** Format: int32 */
+            bookings?: number;
+            /** Format: int32 */
+            bookingsChange?: number;
+            busiestDay?: string;
+            busiestDays?: components["schemas"]["InsightsServiceDay"][];
+            currency?: string;
+            /** Format: date */
+            from?: string;
+            /** Format: int32 */
+            orders?: number;
+            /** Format: int32 */
+            ordersChange?: number;
+            period?: string;
+            periodLabel?: string;
+            previousLabel?: string;
+            /** Format: int64 */
+            previousTakings?: number;
+            /** Format: int32 */
+            repeatChangePoints?: number;
+            /** Format: int32 */
+            repeatPercent?: number;
+            sources?: components["schemas"]["InsightsServiceSource"][];
+            /** Format: int64 */
+            takings?: number;
+            /** Format: date */
+            to?: string;
+        };
+        InsightsServiceSource: {
+            /** Format: int32 */
+            count?: number;
+            key?: string;
+            label?: string;
+            /** Format: int32 */
+            percent?: number;
         };
         InventoryControllerAdjust: {
             /** Format: int32 */
@@ -6678,6 +6738,30 @@ export interface operations {
                     "application/json": {
                         [key: string]: number;
                     };
+                };
+            };
+        };
+    };
+    insights: {
+        parameters: {
+            query?: {
+                period?: string;
+            };
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InsightsServiceInsights"];
                 };
             };
         };

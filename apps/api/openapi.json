@@ -2560,6 +2560,109 @@
           }
         }
       },
+      "InsightsServiceDay" : {
+        "properties" : {
+          "count" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "key" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          }
+        }
+      },
+      "InsightsServiceInsights" : {
+        "properties" : {
+          "bookings" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "bookingsChange" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "busiestDay" : {
+            "type" : "string"
+          },
+          "busiestDays" : {
+            "items" : {
+              "$ref" : "#/components/schemas/InsightsServiceDay"
+            },
+            "type" : "array"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "from" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "orders" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "ordersChange" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "period" : {
+            "type" : "string"
+          },
+          "periodLabel" : {
+            "type" : "string"
+          },
+          "previousLabel" : {
+            "type" : "string"
+          },
+          "previousTakings" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "repeatChangePoints" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "repeatPercent" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "sources" : {
+            "items" : {
+              "$ref" : "#/components/schemas/InsightsServiceSource"
+            },
+            "type" : "array"
+          },
+          "takings" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "to" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }
+      },
+      "InsightsServiceSource" : {
+        "properties" : {
+          "count" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "key" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "percent" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }
+      },
       "InventoryControllerAdjust" : {
         "properties" : {
           "delta" : {
@@ -8131,6 +8234,42 @@
           }
         },
         "tags" : [ "Messaging" ]
+      }
+    },
+    "/v1/business/{businessId}/insights" : {
+      "get" : {
+        "operationId" : "insights",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "businessId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "period",
+          "required" : false,
+          "schema" : {
+            "default" : "month",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/InsightsServiceInsights"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Bookings, repeat clients, busiest days and where bookings come from (B22). period=week|month|year",
+        "tags" : [ "Assistant" ]
       }
     },
     "/v1/business/{businessId}/locations" : {
