@@ -1,9 +1,47 @@
 {
-  "cli": { "version": ">= 16.0.0", "appVersionSource": "remote" },
-  "build": {
-    "development": { "developmentClient": true, "distribution": "internal", "env": { "APP_ENV": "development" } },
-    "staging": { "distribution": "internal", "channel": "staging", "env": { "APP_ENV": "staging" } },
-    "production": { "channel": "production", "autoIncrement": true, "env": { "APP_ENV": "production" } }
+  "cli": {
+    "version": ">= 16.0.0",
+    "appVersionSource": "remote"
   },
-  "submit": { "production": {} }
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "env": {
+        "APP_ENV": "development"
+      }
+    },
+    "staging": {
+      "distribution": "internal",
+      "channel": "staging",
+      "env": {
+        "APP_ENV": "staging"
+      }
+    },
+    "production": {
+      "channel": "production",
+      "autoIncrement": true,
+      "env": {
+        "APP_ENV": "production"
+      }
+    },
+    "e2e": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "ios": {
+        "simulator": true
+      },
+      "env": {
+        "APP_ENV": "e2e",
+        "EXPO_PUBLIC_API_URL": "http://10.0.2.2:8080",
+        "EXPO_PUBLIC_WEB_URL": "http://10.0.2.2:3000",
+        "EXPO_PUBLIC_AUTH_MODE": "dev"
+      }
+    }
+  },
+  "submit": {
+    "production": {}
+  }
 }

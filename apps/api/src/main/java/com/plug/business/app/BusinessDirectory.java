@@ -8,7 +8,6 @@ import com.plug.business.domain.OpeningHours;
 import com.plug.business.domain.OpeningHoursRepository;
 import com.plug.business.domain.Staff;
 import com.plug.business.domain.StaffRepository;
-import com.plug.business.domain.TimeOff;
 import com.plug.business.domain.TimeOffRepository;
 import com.plug.shared.error.ApiException;
 import java.math.BigDecimal;
