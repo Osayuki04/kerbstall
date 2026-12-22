@@ -129,6 +129,41 @@ public class BookingQueries implements CustomerRelationship {
             .list();
     }
 
+    /** One row per client (app customer, or walk-in guest by phone) for the CRM (B15, B34). */
+    public record Activity(UUID customerId, String guestPhone, String guestName, int visits, int noShows, long spend,
+                           Instant lastVisit, Instant nextVisit) {}
+
+    public List<Activity> clientActivity(UUID businessId) {
+        return jdbc.sql("""
+            SELECT customer_id, CASE WHEN customer_id IS NULL THEN guest_phone END AS phone, max(guest_name) AS guest_name,
+                   count(*) FILTER (WHERE status = 'completed') AS visits,
+                   count(*) FILTER (WHERE status = 'no_show') AS no_shows,
+                   coalesce(sum(price - discount) FILTER (WHERE status = 'completed'), 0) AS spend,
+                   max(start_at) FILTER (WHERE status = 'completed') AS last_visit,
+                   min(start_at) FILTER (WHERE status = 'confirmed' AND start_at > now()) AS next_visit
+            FROM appointment
+            WHERE business_id = :b AND (customer_id IS NOT NULL OR guest_phone IS NOT NULL)
+            GROUP BY 1, 2""")
+            .param("b", businessId)
+            .query((rs, i) -> new Activity(rs.getObject("customer_id", UUID.class), rs.getString("phone"), rs.getString("guest_name"),
+                rs.getInt("visits"), rs.getInt("no_shows"), rs.getLong("spend"), instant(rs.getTimestamp("last_visit")),
+                instant(rs.getTimestamp("next_visit"))))
+            .list();
+    }
+
+    /** Who a booking was for and where it came from, for the CRM and story-link counters. */
+    public record Attribution(UUID id, UUID businessId, UUID customerId, String guestName, String guestPhone, UUID storyLinkId, long value) {}
+
+    public Optional<Attribution> attribution(UUID appointmentId) {
+        return appointments.findById(appointmentId)
+            .map(a -> new Attribution(a.id, a.businessId, a.customerId, a.guestName, a.guestPhone, a.storyLinkId, a.total()));
+    }
+
+    /** Walk-in history for a client without the app. */
+    public List<BookingViews.BookingView> historyForPhone(UUID businessId, String phone) {
+        return views.many(appointments.findByBusinessIdAndGuestPhoneOrderByStartAtDesc(businessId, phone), true);
+    }
+
     public List<BookingViews.BookingView> history(UUID businessId, UUID customerId) {
         return views.many(appointments.findByBusinessIdAndCustomerIdOrderByStartAtDesc(businessId, customerId), true);
     }

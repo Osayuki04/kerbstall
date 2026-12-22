@@ -17,6 +17,7 @@ public interface OrderRepository extends JpaRepository<Order, UUID> {
     List<Order> findByCustomerIdOrderByCreatedAtDesc(UUID customerId);
 
     List<Order> findByBusinessIdAndCustomerIdOrderByCreatedAtDesc(UUID businessId, UUID customerId);
+    List<Order> findByBusinessIdAndGuestPhoneOrderByCreatedAtDesc(UUID businessId, String guestPhone);
 
     @Query("select o from Order o where o.businessId = :businessId and o.status in :statuses and (:dropId is null or o.dropId = :dropId) order by o.createdAt")
     List<Order> board(UUID businessId, Collection<Order.Status> statuses, UUID dropId);

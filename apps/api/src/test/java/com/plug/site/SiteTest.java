@@ -1,0 +1,144 @@
+package com.plug.site;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import com.plug.Fixtures;
+import com.plug.IntegrationTest;
+import com.plug.booking.app.BookingService;
+import com.plug.ordering.app.OrderService;
+import com.plug.shared.error.ApiException;
+import com.plug.shared.events.Events;
+import com.plug.site.app.ClientService;
+import com.plug.site.app.SiteService;
+import com.plug.site.app.StoryLinkService;
+import java.util.List;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+
+class SiteTest extends IntegrationTest {
+    @Autowired Fixtures fx;
+    @Autowired SiteService sites;
+    @Autowired StoryLinkService links;
+    @Autowired ClientService clients;
+    @Autowired OrderService orders;
+    @Autowired BookingService bookings;
+
+    private String slug(UUID businessId) {
+        return fx.jdbc().sql("SELECT slug FROM business WHERE id = ?").param(businessId).query(String.class).single();
+    }
+
+    @Test
+    void storyLinkCountsClicksAndEachOrderOnce() {
+        var shop = fx.liveBusiness("food");
+        fx.jdbc().sql("UPDATE business SET cash_enabled = true WHERE id = ?").param(shop.businessId()).update();
+        UUID jollof = fx.product(shop.businessId(), "food", "Jollof", 1200, false);
+        var drop = fx.liveDrop(shop, jollof, 6, 10);
+
+        var card = links.dropStory(shop.businessId(), drop.dropId(), "menu", null, "snapchat");
+        assertThat(card.line()).isEqualTo("6 plates left · order by 2pm");
+        assertThat(card.linkLabel()).endsWith("/" + slug(shop.businessId()));
+        assertThat(links.dropStory(shop.businessId(), drop.dropId(), "menu", null, "snapchat").code()).isEqualTo(card.code());
+
+        var opened = links.open(card.code(), true);
+        assertThat(opened.path()).isEqualTo("/" + slug(shop.businessId()) + "/drops/" + drop.dropId() + "?ref=" + card.code());
+        links.open(card.code(), false);
+
+        var order = orders.place(new OrderService.PlaceOrder(fx.customer(), shop.businessId(), drop.dropId(), drop.slotId(), "collection", null,
+            List.of(new OrderService.LineInput(jollof, null, List.of(), 2)), null, null, true, "story_link", opened.linkId(), null));
+        links.on(new Events.OrderPaid(order.order().id(), shop.businessId(), null, 2400, "GBP")); // delivered twice
+
+        var stats = links.list(shop.businessId()).getFirst();
+        assertThat(stats.clicks()).isEqualTo(1);
+        assertThat(stats.orders()).isEqualTo(1);
+        assertThat(stats.revenue()).isEqualTo(2400);
+        assertThat(stats.revenueLabel()).isEqualTo("£24");
+    }
+
+    @Test
+    void customDomainsArePro_onlyAndGoLiveAfterTheCheck() {
+        var shop = fx.liveBusiness("service");
+        String domain = "ivy" + UUID.randomUUID().toString().substring(0, 8) + ".co.uk";
+        assertThatThrownBy(() -> sites.connectDomain(shop.businessId(), domain)).isInstanceOf(ApiException.class);
+        assertThatThrownBy(() -> sites.update(shop.businessId(), new SiteService.SiteUpdate(null, "#123456", null, null, null, null)))
+            .isInstanceOf(ApiException.class);
+
+        fx.jdbc().sql("UPDATE business SET plan = 'pro' WHERE id = ?").param(shop.businessId()).update();
+        var pending = sites.connectDomain(shop.businessId(), "https://" + domain.toUpperCase() + "/");
+        assertThat(pending.domain().domain()).isEqualTo(domain);
+        assertThat(pending.domain().status()).isEqualTo("pending");
+        assertThat(pending.domain().records()).extracting(r -> r.type()).contains("CNAME", "TXT");
+        assertThat(sites.slugForHost(domain)).isEmpty();
+
+        // The poll skips domains checked in the last two minutes.
+        assertThat(sites.pollPending()).isZero();
+        fx.jdbc().sql("UPDATE site SET domain_checked_at = now() - interval '5 minutes' WHERE business_id = ?").param(shop.businessId()).update();
+        assertThat(sites.pollPending()).isGreaterThanOrEqualTo(1);
+        var site = sites.view(shop.businessId());
+        assertThat(site.domain().status()).isEqualTo("active");
+        assertThat(site.url()).isEqualTo("https://" + domain);
+        assertThat(sites.slugForHost("www." + domain + ":443")).contains(slug(shop.businessId()));
+
+        var other = fx.liveBusiness("service");
+        fx.jdbc().sql("UPDATE business SET plan = 'pro' WHERE id = ?").param(other.businessId()).update();
+        assertThatThrownBy(() -> sites.connectDomain(other.businessId(), domain))
+            .isInstanceOfSatisfying(ApiException.class, e -> assertThat(e.code()).isEqualTo("domain-taken"));
+
+        var failing = sites.connectDomain(other.businessId(), "broken.invalid");
+        assertThat(sites.checkDomain(other.businessId()).domain().status()).isEqualTo("failed");
+        assertThat(failing.domain().records()).isNotEmpty();
+
+        var updated = sites.update(shop.businessId(), new SiteService.SiteUpdate("evening", "#123456", false, "Braids in the Jewellery Quarter",
+            List.of(new SiteService.Section("hero", true), new SiteService.Section("services", true), new SiteService.Section("gallery", false)), null));
+        assertThat(updated.theme()).isEqualTo("evening");
+        assertThat(updated.brandColourName()).isEqualTo("Custom");
+        assertThat(updated.showPoweredBy()).isFalse();
+        assertThat(sites.publicSite(slug(shop.businessId())).sections()).containsExactly("hero", "services");
+    }
+
+    @Test
+    void walkInsAndAppCustomersBecomeOneClient() {
+        var shop = fx.liveBusiness("service");
+        UUID service = fx.service(shop.businessId(), 60, 3500, 0);
+        fx.jdbc().sql("UPDATE business SET cash_enabled = true WHERE id = ?").param(shop.businessId()).update();
+        String phone = fx.jdbc().sql("SELECT '+4477' || lpad((floor(random() * 99999999))::int::text, 8, '0')").query(String.class).single();
+        String local = "0" + phone.substring(3);
+
+        var walkIn = bookings.addManual(new BookingService.ManualBooking(shop.businessId(), service, shop.staffId(), Fixtures.tomorrowAt(9),
+            List.of(), null, "Maya Johnson", local.substring(0, 5) + " " + local.substring(5), null, null));
+        bookings.complete(shop.businessId(), walkIn.id());
+
+        var book = clients.list(shop.businessId(), "all", null);
+        assertThat(book.clients()).hasSize(1);
+        var maya = book.clients().getFirst();
+        assertThat(maya.name()).isEqualTo("Maya Johnson");
+        assertThat(maya.subtitle()).startsWith("1 visit · Last: ");
+        assertThat(maya.spendLabel()).isEqualTo("£35");
+
+        // Later she downloads the app with the same number and books again.
+        UUID customer = UUID.randomUUID();
+        fx.jdbc().sql("INSERT INTO app_user (id, phone, name) VALUES (?, ?, 'Maya J')").params(customer, phone).update();
+        bookings.book(new BookingService.BookRequest(customer, shop.businessId(), service, shop.staffId(), Fixtures.tomorrowAt(11),
+            List.of(), null, null, null, true, "marketplace", null, null));
+
+        book = clients.list(shop.businessId(), "all", null);
+        assertThat(book.clients()).hasSize(1);
+        assertThat(book.clients().getFirst().customerId()).isEqualTo(customer);
+        assertThat(book.clients().getFirst().subtitle()).startsWith("1 visit · Next: tomorrow 11am");
+        assertThat(clients.list(shop.businessId(), "all", local.substring(1, 7)).clients()).hasSize(1);
+        assertThat(clients.list(shop.businessId(), "regulars", null).clients()).isEmpty();
+
+        var profile = clients.update(shop.businessId(), maya.id(), new ClientService.ClientUpdate(null, null, null,
+            "Sensitive scalp, keep the front light.", List.of("Prefers size small")));
+        assertThat(profile.notes()).isEqualTo("Sensitive scalp, keep the front light.");
+        assertThat(profile.tags()).contains("New", "Prefers size small");
+        assertThat(profile.history()).hasSize(2);
+        assertThat(profile.history()).extracting(ClientService.HistoryItem::status).containsExactly("upcoming", "unpaid"); // cash not recorded yet
+        assertThat(profile.since()).startsWith("Client since ");
+
+        assertThatThrownBy(() -> clients.create(shop.businessId(), new ClientService.NewClient("Someone", local, null, null)))
+            .isInstanceOfSatisfying(ApiException.class, e -> assertThat(e.code()).isEqualTo("client-exists"));
+        assertThatThrownBy(() -> clients.delete(shop.businessId(), maya.id())).isInstanceOf(ApiException.class);
+    }
+}

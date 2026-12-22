@@ -338,7 +338,10 @@ public class BookingService {
         a.staffId = staff.id();
         a.customerId = m.customerId();
         a.guestName = m.guestName();
-        a.guestPhone = m.guestPhone();
+        if (m.customerId() == null && m.guestPhone() != null && !m.guestPhone().isBlank()) {
+            a.guestPhone = com.plug.shared.text.Phones.normalise(m.guestPhone(), directory.get(m.businessId()).country());
+            if (a.guestPhone == null) throw ApiException.badRequest("bad-phone", "Check the phone number");
+        }
         a.serviceId = m.serviceId();
         a.addons = addons.stream().<Map<String, Object>>map(x -> Map.of("id", x.id().toString(), "name", x.name(), "price", x.price(), "durationMin", x.durationMin())).toList();
         a.startAt = m.start();
