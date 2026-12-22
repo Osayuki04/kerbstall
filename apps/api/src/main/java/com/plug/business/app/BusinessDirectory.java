@@ -176,6 +176,12 @@ public class BusinessDirectory {
         return hours.findByLocationIdOrderByWeekdayAscStartTimeAsc(locationId).stream().map(h -> new Shift(h.weekday, h.startTime, h.endTime)).toList();
     }
 
+    /** A team member's own working hours; empty means they work the location's opening hours. */
+    public List<Shift> staffHours(UUID businessId, UUID staffId) {
+        staff.findById(staffId).filter(s -> s.businessId.equals(businessId)).orElseThrow(() -> ApiException.notFound("Staff member"));
+        return hours.findByStaffIdOrderByWeekdayAscStartTimeAsc(staffId).stream().map(h -> new Shift(h.weekday, h.startTime, h.endTime)).toList();
+    }
+
     static BusinessInfo info(Business b) {
         return new BusinessInfo(b.id, b.ownerId, b.slug, b.name, b.type.name(), b.setup.name(), List.copyOf(b.categories), b.bio,
             b.phone, b.email, b.instagram, b.country, b.currency, b.timezone, b.status.name(), b.plan.name(), b.effectiveTabs(),

@@ -10523,6 +10523,43 @@
       }
     },
     "/v1/business/{businessId}/staff/{staffId}/hours" : {
+      "get" : {
+        "operationId" : "staffHours",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "businessId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "staffId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/BusinessDirectoryShift"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "A team member's working hours (B41). Empty: they work the location's opening hours.",
+        "tags" : [ "Team and locations" ]
+      },
       "put" : {
         "operationId" : "setStaffHours",
         "parameters" : [ {

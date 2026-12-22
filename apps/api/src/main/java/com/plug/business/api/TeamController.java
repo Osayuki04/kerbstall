@@ -140,6 +140,13 @@ public class TeamController {
         return businesses.setLocationHours(businessId, locationId, rows.stream().map(h -> new BusinessService.HoursInput(h.weekday(), h.start(), h.end())).toList());
     }
 
+    @GetMapping("/v1/business/{businessId}/staff/{staffId}/hours")
+    @PreAuthorize("@access.can(#businessId, 'member')")
+    @Operation(summary = "A team member's working hours (B41). Empty: they work the location's opening hours.")
+    public List<BusinessDirectory.Shift> staffHours(@PathVariable UUID businessId, @PathVariable UUID staffId) {
+        return directory.staffHours(businessId, staffId);
+    }
+
     @PutMapping("/v1/business/{businessId}/staff/{staffId}/hours")
     @PreAuthorize("@access.can(#businessId, 'owner')")
     public List<BusinessDirectory.Shift> setStaffHours(@PathVariable UUID businessId, @PathVariable UUID staffId,

@@ -1748,7 +1748,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** A team member's working hours (B41). Empty: they work the location's opening hours. */
+        get: operations["staffHours"];
         put: operations["setStaffHours"];
         post?: never;
         delete?: never;
@@ -8318,6 +8319,29 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StaffServiceStaffView"];
+                };
+            };
+        };
+    };
+    staffHours: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+                staffId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BusinessDirectoryShift"][];
                 };
             };
         };
