@@ -28,7 +28,7 @@ class IdentityWebhookController {
 
     private ResponseEntity<Void> handle(String provider, String body, Map<String, String> headers) {
         try {
-            verifications.applyProviderWebhook(provider, body, headers);
+            verifications.applyProviderWebhook(provider, body, com.plug.shared.web.Headers.lower(headers));
             return ResponseEntity.ok().build();
         } catch (SecurityException e) {
             return ResponseEntity.badRequest().build();

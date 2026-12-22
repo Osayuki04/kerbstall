@@ -46,7 +46,11 @@ public class UserService implements RoleLookup {
 
     /** Creates the app_user row for a Supabase user on first contact. */
     @Transactional
-    public User ensureCurrent() {
+    public UserContact ensureCurrent() {
+        return toContact(ensureCurrentUser());
+    }
+
+    private User ensureCurrentUser() {
         UUID id = CurrentUser.id();
         return users.findById(id).orElseGet(() -> {
             User u = new User();
@@ -62,14 +66,14 @@ public class UserService implements RoleLookup {
 
     @Transactional
     public MeView me() {
-        User u = ensureCurrent();
+        User u = ensureCurrentUser();
         if (u.deletedAt != null) throw ApiException.forbidden("This account was deleted");
         return view(u);
     }
 
     @Transactional
     public MeView update(ProfileUpdate p) {
-        User u = ensureCurrent();
+        User u = ensureCurrentUser();
         if (p.name() != null) u.name = p.name().trim();
         if (p.email() != null) u.email = p.email().isBlank() ? null : p.email().trim().toLowerCase();
         if (p.avatarUrl() != null) u.avatarUrl = p.avatarUrl();
@@ -86,12 +90,12 @@ public class UserService implements RoleLookup {
 
     public Optional<UserContact> contact(UUID id) {
         return users.findById(id).filter(u -> u.deletedAt == null)
-            .map(u -> new UserContact(u.id, u.name, u.firstName(), u.phone, u.email, u.country, u.avatarUrl));
+            .map(UserService::toContact);
     }
 
     public Map<UUID, UserContact> contacts(java.util.Collection<UUID> ids) {
         Map<UUID, UserContact> out = new LinkedHashMap<>();
-        users.findAllById(ids).forEach(u -> out.put(u.id, new UserContact(u.id, u.name, u.firstName(), u.phone, u.email, u.country, u.avatarUrl)));
+        users.findAllById(ids).forEach(u -> out.put(u.id, toContact(u)));
         return out;
     }
 
@@ -213,5 +217,9 @@ public class UserService implements RoleLookup {
             jdbc.sql("DELETE FROM device_token WHERE user_id = :u").param("u", userId).update();
             jdbc.sql("DELETE FROM notification_pref WHERE user_id = :u").param("u", userId).update();
         }
+    }
+
+    private static UserContact toContact(User u) {
+        return new UserContact(u.id, u.name, u.firstName(), u.phone, u.email, u.country, u.avatarUrl);
     }
 }

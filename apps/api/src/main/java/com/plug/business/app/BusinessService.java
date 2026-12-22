@@ -82,9 +82,9 @@ public class BusinessService {
     @Transactional
     public BusinessDirectory.BusinessInfo create(CreateBusiness c) {
         var me = users.ensureCurrent();
-        Country country = Country.of(c.country() == null ? me.country : c.country());
+        Country country = Country.of(c.country() == null ? me.country() : c.country());
         Business b = new Business();
-        b.ownerId = me.id;
+        b.ownerId = me.id();
         b.name = c.name().trim();
         b.type = Business.Type.valueOf(c.type());
         if (c.setup() != null) b.setup = Business.Setup.valueOf(c.setup());
@@ -92,25 +92,25 @@ public class BusinessService {
         b.country = country.name();
         b.currency = country.currency;
         b.timezone = country.zone.getId();
-        b.phone = c.phone() != null ? c.phone() : me.phone;
-        b.email = c.email() != null ? c.email().toLowerCase() : me.email;
+        b.phone = c.phone() != null ? c.phone() : me.phone();
+        b.email = c.email() != null ? c.email().toLowerCase() : me.email();
         b.slug = c.slug() != null ? validSlug(c.slug()) : uniqueSlug(b.name);
         businesses.saveAndFlush(b);
 
         Staff owner = new Staff();
         owner.businessId = b.id;
-        owner.userId = me.id;
-        owner.displayName = me.name != null ? me.name : b.name;
+        owner.userId = me.id();
+        owner.displayName = me.name() != null ? me.name() : b.name;
         owner.role = Staff.Role.owner;
         owner.permissions = new HashMap<>(Map.of("own_calendar", true, "all_bookings", true, "payouts", true, "edit_services", true));
         staff.save(owner);
 
-        users.addRole(me.id, "business_owner");
+        users.addRole(me.id(), "business_owner");
         users.update(new UserService.ProfileUpdate(null, null, null, null, null, null, null, null, "business"));
         // Signing in with phone OTP already proved the phone number.
-        if (me.phone != null) verifications.approveAutomatically(me.id, b.id, "phone", "supabase");
-        events.publishEvent(new Events.BusinessCreated(b.id, me.id, b.type.name()));
-        access.evict(b.id, me.id);
+        if (me.phone() != null) verifications.approveAutomatically(me.id(), b.id, "phone", "supabase");
+        events.publishEvent(new Events.BusinessCreated(b.id, me.id(), b.type.name()));
+        access.evict(b.id, me.id());
         return BusinessDirectory.info(b);
     }
 

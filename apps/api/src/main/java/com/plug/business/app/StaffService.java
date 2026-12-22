@@ -97,14 +97,14 @@ public class StaffService {
         if (inv.expiresAt.isBefore(Instant.now())) throw ApiException.unprocessable("invite-expired", "This invite has expired. Ask for a new one.");
         var me = users.ensureCurrent();
         Staff s = staff.findById(inv.staffId).orElseThrow(() -> ApiException.notFound("Invite"));
-        if (staff.findByBusinessIdAndUserId(s.businessId, me.id).isPresent()) {
+        if (staff.findByBusinessIdAndUserId(s.businessId, me.id()).isPresent()) {
             throw ApiException.conflict("already-member", "You are already on this team");
         }
-        s.userId = me.id;
-        if (me.name != null && (s.displayName == null || s.displayName.isBlank())) s.displayName = me.name;
+        s.userId = me.id();
+        if (me.name() != null && (s.displayName == null || s.displayName.isBlank())) s.displayName = me.name();
         inv.acceptedAt = Instant.now();
-        users.addRole(me.id, "staff");
-        access.evict(s.businessId, me.id);
+        users.addRole(me.id(), "staff");
+        access.evict(s.businessId, me.id());
         return view(s);
     }
 

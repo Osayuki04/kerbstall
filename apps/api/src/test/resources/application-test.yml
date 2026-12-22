@@ -1,0 +1,7 @@
+# Tests call jobs directly, so the background scheduler stays off and cannot race them.
+db-scheduler:
+  enabled: false
+logging:
+  level:
+    root: WARN
+    com.plug: INFO
