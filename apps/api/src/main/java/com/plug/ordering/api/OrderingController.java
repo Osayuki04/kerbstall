@@ -24,6 +24,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -115,6 +116,16 @@ public class OrderingController {
     @PreAuthorize("@access.can(#businessId, 'edit_services')")
     public DropService.DropView updateDrop(@PathVariable UUID businessId, @PathVariable UUID dropId, @RequestBody DropService.DropInput in) {
         return drops.update(businessId, dropId, in);
+    }
+
+    public record SlotCap(@jakarta.validation.constraints.Min(1) int maxOrders) {}
+
+    @PutMapping("/v1/business/{businessId}/drops/{dropId}/slots/{slotId}")
+    @PreAuthorize("@access.can(#businessId, 'edit_services')")
+    @Operation(summary = "Change how many orders a slot takes (B26); never below what is already booked")
+    public DropService.DropView setSlotCap(@PathVariable UUID businessId, @PathVariable UUID dropId, @PathVariable UUID slotId,
+                                           @jakarta.validation.Valid @RequestBody SlotCap in) {
+        return drops.setSlotCap(businessId, dropId, slotId, in.maxOrders());
     }
 
     @PostMapping("/v1/business/{businessId}/drops/{dropId}/publish")

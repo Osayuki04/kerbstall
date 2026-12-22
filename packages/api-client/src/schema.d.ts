@@ -978,6 +978,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/business/{businessId}/drops/{dropId}/slots/{slotId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change how many orders a slot takes (B26); never below what is already booked */
+        put: operations["setSlotCap"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/business/{businessId}/drops/{dropId}/story": {
         parameters: {
             query?: never;
@@ -4241,6 +4258,10 @@ export interface components {
             amount?: number;
             reason?: string;
         };
+        OrderingControllerSlotCap: {
+            /** Format: int32 */
+            maxOrders?: number;
+        };
         PaymentProviderBank: {
             code?: string;
             name?: string;
@@ -6741,6 +6762,34 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DropServiceDropView"];
+                };
+            };
+        };
+    };
+    setSlotCap: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+                dropId: string;
+                slotId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderingControllerSlotCap"];
+            };
+        };
         responses: {
             /** @description OK */
             200: {

@@ -195,6 +195,18 @@ public class DropService {
         }
     }
 
+    /** Cap a slot. Orders already taken stay; the cap can come down to them and no further. */
+    @Transactional
+    public DropView setSlotCap(UUID businessId, UUID dropId, UUID slotId, int maxOrders) {
+        FoodDrop d = owned(businessId, dropId);
+        if (d.status == FoodDrop.Status.closed) throw ApiException.conflict("drop-closed", "This drop has finished");
+        if (slots.findById(slotId).filter(f -> f.dropId.equals(d.id)).isEmpty()) throw ApiException.notFound("Slot");
+        int n = jdbc.sql("UPDATE fulfilment_slot SET max_orders = :m WHERE id = :id AND orders_count <= :m")
+            .param("m", Math.max(1, maxOrders)).param("id", slotId).update();
+        if (n == 0) throw ApiException.conflict("slot-booked", "More orders than that are already booked in this slot");
+        return view(d, true);
+    }
+
     @Transactional
     public DropView publish(UUID businessId, UUID dropId) {
         FoodDrop d = owned(businessId, dropId);

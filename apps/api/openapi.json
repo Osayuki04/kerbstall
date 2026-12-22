@@ -3653,6 +3653,15 @@
           }
         }
       },
+      "OrderingControllerSlotCap" : {
+        "properties" : {
+          "maxOrders" : {
+            "format" : "int32",
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        }
+      },
       "PaymentProviderBank" : {
         "properties" : {
           "code" : {
@@ -8197,6 +8206,60 @@
           }
         },
         "summary" : "Put the drop live; followers are told",
+        "tags" : [ "Ordering" ]
+      }
+    },
+    "/v1/business/{businessId}/drops/{dropId}/slots/{slotId}" : {
+      "put" : {
+        "operationId" : "setSlotCap",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "businessId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "dropId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "slotId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OrderingControllerSlotCap"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DropServiceDropView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Change how many orders a slot takes (B26); never below what is already booked",
         "tags" : [ "Ordering" ]
       }
     },
