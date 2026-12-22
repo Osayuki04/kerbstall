@@ -1,0 +1,56 @@
+package com.plug.shared.ratelimit;
+
+import io.github.bucket4j.Bandwidth;
+import io.github.bucket4j.BucketConfiguration;
+import io.github.bucket4j.ConsumptionProbe;
+import io.github.bucket4j.distributed.ExpirationAfterWriteStrategy;
+import io.github.bucket4j.distributed.proxy.ProxyManager;
+import io.github.bucket4j.redis.lettuce.Bucket4jLettuce;
+import io.lettuce.core.RedisClient;
+import io.lettuce.core.api.StatefulRedisConnection;
+import io.lettuce.core.codec.ByteArrayCodec;
+import io.lettuce.core.codec.RedisCodec;
+import io.lettuce.core.codec.StringCodec;
+import jakarta.annotation.PreDestroy;
+import java.time.Duration;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+/** Token buckets stored in Redis (Bucket4j), shared by every API instance. */
+@Component
+public class RateLimiter {
+
+    public record Limit(String name, long capacity, Duration period) {}
+
+    public static final Limit OTP = new Limit("otp", 5, Duration.ofMinutes(10));
+    public static final Limit SEARCH = new Limit("search", 60, Duration.ofMinutes(1));
+    public static final Limit CHECKOUT = new Limit("checkout", 20, Duration.ofMinutes(1));
+    public static final Limit UPLOAD = new Limit("upload", 30, Duration.ofMinutes(10));
+
+    private final RedisClient client;
+    private final StatefulRedisConnection<String, byte[]> connection;
+    private final ProxyManager<String> proxy;
+
+    public RateLimiter(@Value("${spring.data.redis.url}") String redisUrl) {
+        this.client = RedisClient.create(redisUrl);
+        this.connection = client.connect(RedisCodec.of(StringCodec.UTF8, ByteArrayCodec.INSTANCE));
+        this.proxy = Bucket4jLettuce.casBasedBuilder(connection)
+            .expirationAfterWrite(ExpirationAfterWriteStrategy.basedOnTimeForRefillingBucketUpToMax(Duration.ofMinutes(10)))
+            .build();
+    }
+
+    /** @return seconds to wait, or 0 when the call is allowed. */
+    public long tryConsume(Limit limit, String subject) {
+        BucketConfiguration cfg = BucketConfiguration.builder()
+            .addLimit(Bandwidth.builder().capacity(limit.capacity()).refillGreedy(limit.capacity(), limit.period()).build())
+            .build();
+        ConsumptionProbe probe = proxy.builder().build("rl:" + limit.name() + ":" + subject, () -> cfg).tryConsumeAndReturnRemaining(1);
+        return probe.isConsumed() ? 0 : Math.max(1, Duration.ofNanos(probe.getNanosToWaitForRefill()).toSeconds());
+    }
+
+    @PreDestroy
+    void close() {
+        connection.close();
+        client.shutdown();
+    }
+}

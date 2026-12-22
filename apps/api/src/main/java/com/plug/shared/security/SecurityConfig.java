@@ -1,0 +1,108 @@
+package com.plug.shared.security;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.plug.shared.error.ProblemHandler;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.core.convert.converter.Converter;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.AbstractAuthenticationToken;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
+import org.springframework.security.oauth2.core.OAuth2TokenValidator;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.JwtValidators;
+import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+/**
+ * Supabase JWTs are validated as an OAuth2 resource server against Supabase's JWKS.
+ * Roles come from the app database (see {@link RoleLookup}), not from the token, so a role change applies at once.
+ */
+@Configuration
+@EnableMethodSecurity
+public class SecurityConfig {
+
+    /** Paths anyone may call. Everything else needs a valid token. */
+    static final String[] PUBLIC_GET = {
+        "/v1/public/**", "/v1/search/**", "/v1/feed/**", "/v1/businesses/**", "/v1/drops/**", "/v1/s/**",
+        "/v1/sites/**", "/v1/categories",
+    };
+    static final String[] PUBLIC_ANY = {
+        "/v1/webhooks/**", "/v1/guest/**", "/v1/dev/**", "/.well-known/jwks.json",
+        "/actuator/health/**", "/actuator/info", "/actuator/prometheus",
+        "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html",
+    };
+
+    @Bean
+    SecurityFilterChain api(HttpSecurity http, PlugSecurityProperties props, RoleLookup roles, ObjectMapper mapper) throws Exception {
+        http.csrf(c -> c.disable())
+            .cors(c -> c.configurationSource(cors(props)))
+            .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .authorizeHttpRequests(a -> a
+                .requestMatchers(PUBLIC_ANY).permitAll()
+                .requestMatchers(HttpMethod.GET, PUBLIC_GET).permitAll()
+                .requestMatchers(HttpMethod.POST, "/v1/s/*/click").permitAll()
+                .requestMatchers("/v1/admin/**").hasRole("ADMIN")
+                .anyRequest().authenticated())
+            .oauth2ResourceServer(o -> o
+                .jwt(j -> j.jwtAuthenticationConverter(converter(roles)))
+                .authenticationEntryPoint((req, res, ex) -> {
+                    res.setStatus(401);
+                    res.setContentType("application/problem+json");
+                    mapper.writeValue(res.getOutputStream(),
+                        ProblemHandler.problem(HttpStatus.UNAUTHORIZED, "unauthorised", "Sign in to continue"));
+                }));
+        return http.build();
+    }
+
+    @Bean
+    JwtDecoder jwtDecoder(PlugSecurityProperties props) {
+        NimbusJwtDecoder decoder = NimbusJwtDecoder.withJwkSetUri(props.jwksUrl()).build();
+        List<OAuth2TokenValidator<Jwt>> validators = new ArrayList<>();
+        validators.add(props.issuer() == null || props.issuer().isBlank()
+            ? JwtValidators.createDefault() : JwtValidators.createDefaultWithIssuer(props.issuer()));
+        validators.add(jwt -> jwt.getAudience() != null && jwt.getAudience().contains("authenticated")
+            ? org.springframework.security.oauth2.core.OAuth2TokenValidatorResult.success()
+            : org.springframework.security.oauth2.core.OAuth2TokenValidatorResult.failure(
+                new org.springframework.security.oauth2.core.OAuth2Error("invalid_token", "audience must be authenticated", null)));
+        decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(validators));
+        return decoder;
+    }
+
+    private Converter<Jwt, AbstractAuthenticationToken> converter(RoleLookup roles) {
+        return jwt -> {
+            Collection<GrantedAuthority> authorities = new ArrayList<>();
+            authorities.add(new SimpleGrantedAuthority("ROLE_USER"));
+            for (String role : roles.rolesFor(java.util.UUID.fromString(jwt.getSubject()))) {
+                authorities.add(new SimpleGrantedAuthority("ROLE_" + role.toUpperCase()));
+            }
+            return new JwtAuthenticationToken(jwt, authorities, jwt.getSubject());
+        };
+    }
+
+    private CorsConfigurationSource cors(PlugSecurityProperties props) {
+        CorsConfiguration c = new CorsConfiguration();
+        c.setAllowedOriginPatterns(props.corsOrigins());
+        c.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+        c.setAllowedHeaders(List.of("Authorization", "Content-Type", "Idempotency-Key", "If-None-Match", "X-Correlation-Id"));
+        c.setExposedHeaders(List.of("ETag", "X-Correlation-Id", "Retry-After"));
+        c.setMaxAge(3600L);
+        UrlBasedCorsConfigurationSource src = new UrlBasedCorsConfigurationSource();
+        src.registerCorsConfiguration("/**", c);
+        return src;
+    }
+}
