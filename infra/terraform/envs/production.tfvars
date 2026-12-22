@@ -1,0 +1,10 @@
+environment       = "production"
+api_domain        = "api.plug.to"
+certificate_arn   = "arn:aws:acm:eu-west-2:000000000000:certificate/replace-with-production-certificate"
+public_web_url    = "https://plug.to"
+github_repository = "plug-app/plug"
+api_cpu           = 1024
+api_memory        = 2048
+api_min_count     = 2
+api_max_count     = 8
+redis_node_type   = "cache.t4g.small"
