@@ -1,15 +1,14 @@
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
-import { FlatList, Image, KeyboardAvoidingView, Platform, Pressable, TextInput, View } from "react-native";
+import { FlatList, KeyboardAvoidingView, Platform, Pressable, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ImagePlus, Send } from "lucide-react-native";
-import { time, when } from "@plug/api-client";
 import { Avatar, ErrorView, Header, ListSkeleton, T, colors } from "@/components/ui";
 import { api, unwrap, type Schemas } from "@/lib/api";
 import { pickAndUpload } from "@/lib/upload";
+import { Bubble, dayOf } from "@/components/chat";
 
-type Message = Schemas["InboxServiceMessageView"];
 type Attachment = { url?: string; contentType?: string };
 
 /** C17 Chat with a business. Newest at the bottom; scroll up for older messages. Polls while open. */
@@ -109,32 +108,5 @@ export default function Chat() {
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
-  );
-}
-
-const dayOf = (m?: Message) => m?.createdAt?.slice(0, 10);
-
-function Bubble({ m, showTime }: { m: Message; showTime: boolean }) {
-  const files = (m.attachments ?? []) as unknown as Attachment[];
-  const system = m.sender === "system";
-  return (
-    <View style={{ gap: 4 }}>
-      {showTime && <T v="caption" tone="ink3" center style={{ marginVertical: 8 }}>{when(m.createdAt)}</T>}
-      {system ? (
-        <T v="small" tone="ink2" center>{m.body}</T>
-      ) : (
-        <View style={{ alignSelf: m.mine ? "flex-end" : "flex-start", maxWidth: "80%", gap: 4 }}>
-          {files.map((f) => f.url && <Image key={f.url} source={{ uri: f.url }} accessibilityLabel="Photo" style={{ width: 200, height: 200, borderRadius: 14, backgroundColor: colors.cream }} />)}
-          {m.body && (
-            <View style={{ backgroundColor: m.mine ? colors.green : colors.white, borderWidth: m.mine ? 0 : 1, borderColor: colors.line, borderRadius: 16, borderBottomRightRadius: m.mine ? 4 : 16, borderBottomLeftRadius: m.mine ? 16 : 4, paddingHorizontal: 14, paddingVertical: 10 }}>
-              <T tone={m.mine ? "white" : "ink"}>{m.body}</T>
-            </View>
-          )}
-          <T v="caption" tone="ink3" style={{ alignSelf: m.mine ? "flex-end" : "flex-start" }}>
-            {time(m.createdAt)}{m.mine && m.deliveryStatus === "read" ? " · Read" : ""}
-          </T>
-        </View>
-      )}
-    </View>
   );
 }

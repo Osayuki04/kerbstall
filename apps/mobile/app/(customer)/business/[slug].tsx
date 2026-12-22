@@ -15,7 +15,7 @@ type Tab = "services" | "reviews" | "about";
 
 /** C10 Business profile: photos, rating, services, reviews, hours and policies. Book, message, save, share, report. */
 export default function BusinessProfile() {
-  const { slug } = useLocalSearchParams<{ slug: string }>();
+  const { slug, preview } = useLocalSearchParams<{ slug: string; preview?: string }>();
   const me = useSession((s) => s.me);
   const qc = useQueryClient();
   const draft = useBookingDraft();
@@ -132,7 +132,7 @@ export default function BusinessProfile() {
                               title={s.name}
                               sub={`${duration(s.durationMin ?? 0)}${s.deposit ? ` · ${money(s.deposit, s.currency)} deposit` : ""}`}
                               right={<T v="heading">{s.priceFrom ? "from " : ""}{money(s.price ?? 0, s.currency)}</T>}
-                              onPress={() => {
+                              onPress={preview ? undefined : () => {
                                 draft.reset();
                                 draft.set({ businessId: p.id, businessName: p.name, businessSlug: p.slug, serviceId: s.id, serviceName: s.name, durationMin: s.durationMin, price: s.price, currency: s.currency, photo: s.photo ?? p.coverUrl });
                                 router.push({ pathname: "/(customer)/book/service", params: { slug: p.slug! } });
@@ -202,13 +202,17 @@ export default function BusinessProfile() {
                 )}
               </View>
             </ScrollView>
-            <BottomBar>
+            {preview ? (
+              <BottomBar>
+                <T v="small" tone="ink2" center accessibilityRole="alert">Preview. This is what clients see. Booking and messages are off here.</T>
+              </BottomBar>
+            ) : <BottomBar>
               <View style={{ flexDirection: "row", gap: 12 }}>
                 <Button title="Message" kind="secondary" style={{ flex: 1 }} onPress={() => message.mutate()} loading={message.isPending} />
                 <Button testID="book-cta" title="Book" style={{ flex: 2 }} onPress={() => setTab("services")} disabled={!p.services?.length} />
               </View>
               {p.nextAvailable && <T v="caption" tone="ink3" center>Next free: {when(p.nextAvailable)}</T>}
-            </BottomBar>
+            </BottomBar>}
           </>
         )}
       </Async>

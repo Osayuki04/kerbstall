@@ -27,7 +27,7 @@ export default function BookingDetails() {
   const q = useQuery({
     queryKey: ["booking", id],
     queryFn: () => unwrap(api.GET("/v1/bookings/{id}", { params: { path: { id } } })),
-    refetchInterval: (x) => (["held", "pending_payment"].includes(x.state.data?.status ?? "") ? 3000 : false),
+    refetchInterval: (x) => (["held", "pending_payment"].includes(x.state.data?.status ?? "") ? 3000 : x.state.data?.status === "confirmed" && !x.state.data.acceptedAt ? 15000 : false),
   });
   const refresh = () => {
     void qc.invalidateQueries({ queryKey: ["booking", id] });
@@ -57,7 +57,8 @@ export default function BookingDetails() {
       <Async q={q} skeleton={<ListSkeleton rows={3} />}>
         {(b) => {
           const tz = b.business?.timezone;
-          const s = STATUS[b.status ?? ""] ?? { label: b.status ?? "", kind: "cream" as const };
+          const waiting = b.status === "confirmed" && !b.acceptedAt;
+          const s = waiting ? { label: "Waiting for the business", kind: "warn" as const } : STATUS[b.status ?? ""] ?? { label: b.status ?? "", kind: "cream" as const };
           const free = !!b.freeCancelUntil && new Date(b.freeCancelUntil) > new Date();
           const loc = b.location;
           const confirmed = b.status === "confirmed";
@@ -68,6 +69,7 @@ export default function BookingDetails() {
                 <T v="title">{b.service?.name}</T>
                 <T tone="ink2">{b.business?.name}{b.staff?.name ? ` · with ${b.staff.name}` : ""}</T>
               </View>
+              {waiting && <Note>{b.business?.name ?? "The business"} checks new bookings before accepting. We'll tell you as soon as they do. If they can't take it, any payment comes straight back.</Note>}
               <Card>
                 <View style={{ flexDirection: "row", gap: 10, alignItems: "center" }}>
                   <CalendarClock size={20} color={colors.ink} strokeWidth={1.75} />
