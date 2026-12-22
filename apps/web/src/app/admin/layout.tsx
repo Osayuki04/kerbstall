@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { BadgeCheck, Building2, Flag, LayoutDashboard, LogOut } from "lucide-react";
+import { BadgeCheck, Building2, Flag, LayoutDashboard, LogOut, RotateCcw } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { PhoneSignIn } from "@/components/PhoneSignIn";
 import { Empty, Loading } from "@/components/ui";
@@ -28,6 +28,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
     { href: "/admin/verifications", label: "Verifications", icon: <BadgeCheck {...S} /> },
     { href: "/admin/businesses", label: "Businesses", icon: <Building2 {...S} /> },
     { href: "/admin/reports", label: "Reports", icon: <Flag {...S} /> },
+    { href: "/admin/webhooks", label: "Webhooks", icon: <RotateCcw {...S} /> },
   ];
   return (
     <div className="shell">
