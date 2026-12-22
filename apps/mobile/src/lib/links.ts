@@ -14,9 +14,11 @@ export function openRef(type: unknown, id: unknown): boolean {
       case "order": router.push({ pathname: "/(business)/order/[id]", params: { id } }); return true;
       case "conversation": router.push({ pathname: "/(business)/conversation/[id]", params: { id } }); return true;
       case "product": router.push({ pathname: "/(business)/product/[id]", params: { id } }); return true;
-      case "drop": router.push({ pathname: "/(business)/drop/[id]", params: { id } }); return true;
+      case "drop": router.push({ pathname: "/(business)/drops/fulfilment", params: { dropId: id } }); return true;
       case "supply": router.push("/(business)/supplies"); return true;
-      case "staff": router.push("/(business)/team"); return true;
+      case "staff": router.push("/(business)/staff"); return true;
+      case "business": router.push("/(business)/assistant"); return true;
+      case "review": router.push("/(business)/reviews"); return true;
       default: router.push("/(business)/(tabs)"); return true;
     }
   }
