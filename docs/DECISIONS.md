@@ -101,3 +101,7 @@ Choices made while building Plug where the handoff brief left room. Newest at th
 65. **Only checks that need a person appear in the queue** (provider `manual`: licences, food registration, document fallbacks). Provider checks (Stripe Identity, Smile ID) decide themselves through their webhooks. Rejecting a check or asking for more information needs a note, which is shown to the business.
 66. **Suspension hides a business and stops new bookings and orders, but keeps existing ones**, so customers can still message it and get refunds. Reinstating returns it to live if it had passed verification before, otherwise to review.
 67. **Every admin action writes `admin_audit`** (who, what, target, note). Reviews are hidden, never deleted.
+
+## Local demo data
+
+68. **`./gradlew bootRun` seeds four Birmingham businesses** (profile `seed`, part of `local`): Ivy Hair Studio (braider), Sharp Lines Barbers, Mama T's Kitchen (home cook with a live drop, renewed on every start so it is always taking orders) and Crumb & Co (baker with stock). It also adds customers with past visits and reviews, and an admin. Owners sign in with +44 7700 900101–104, the customer with +44 7700 900201 and the admin with +44 7700 900999, all with code 000000. Seed businesses have no photos; the apps show their tinted placeholder.
