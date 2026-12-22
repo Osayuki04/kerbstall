@@ -41,7 +41,7 @@ public class StoryLinkService {
 
     /** What /s/{code} opens. The web app shows guest checkout for drops, services and products. */
     public record Resolved(String code, UUID linkId, UUID businessId, String slug, String businessName, String target, UUID targetId,
-                           String path) {}
+                           String template, String path) {}
 
     private final StoryLinkRepository links;
     private final BusinessDirectory directory;
@@ -205,7 +205,7 @@ public class StoryLinkService {
             case service -> "/" + b.slug() + "/book/" + l.targetId;
             case product -> "/" + b.slug() + "/shop/" + l.targetId;
         };
-        return new Resolved(l.code, l.id, b.id(), b.slug(), b.name(), l.target.name(), l.targetId, path + "?ref=" + l.code);
+        return new Resolved(l.code, l.id, b.id(), b.slug(), b.name(), l.target.name(), l.targetId, l.template.name(), path + "?ref=" + l.code);
     }
 
     // ---- attribution ----
