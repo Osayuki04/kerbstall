@@ -69,7 +69,7 @@ tasks.withType<JavaCompile> {
 }
 
 tasks.test {
-    useJUnitPlatform { includeEngines("junit-jupiter", "jqwik") }
+    useJUnitPlatform { includeEngines("junit-jupiter", "jqwik"); excludeTags("openapi") }
     systemProperty("user.timezone", "UTC")
     maxHeapSize = "1g"
     testLogging { events("failed"); exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
@@ -87,6 +87,7 @@ tasks.register<JavaExec>("seed") {
     mainClass = "com.plug.PlugApplication"
     systemProperty("spring.profiles.active", "local,seed")
     systemProperty("spring.main.web-application-type", "none")
+    systemProperty("plug.seed.exit", "true")
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
 }
 

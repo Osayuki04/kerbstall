@@ -41,11 +41,16 @@ public class DemoSeed implements ApplicationRunner {
     private final JdbcClient jdbc;
     private final TransactionTemplate tx;
     private final SearchService search;
+    private final org.springframework.context.ConfigurableApplicationContext context;
+    private final boolean exitAfter;
 
-    public DemoSeed(JdbcClient jdbc, TransactionTemplate tx, SearchService search) {
+    public DemoSeed(JdbcClient jdbc, TransactionTemplate tx, SearchService search, org.springframework.context.ConfigurableApplicationContext context,
+                    @org.springframework.beans.factory.annotation.Value("${plug.seed.exit:false}") boolean exitAfter) {
         this.jdbc = jdbc;
         this.tx = tx;
         this.search = search;
+        this.context = context;
+        this.exitAfter = exitAfter;
     }
 
     @Override
@@ -54,6 +59,7 @@ public class DemoSeed implements ApplicationRunner {
         search.refresh();
         log.info("Demo data ready: owners {} {} {} {}, customer {}, admin {} (code 000000)",
             IVY_OWNER, BARBER_OWNER, MAMA_T_OWNER, BAKER_OWNER, CUSTOMER, ADMIN);
+        if (exitAfter) System.exit(org.springframework.boot.SpringApplication.exit(context, () -> 0)); // ./gradlew seed
     }
 
     void seed() {
