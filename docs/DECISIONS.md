@@ -62,3 +62,13 @@ Choices made while building Plug where the handoff brief left room. Newest at th
 38. **WhatsApp templates are named `plug_<template key>`** and must be approved in Meta Business Manager before production (listed in RUNBOOK).
 39. **Locally, email really goes to Mailpit** (http://localhost:8025) and SMS, push and WhatsApp land in an in-memory outbox at `GET /v1/dev/messages`.
 40. **The 2-hour reminder is push only**, with the `appointment` notification category so the lock screen offers "Directions" and "Message" (C31). The 24-hour reminder uses the channels chosen on B36.
+
+## Marketplace
+
+41. **Categories are a fixed list in code** (`business.app.Categories`), up to five per business. A free-text category would split search ("braids" vs "braiding") and the explore chips need stable keys. New ones ship as code changes.
+42. **Search reads a materialised view (`search_index`) refreshed every 5 minutes**, plus a debounced refresh when a business goes live or changes its profile. Searches never join across module tables at request time. A brand-new business can take up to a minute to appear.
+43. **Text search is Postgres trigram matching** (`pg_trgm` similarity and word similarity over name, categories, services, products, area and city), not a separate search engine. It tolerates typos and is enough at local-business scale. The radius is capped at 80 km.
+44. **Default ranking** is text relevance first, then rating weighted by review count and damped by distance (3 km halves the score). The "Available today" filter checks real availability for the top 200 candidates only.
+45. **Public pages never show an exact home address.** Coordinates are rounded to about 1 km and only the outward postcode (e.g. "B1") is shown. The exact address appears on a booking or order only once it is confirmed or paid.
+46. **Only customers with a completed booking or order can review**, once per visit. The business can reply once (and edit the reply). Admins can hide a review but not delete it, and the rating is recalculated whenever one is added or hidden.
+47. **In-app notifications do not depend on a device.** If a push has nowhere to go (no device registered), the notice still lands in the customer's notification feed (C19).

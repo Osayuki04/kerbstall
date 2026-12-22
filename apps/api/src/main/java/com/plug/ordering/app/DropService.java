@@ -96,6 +96,8 @@ public class DropService {
         } else {
             generateSlots(d);
         }
+        items.flush();
+        slots.flush();
         return view(d, true);
     }
 

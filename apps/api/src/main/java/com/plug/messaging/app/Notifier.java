@@ -267,6 +267,8 @@ public class Notifier {
             };
             if (ref == null) {
                 mark(r.id, "skipped", null, "no recipient");
+                // No device or contact for this channel, but the notice is still valid: it belongs in the in-app feed.
+                if (Boolean.TRUE.equals(r.payload.get("feed")) && r.userId != null) addToFeed(r.userId, r.template, params, r.refType, r.refId);
                 return false;
             }
             mark(r.id, "sent", ref, null);

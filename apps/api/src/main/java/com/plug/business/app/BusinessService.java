@@ -88,7 +88,7 @@ public class BusinessService {
         b.name = c.name().trim();
         b.type = Business.Type.valueOf(c.type());
         if (c.setup() != null) b.setup = Business.Setup.valueOf(c.setup());
-        b.categories = c.categories() == null ? new ArrayList<>() : new ArrayList<>(c.categories());
+        b.categories = c.categories() == null ? new ArrayList<>() : new ArrayList<>(Categories.validate(c.categories()));
         b.country = country.name();
         b.currency = country.currency;
         b.timezone = country.zone.getId();
@@ -130,7 +130,7 @@ public class BusinessService {
         if (u.name() != null) b.name = u.name().trim();
         if (u.slug() != null && !u.slug().equals(b.slug)) b.slug = validSlug(u.slug());
         if (u.bio() != null) b.bio = u.bio();
-        if (u.categories() != null) b.categories = new ArrayList<>(u.categories());
+        if (u.categories() != null) b.categories = new ArrayList<>(Categories.validate(u.categories()));
         if (u.phone() != null) b.phone = u.phone();
         if (u.email() != null) b.email = u.email().toLowerCase();
         if (u.instagram() != null) b.instagram = u.instagram().replace("@", "");

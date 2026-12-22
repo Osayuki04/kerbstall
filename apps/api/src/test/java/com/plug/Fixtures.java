@@ -47,6 +47,14 @@ public class Fixtures {
         return new Shop(owner, biz, loc, staff);
     }
 
+    /** Same as {@link #liveBusiness} but named, categorised and placed (for search tests). */
+    public Shop liveBusinessAt(String type, String name, String category, double lat, double lng) {
+        Shop s = liveBusiness(type);
+        jdbc.sql("UPDATE business SET name = ?, categories = ARRAY[?]::text[] WHERE id = ?").params(name, category, s.businessId()).update();
+        jdbc.sql("UPDATE location SET lat = ?, lng = ? WHERE id = ?").params(lat, lng, s.locationId()).update();
+        return s;
+    }
+
     public void hours(UUID locationId, int weekday, LocalTime start, LocalTime end) {
         jdbc.sql("INSERT INTO opening_hours (location_id, weekday, start_time, end_time) VALUES (?, ?, ?, ?)")
             .params(locationId, weekday, start, end).update();

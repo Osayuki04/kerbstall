@@ -127,6 +127,28 @@ public class BookingService {
             staff.stream().map(x -> new BookingViews.StaffRef(x.id(), x.displayName())).toList(), out);
     }
 
+    private final com.github.benmanes.caffeine.cache.Cache<UUID, java.util.Optional<Instant>> nextFree =
+        com.github.benmanes.caffeine.cache.Caffeine.newBuilder().expireAfterWrite(Duration.ofMinutes(2)).maximumSize(20_000).build();
+
+    /**
+     * The earliest bookable start for the business's quickest service within a week ("Available today",
+     * "Tomorrow, 10am" on search cards). Cached for two minutes per business.
+     */
+    public java.util.Optional<Instant> nextAvailable(UUID businessId) {
+        return nextFree.get(businessId, id -> {
+            var b = directory.get(id);
+            if (!b.isLive()) return java.util.Optional.empty();
+            var quickest = catalog.services(id, true).stream().min(java.util.Comparator.comparingInt(CatalogService.ServiceView::durationMin));
+            if (quickest.isEmpty()) return java.util.Optional.empty();
+            try {
+                var a = availability(id, quickest.get().id(), List.of(), null, LocalDate.now(b.zone()), 7, null);
+                return a.days().stream().flatMap(d -> d.slots().stream()).map(BookingViews.Slot::start).findFirst();
+            } catch (RuntimeException e) {
+                return java.util.Optional.empty();
+            }
+        });
+    }
+
     private List<BusinessDirectory.StaffInfo> candidates(UUID businessId, UUID serviceId, UUID staffId) {
         return directory.staff(businessId).stream()
             .filter(x -> x.services().isEmpty() || x.services().contains(serviceId))
