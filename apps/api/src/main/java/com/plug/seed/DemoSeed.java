@@ -1,0 +1,241 @@
+package com.plug.seed;
+
+import com.plug.marketplace.app.SearchService;
+import com.plug.shared.security.DevAuth;
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.util.List;
+import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.boot.ApplicationArguments;
+import org.springframework.boot.ApplicationRunner;
+import org.springframework.context.annotation.Profile;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.support.TransactionTemplate;
+
+/**
+ * Local demo data: a braider, a barber, a home cook with a live drop and a baker in Birmingham, plus customers with
+ * past visits and reviews. Runs on every start with the {@code seed} profile and only adds what is missing; the
+ * home cook's drop is renewed so there is always one taking orders. Sign in with the phone numbers below and code
+ * 000000 (dev auth).
+ */
+@Component
+@Profile("seed")
+public class DemoSeed implements ApplicationRunner {
+    private static final Logger log = LoggerFactory.getLogger(DemoSeed.class);
+    static final ZoneId LONDON = ZoneId.of("Europe/London");
+
+    public static final String IVY_OWNER = "+447700900101";
+    public static final String BARBER_OWNER = "+447700900102";
+    public static final String MAMA_T_OWNER = "+447700900103";
+    public static final String BAKER_OWNER = "+447700900104";
+    public static final String CUSTOMER = "+447700900201";
+    public static final String ADMIN = "+447700900999";
+
+    private final JdbcClient jdbc;
+    private final TransactionTemplate tx;
+    private final SearchService search;
+
+    public DemoSeed(JdbcClient jdbc, TransactionTemplate tx, SearchService search) {
+        this.jdbc = jdbc;
+        this.tx = tx;
+        this.search = search;
+    }
+
+    @Override
+    public void run(ApplicationArguments args) {
+        tx.executeWithoutResult(s -> seed());
+        search.refresh();
+        log.info("Demo data ready: owners {} {} {} {}, customer {}, admin {} (code 000000)",
+            IVY_OWNER, BARBER_OWNER, MAMA_T_OWNER, BAKER_OWNER, CUSTOMER, ADMIN);
+    }
+
+    void seed() {
+        UUID maya = user(CUSTOMER, "Maya Johnson", "maya@example.com");
+        UUID chloe = user("+447700900202", "Chloe Bennett", null);
+        UUID priya = user("+447700900203", "Priya Shah", null);
+        UUID aisha = user("+447700900204", "Aisha Rahman", null);
+        UUID admin = user(ADMIN, "Plug Admin", null);
+        jdbc.sql("INSERT INTO user_role (user_id, role) VALUES (?, 'admin') ON CONFLICT DO NOTHING").param(admin).update();
+
+        // Ivy Hair Studio: braids in the Jewellery Quarter.
+        UUID ivy = business(IVY_OWNER, "Amara Okafor", "ivyhair", "Ivy Hair Studio", "service", List.of("braids", "locs", "hair"),
+            "Braids, twists and natural hair care in a calm studio in the Jewellery Quarter.",
+            "14 Hall Street", "Birmingham", "B18 6BS", "Jewellery Quarter", 52.4862, -1.9096, LocalTime.of(9, 0), LocalTime.of(18, 0), 2, 7);
+        if (ivy != null) {
+            UUID knotless = service(ivy, "Knotless braids, mid-back", "Lightweight knotless braids that sit flat from the root. Hair can be supplied.", 300, 8500, 2000, 0);
+            service(ivy, "Box braids, shoulder", "Classic box braids to shoulder length.", 240, 7000, 1500, 1);
+            service(ivy, "Cornrows", "Straight-back or simple patterns.", 90, 3500, 0, 2);
+            service(ivy, "Kids' braids", "For under 12s, with beads if you like.", 120, 4000, 1000, 3);
+            pastVisits(ivy, knotless, List.of(maya, chloe, aisha), 8500, new int[] {5, 5, 4},
+                new String[] {"Neat parting and so gentle on my edges.", "Lasted seven weeks. Booking again.", "Lovely studio, ran a little late."});
+        }
+
+        // Sharp Lines: barber in Digbeth.
+        UUID barber = business(BARBER_OWNER, "Leon Brooks", "sharplines", "Sharp Lines Barbers", "service", List.of("barber"),
+            "Fades, beard work and hot towel shaves. Walk-ins when the chair is free.",
+            "52 Digbeth High Street", "Birmingham", "B5 6DY", "Digbeth", 52.4752, -1.8840, LocalTime.of(9, 0), LocalTime.of(19, 0), 1, 6);
+        if (barber != null) {
+            UUID fade = service(barber, "Skin fade", "Fade with a scissor or clipper finish on top.", 45, 2200, 0, 0);
+            service(barber, "Haircut", "Clipper and scissor cut.", 30, 1800, 0, 1);
+            service(barber, "Beard trim and line-up", "Shape, line-up and hot towel.", 20, 1000, 0, 2);
+            pastVisits(barber, fade, List.of(maya, priya), 2200, new int[] {5, 5},
+                new String[] {"Best fade in Brum.", "Quick, clean and friendly."});
+        }
+
+        // Mama T's Kitchen: home cook with weekly drops.
+        UUID mama = business(MAMA_T_OWNER, "Titi Adeyemi", "mamats", "Mama T's Kitchen", "food", List.of("home_cooking", "catering"),
+            "West African home cooking. Jollof, stews and small chops, cooked fresh for collection on Fridays.",
+            "7 Stratford Road", "Birmingham", "B11 1RD", "Sparkbrook", 52.4669, -1.8781, LocalTime.of(11, 0), LocalTime.of(20, 0), 1, 7);
+        if (mama != null) {
+            jdbc.sql("UPDATE business SET food_reg_number = 'BCC-FR-20931', hygiene_rating = 5, allergen_info_confirmed = true, cash_enabled = true WHERE id = ?")
+                .param(mama).update();
+            product(mama, "food", "Jollof rice and chicken", "Smoky party jollof with grilled chicken thigh and coleslaw.", 1200, false, List.of("celery"), 0);
+            product(mama, "food", "Fried plantain", "Sweet ripe plantain, fried to order.", 400, false, List.of(), 1);
+            product(mama, "food", "Puff-puff (6)", "Soft, lightly sweet dough balls.", 500, false, List.of("gluten", "milk", "eggs"), 2);
+            product(mama, "food", "Egusi soup and pounded yam", "Melon seed soup with spinach and beef.", 1400, false, List.of("fish"), 3);
+        }
+        if (mama == null) mama = jdbc.sql("SELECT id FROM business WHERE slug = 'mamats'").query(UUID.class).single();
+        ensureLiveDrop(mama);
+
+        // Crumb & Co: bakery shop with stock.
+        UUID baker = business(BAKER_OWNER, "Sade Obi", "crumbandco", "Crumb & Co", "products", List.of("baking", "cakes"),
+            "Small-batch sourdough, buns and celebration cakes from a home bakery in Moseley.",
+            "21 Alcester Road", "Birmingham", "B13 8AR", "Moseley", 52.4459, -1.8875, LocalTime.of(8, 0), LocalTime.of(16, 0), 3, 7);
+        if (baker != null) {
+            stockedProduct(baker, "Sourdough loaf", "48-hour ferment, crisp crust.", 550, 12, List.of("gluten"));
+            stockedProduct(baker, "Cinnamon buns (4)", "Cardamom and cinnamon, glazed.", 900, 10, List.of("gluten", "milk", "eggs"));
+            stockedProduct(baker, "Banana bread", "With walnuts. Whole loaf.", 800, 2, List.of("gluten", "nuts", "eggs"));
+            product(baker, "item", "Celebration cake (8 inch)", "Vanilla or chocolate sponge, order 3 days ahead.", 4500, false, List.of("gluten", "milk", "eggs"), 9);
+        }
+    }
+
+    // ---- helpers ----
+
+    private UUID user(String phone, String name, String email) {
+        UUID id = DevAuth.userIdForPhone(phone);
+        jdbc.sql("INSERT INTO app_user (id, phone, email, name) VALUES (?, ?, ?, ?) ON CONFLICT (id) DO NOTHING")
+            .params(id, phone, email, name).update();
+        jdbc.sql("INSERT INTO user_role (user_id, role) VALUES (?, 'customer') ON CONFLICT DO NOTHING").param(id).update();
+        return id;
+    }
+
+    /** Returns the new business id, or null when it already exists. */
+    private UUID business(String ownerPhone, String ownerName, String slug, String name, String type, List<String> categories, String bio,
+                          String street, String city, String postcode, String area, double lat, double lng, LocalTime open, LocalTime close,
+                          int firstDay, int lastDay) {
+        if (jdbc.sql("SELECT count(*) FROM business WHERE slug = ?").param(slug).query(Integer.class).single() > 0) return null;
+        UUID owner = user(ownerPhone, ownerName, null);
+        jdbc.sql("INSERT INTO user_role (user_id, role) VALUES (?, 'business_owner') ON CONFLICT DO NOTHING").param(owner).update();
+        jdbc.sql("UPDATE app_user SET default_mode = 'business' WHERE id = ?").param(owner).update();
+        UUID biz = UUID.randomUUID();
+        jdbc.sql("""
+            INSERT INTO business (id, owner_id, slug, name, type, categories, bio, country, currency, status, min_notice_minutes, verified_at)
+            VALUES (?, ?, ?, ?, ?, ?::text[], ?, 'GB', 'GBP', 'live', 60, now())""")
+            .params(biz, owner, slug, name, type, "{" + String.join(",", categories) + "}", bio).update();
+        UUID loc = UUID.randomUUID();
+        jdbc.sql("""
+            INSERT INTO location (id, business_id, name, address_line1, city, postcode, country, area_label, lat, lng, is_main)
+            VALUES (?, ?, ?, ?, ?, ?, 'GB', ?, ?, ?, true)""").params(loc, biz, area, street, city, postcode, area, lat, lng).update();
+        for (int d = firstDay; d <= lastDay; d++) {
+            jdbc.sql("INSERT INTO opening_hours (location_id, weekday, start_time, end_time) VALUES (?, ?, ?, ?)").params(loc, d, open, close).update();
+        }
+        jdbc.sql("""
+            INSERT INTO staff (id, business_id, user_id, display_name, role, permissions)
+            VALUES (?, ?, ?, ?, 'owner', '{"own_calendar":true,"all_bookings":true,"payouts":true,"edit_services":true}')""")
+            .params(UUID.randomUUID(), biz, owner, ownerName).update();
+        jdbc.sql("""
+            INSERT INTO payment_account (business_id, provider, provider_account_id, status, charges_enabled, payouts_enabled)
+            VALUES (?, 'stripe', ?, 'active', true, true)""").params(biz, "fake_acct_" + slug).update();
+        for (String check : List.of("phone", "email", "id_document", "selfie", "bank")) {
+            jdbc.sql("""
+                INSERT INTO verification (user_id, business_id, type, status, provider, decided_at) VALUES (?, ?, ?, 'approved', 'seed', now())""")
+                .params(owner, biz, check).update();
+        }
+        jdbc.sql("INSERT INTO site (business_id) VALUES (?) ON CONFLICT DO NOTHING").param(biz).update();
+        return biz;
+    }
+
+    private UUID service(UUID biz, String name, String description, int minutes, long price, long deposit, int sort) {
+        UUID id = UUID.randomUUID();
+        jdbc.sql("""
+            INSERT INTO service (id, business_id, name, description, duration_min, price, currency, deposit_type, deposit_value, sort_order)
+            VALUES (?, ?, ?, ?, ?, ?, 'GBP', ?, ?, ?)""")
+            .params(id, biz, name, description, minutes, price, deposit > 0 ? "fixed" : "none", deposit, sort).update();
+        return id;
+    }
+
+    private UUID product(UUID biz, String kind, String name, String description, long price, boolean trackStock, List<String> allergens, int sort) {
+        UUID id = UUID.randomUUID();
+        jdbc.sql("""
+            INSERT INTO product (id, business_id, kind, name, description, price, currency, track_stock, allergens, sort_order)
+            VALUES (?, ?, ?, ?, ?, ?, 'GBP', ?, ?::text[], ?)""")
+            .params(id, biz, kind, name, description, price, trackStock, "{" + String.join(",", allergens) + "}", sort).update();
+        return id;
+    }
+
+    private void stockedProduct(UUID biz, String name, String description, long price, int qty, List<String> allergens) {
+        UUID id = product(biz, "item", name, description, price, true, allergens, 0);
+        jdbc.sql("INSERT INTO stock_level (product_id, qty, low_at) VALUES (?, ?, 3)").params(id, qty).update();
+    }
+
+    /** Completed visits over the last few weeks, each with a review, so ratings and the client book have something in them. */
+    private void pastVisits(UUID biz, UUID service, List<UUID> customers, long price, int[] ratings, String[] reviews) {
+        var ids = jdbc.sql("SELECT l.id AS loc, s.id AS staff FROM location l JOIN staff s ON s.business_id = l.business_id WHERE l.business_id = ?")
+            .param(biz).query().singleRow();
+        int minutes = jdbc.sql("SELECT duration_min FROM service WHERE id = ?").param(service).query(Integer.class).single();
+        for (int i = 0; i < customers.size(); i++) {
+            Instant start = ZonedDateTime.of(LocalDate.now(LONDON).minusDays(7L * (i + 1) + 1), LocalTime.of(10, 0), LONDON).toInstant();
+            UUID appt = UUID.randomUUID();
+            jdbc.sql("""
+                INSERT INTO appointment (id, business_id, location_id, staff_id, customer_id, service_id, start_at, end_at, status, price,
+                                         amount_paid, currency, source, confirmed_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'completed', ?, ?, 'GBP', 'marketplace', ?)""")
+                .params(appt, biz, ids.get("loc"), ids.get("staff"), customers.get(i), service, Timestamp.from(start),
+                    Timestamp.from(start.plusSeconds(minutes * 60L)), price, price, Timestamp.from(start.minusSeconds(86400))).update();
+            jdbc.sql("INSERT INTO review (business_id, customer_id, appointment_id, rating, body, created_at) VALUES (?, ?, ?, ?, ?, ?)")
+                .params(biz, customers.get(i), appt, ratings[i], reviews[i], Timestamp.from(start.plusSeconds(6 * 3600))).update();
+            jdbc.sql("INSERT INTO client (business_id, customer_id, name, phone) SELECT ?, id, name, phone FROM app_user WHERE id = ? ON CONFLICT DO NOTHING")
+                .params(biz, customers.get(i)).update();
+        }
+        jdbc.sql("""
+            UPDATE business SET rating_avg = (SELECT avg(rating) FROM review WHERE business_id = ?),
+                                rating_count = (SELECT count(*) FROM review WHERE business_id = ?) WHERE id = ?""")
+            .params(biz, biz, biz).update();
+    }
+
+    /** Keeps a drop taking orders: order by tomorrow 2pm, collect 6–8pm, half-hour slots. */
+    private void ensureLiveDrop(UUID biz) {
+        int live = jdbc.sql("SELECT count(*) FROM food_drop WHERE business_id = ? AND status = 'live' AND order_cutoff > now()")
+            .param(biz).query(Integer.class).single();
+        if (live > 0) return;
+        jdbc.sql("UPDATE food_drop SET status = 'closed' WHERE business_id = ? AND status = 'live'").param(biz).update();
+        LocalDate day = LocalDate.now(LONDON).plusDays(1);
+        Instant cutoff = ZonedDateTime.of(day, LocalTime.of(14, 0), LONDON).toInstant();
+        Instant from = ZonedDateTime.of(day, LocalTime.of(18, 0), LONDON).toInstant();
+        UUID loc = jdbc.sql("SELECT id FROM location WHERE business_id = ? AND is_main").param(biz).query(UUID.class).single();
+        UUID drop = UUID.randomUUID();
+        jdbc.sql("""
+            INSERT INTO food_drop (id, business_id, location_id, title, description, drop_date, order_cutoff, collection_start, collection_end,
+                                   currency, status, published_at)
+            VALUES (?, ?, ?, 'Friday menu', 'Cooked fresh on the day. Collect from Sparkbrook.', ?, ?, ?, ?, 'GBP', 'live', now())""")
+            .params(drop, biz, loc, java.sql.Date.valueOf(day), Timestamp.from(cutoff), Timestamp.from(from), Timestamp.from(from.plusSeconds(7200))).update();
+        int[] plates = {20, 15, 12, 8};
+        List<UUID> products = jdbc.sql("SELECT id FROM product WHERE business_id = ? AND active ORDER BY sort_order").param(biz).query(UUID.class).list();
+        for (int i = 0; i < products.size() && i < plates.length; i++) {
+            jdbc.sql("INSERT INTO drop_item (drop_id, product_id, qty_total, qty_left) VALUES (?, ?, ?, ?)")
+                .params(drop, products.get(i), plates[i], i == 0 ? 6 : plates[i]).update();
+        }
+        for (int s = 0; s < 4; s++) {
+            Instant start = from.plusSeconds(1800L * s);
+            jdbc.sql("INSERT INTO fulfilment_slot (drop_id, business_id, start_at, end_at, type, max_orders) VALUES (?, ?, ?, ?, 'collection', 15)")
+                .params(drop, biz, Timestamp.from(start), Timestamp.from(start.plusSeconds(1800))).update();
+        }
+    }
+}
