@@ -88,5 +88,5 @@ public class DevPaymentsController {
     }
 
     @PostMapping("/v1/dev/webhooks/replay")
-    public Map<String, Integer> replay() { return Map.of("replayed", payments.replayUnprocessed(500)); }
+    public Map<String, Integer> replay() { return Map.of("replayed", (int) payments.replayUnprocessed(500).stream().filter(r -> r.outcome().equals("processed")).count()); }
 }

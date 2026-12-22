@@ -5,6 +5,7 @@ import com.plug.business.app.BusinessService;
 import com.plug.identity.app.VerificationService;
 import com.plug.marketplace.app.ReportService;
 import com.plug.marketplace.app.ReviewService;
+import com.plug.payments.app.PaymentService;
 import com.plug.shared.error.ApiException;
 import java.time.Instant;
 import java.util.List;
@@ -32,10 +33,12 @@ public class AdminService {
     private final ReviewService reviews;
     private final BusinessService businesses;
     private final BusinessDirectory directory;
+    private final PaymentService payments;
     private final JdbcClient jdbc;
 
     public AdminService(VerificationService verifications, ReportService reports, ReviewService reviews, BusinessService businesses,
-                        BusinessDirectory directory, JdbcClient jdbc) {
+                        BusinessDirectory directory, PaymentService payments, JdbcClient jdbc) {
+        this.payments = payments;
         this.verifications = verifications;
         this.reports = reports;
         this.reviews = reviews;
@@ -126,6 +129,22 @@ public class AdminService {
     public void hideReview(UUID adminId, UUID reviewId, boolean hidden, String reason) {
         reviews.setHidden(reviewId, hidden);
         audit(adminId, hidden ? "review.hide" : "review.unhide", "review", reviewId, reason);
+    }
+
+    // ---- webhooks ----
+
+    public List<PaymentService.StuckWebhook> stuckWebhooks() { return payments.stuckWebhooks(200); }
+
+    /** Replays one stuck webhook, or every stuck one when {@code webhookId} is null. Each attempt is audited. */
+    public List<PaymentService.ReplayResult> replayWebhooks(UUID adminId, UUID webhookId) {
+        List<PaymentService.ReplayResult> results = webhookId == null
+            ? payments.replayUnprocessed(500)
+            : List.of(payments.replayWebhook(webhookId));
+        for (PaymentService.ReplayResult r : results) {
+            audit(adminId, "webhook.replay", "webhook_event", r.id(),
+                r.eventId() + ": " + r.outcome() + (r.error() == null ? "" : " (" + r.error() + ")"));
+        }
+        return results;
     }
 
     // ---- audit ----

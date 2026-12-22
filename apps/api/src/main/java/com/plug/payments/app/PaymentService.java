@@ -247,31 +247,55 @@ public class PaymentService {
         }
     }
 
-    /** Re-runs stored events that were never processed (RUNBOOK: replaying webhooks). */
-    public int replayUnprocessed(int limit) {
-        List<Map<String, Object>> rows = jdbc.sql("""
-            SELECT provider, event_id, payload::text AS payload FROM webhook_event
-            WHERE processed_at IS NULL ORDER BY received_at LIMIT :l""").param("l", limit).query().listOfRows();
-        int ok = 0;
-        for (Map<String, Object> r : rows) {
-            String providerName = (String) r.get("provider");
-            String eventId = (String) r.get("event_id");
-            try {
-                PaymentProvider.ProviderEvent ev = providers.get(providerName).parseEvent((String) r.get("payload"));
-                tx.executeWithoutResult(s -> {
-                    Timestamp processed = jdbc.sql("SELECT processed_at FROM webhook_event WHERE event_id = :e FOR UPDATE")
-                        .param("e", eventId).query(Timestamp.class).optional().orElse(null);
-                    if (processed != null) return;
-                    apply(providerName, ev);
-                    jdbc.sql("UPDATE webhook_event SET processed_at = now(), attempts = attempts + 1, error = NULL WHERE event_id = :e")
-                        .param("e", eventId).update();
-                });
-                ok++;
-            } catch (RuntimeException e) {
-                log.warn("Replay of {} failed: {}", eventId, e.getMessage());
-            }
+    /** A delivered webhook that has not been processed yet, usually because applying it failed. */
+    public record StuckWebhook(UUID id, String provider, String eventId, String type, Instant receivedAt, int attempts, String error) {}
+
+    /** What one replay did: processed, already done before, or failed again with this error. */
+    public record ReplayResult(UUID id, String eventId, String outcome, String error) {}
+
+    public List<StuckWebhook> stuckWebhooks(int limit) {
+        return jdbc.sql("""
+            SELECT id, provider, event_id, type, received_at, attempts, error FROM webhook_event
+            WHERE processed_at IS NULL ORDER BY received_at LIMIT :l""").param("l", limit)
+            .query((rs, i) -> new StuckWebhook(rs.getObject("id", UUID.class), rs.getString("provider"), rs.getString("event_id"),
+                rs.getString("type"), rs.getTimestamp("received_at").toInstant(), rs.getInt("attempts"), rs.getString("error")))
+            .list();
+    }
+
+    /**
+     * Applies one stored event again (RUNBOOK: replaying webhooks). Safe to repeat: the row lock and
+     * {@code processed_at} make an event change state once however often it is replayed or redelivered.
+     */
+    public ReplayResult replayWebhook(UUID webhookId) {
+        Map<String, Object> r = jdbc.sql("SELECT provider, event_id, payload::text AS payload FROM webhook_event WHERE id = :id")
+            .param("id", webhookId).query().listOfRows().stream().findFirst()
+            .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "not-found", "No such webhook event"));
+        String providerName = (String) r.get("provider");
+        String eventId = (String) r.get("event_id");
+        try {
+            PaymentProvider.ProviderEvent ev = providers.get(providerName).parseEvent((String) r.get("payload"));
+            Boolean applied = tx.execute(s -> {
+                Timestamp processed = jdbc.sql("SELECT processed_at FROM webhook_event WHERE id = :id FOR UPDATE")
+                    .param("id", webhookId).query(Timestamp.class).optional().orElse(null);
+                if (processed != null) return false;
+                apply(providerName, ev);
+                jdbc.sql("UPDATE webhook_event SET processed_at = now(), attempts = attempts + 1, error = NULL WHERE id = :id")
+                    .param("id", webhookId).update();
+                return true;
+            });
+            return new ReplayResult(webhookId, eventId, Boolean.TRUE.equals(applied) ? "processed" : "already_processed", null);
+        } catch (RuntimeException e) {
+            String err = e.getClass().getSimpleName() + ": " + e.getMessage();
+            jdbc.sql("UPDATE webhook_event SET attempts = attempts + 1, error = :err WHERE id = :id")
+                .param("err", err).param("id", webhookId).update();
+            log.warn("Replay of {} failed: {}", eventId, e.getMessage());
+            return new ReplayResult(webhookId, eventId, "failed", err);
         }
-        return ok;
+    }
+
+    /** Replays every stored event that was never processed, oldest first. */
+    public List<ReplayResult> replayUnprocessed(int limit) {
+        return stuckWebhooks(limit).stream().map(w -> replayWebhook(w.id())).toList();
     }
 
     boolean apply(String providerName, PaymentProvider.ProviderEvent ev) {

@@ -197,6 +197,63 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/webhooks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Webhooks that were delivered but not processed
+         * @description Oldest first, with the last error and how often they were tried.
+         */
+        get: operations["webhooks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/webhooks/replay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Replay every stuck webhook
+         * @description Safe to repeat: an event changes state once however often it is replayed.
+         */
+        post: operations["replayAll"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/webhooks/{id}/replay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Replay one stuck webhook */
+        post: operations["replayOne"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/bookings": {
         parameters: {
             query?: never;
@@ -4342,6 +4399,25 @@ export interface components {
             reason?: string;
             status?: string;
         };
+        PaymentServiceReplayResult: {
+            error?: string;
+            eventId?: string;
+            /** Format: uuid */
+            id?: string;
+            outcome?: string;
+        };
+        PaymentServiceStuckWebhook: {
+            /** Format: int32 */
+            attempts?: number;
+            error?: string;
+            eventId?: string;
+            /** Format: uuid */
+            id?: string;
+            provider?: string;
+            /** Format: date-time */
+            receivedAt?: string;
+            type?: string;
+        };
         PaymentServiceTransactionDetail: {
             payment?: components["schemas"]["PaymentServicePaymentView"];
             refunds?: components["schemas"]["PaymentServiceRefundView"][];
@@ -5309,6 +5385,68 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VerificationServiceVerificationView"];
+                };
+            };
+        };
+    };
+    webhooks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentServiceStuckWebhook"][];
+                };
+            };
+        };
+    };
+    replayAll: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentServiceReplayResult"][];
+                };
+            };
+        };
+    };
+    replayOne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentServiceReplayResult"][];
                 };
             };
         };
