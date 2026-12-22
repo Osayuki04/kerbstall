@@ -4568,6 +4568,8 @@ export interface components {
             /** Format: int32 */
             sessions?: number;
             /** Format: int32 */
+            sold?: number;
+            /** Format: int32 */
             validDays?: number;
         };
         PromotionServicePlanInput: {

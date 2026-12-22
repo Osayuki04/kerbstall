@@ -4459,6 +4459,10 @@
             "format" : "int32",
             "type" : "integer"
           },
+          "sold" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
           "validDays" : {
             "format" : "int32",
             "type" : "integer"
