@@ -108,7 +108,7 @@ public class MessagingEventHandlers {
             for (UUID u : businessPeople(e.businessId(), v.staff() == null ? null : v.staff().id())) {
                 notifier.enqueue(Notifier.to(u).template("business_new_booking").business(e.businessId()).params(p)
                     .param("customer", v.customer() == null ? "A client" : v.customer().name())
-                    .channels("push").ref("appointment", v.id()).dedupe("biz-booking:" + v.id() + ":" + u).feed());
+                    .channels("push").ref("appointment", v.id()).category("new_booking").dedupe("biz-booking:" + v.id() + ":" + u).feed());
             }
         });
     }
@@ -120,13 +120,13 @@ public class MessagingEventHandlers {
         long epoch = v.start().getEpochSecond();
         if (day.isAfter(now)) {
             notifier.enqueue(Notifier.to(customerId).template("appointment_reminder_24h").business(v.business().id()).params(p)
-                .channels(channels).topic("reminders").ref("appointment", v.id()).at(day)
+                .channels(channels).topic("reminders").ref("appointment", v.id()).at(day).category("booking_reminder")
                 .guard(NoticeGuards.APPOINTMENT_CONFIRMED).automation("appointment_reminder_24h").dedupe("remind24:" + v.id() + ":" + epoch));
         }
         Instant soon = v.start().minus(Duration.ofHours(2));
         if (soon.isAfter(now)) {
             notifier.enqueue(Notifier.to(customerId).template("appointment_reminder_2h").business(v.business().id()).params(p)
-                .channels("push").topic("reminders").ref("appointment", v.id()).at(soon).category("appointment")
+                .channels("push").topic("reminders").ref("appointment", v.id()).at(soon).category("booking_reminder")
                 .guard(NoticeGuards.APPOINTMENT_CONFIRMED).automation("appointment_reminder_24h").dedupe("remind2:" + v.id() + ":" + epoch));
         }
     }
@@ -192,7 +192,7 @@ public class MessagingEventHandlers {
             p.put("link", web + "/" + v.business().slug() + "/book?service=" + v.service().id());
             notifier.enqueue(Notifier.to(e.customerId()).template("abandoned_booking").business(e.businessId()).params(p)
                 .channels(automations.channels(e.businessId(), "abandoned_booking_1h")).topic("offers")
-                .ref("appointment", e.appointmentId()).at(clock.instant().plus(Duration.ofHours(1)))
+                .ref("appointment", e.appointmentId()).at(clock.instant().plus(Duration.ofHours(1))).category("booking_abandoned")
                 .guard(NoticeGuards.NOT_REBOOKED).automation("abandoned_booking_1h").dedupe("abandoned:" + e.appointmentId()));
         });
     }
@@ -284,7 +284,7 @@ public class MessagingEventHandlers {
                 : Notifier.toContact(o.customer().phone(), null);
             notifier.enqueue(n.template("delivery".equals(e.type()) ? "order_out_for_delivery" : "order_ready").business(e.businessId()).params(p)
                 .channels(automations.channels(e.businessId(), "order_ready")).topic("orders").ref("order", o.id())
-                .automation("order_ready").dedupe("order-ready:" + o.id()).feed().category("order"));
+                .automation("order_ready").dedupe("order-ready:" + o.id()).feed().category("order_ready"));
         });
     }
 

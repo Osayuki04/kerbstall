@@ -118,4 +118,40 @@ class MarketplaceTest extends IntegrationTest {
         assertThatThrownBy(() -> profiles.profile(shop.businessId().toString(), null, null, null)).isInstanceOf(ApiException.class);
         assertThat(Instant.now()).isNotNull();
     }
+
+    @Test
+    void foodNearYouFiltersByDayAndFulfilment() {
+        String unique = "Kitchen" + UUID.randomUUID().toString().substring(0, 6);
+        var cook = fx.liveBusinessAt("food", unique, "home_cooking", 55.9533, -3.1883);
+        UUID dish = fx.product(cook.businessId(), "food", "Egusi", 1100, false);
+        var drop = fx.liveDrop(cook, dish, 10, 20);
+        search.refresh();
+
+        var tomorrow = search.food(null, 55.9533, -3.1883, "GB", "tomorrow", null);
+        assertThat(tomorrow).anySatisfy(c -> {
+            assertThat(c.dropId()).isEqualTo(drop.dropId());
+            assertThat(c.platesLeft()).isEqualTo(10);
+            assertThat(c.delivery()).isFalse();
+        });
+        assertThat(search.food(null, 55.9533, -3.1883, "GB", "today", null)).noneMatch(c -> c.dropId().equals(drop.dropId()));
+        assertThat(search.food(null, 55.9533, -3.1883, "GB", null, "collection")).anyMatch(c -> c.dropId().equals(drop.dropId()));
+        assertThat(search.food(null, 55.9533, -3.1883, "GB", null, "delivery")).noneMatch(c -> c.dropId().equals(drop.dropId()));
+    }
+
+    @Test
+    void profileListsAddOnsForEachProduct() {
+        var cook = fx.liveBusiness("food");
+        UUID jollof = fx.product(cook.businessId(), "food", "Jollof", 900, false);
+        UUID plain = fx.product(cook.businessId(), "food", "Plantain", 400, false);
+        fx.jdbc().sql("INSERT INTO addon (business_id, name, price, duration_min, product_ids) VALUES (?, 'Extra chicken', 300, 0, ARRAY[?]::uuid[])")
+            .params(cook.businessId(), jollof).update();
+
+        var p = profiles.profile(cook.businessId().toString(), null, null, null);
+        assertThat(p.addonsByProduct()).containsOnlyKeys(jollof);
+        assertThat(p.addonsByProduct().get(jollof)).singleElement().satisfies(a -> {
+            assertThat(a.name()).isEqualTo("Extra chicken");
+            assertThat(a.price()).isEqualTo(300);
+        });
+        assertThat(p.addonsByProduct()).doesNotContainKey(plain);
+    }
 }

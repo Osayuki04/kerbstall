@@ -6,6 +6,7 @@ import com.plug.marketplace.app.ProfileService;
 import com.plug.marketplace.app.ReportService;
 import com.plug.marketplace.app.ReviewService;
 import com.plug.marketplace.app.SearchService;
+import com.plug.promotions.app.PromotionService;
 import com.plug.marketplace.app.SocialService;
 import com.plug.shared.security.CurrentUser;
 import io.swagger.v3.oas.annotations.Operation;
@@ -40,19 +41,31 @@ public class MarketplaceController {
     private final SocialService social;
     private final ReportService reports;
     private final UserService users;
+    private final PromotionService promotions;
 
     public MarketplaceController(SearchService search, ProfileService profiles, ReviewService reviews, SocialService social,
-                                 ReportService reports, UserService users) {
+                                 ReportService reports, UserService users, PromotionService promotions) {
         this.search = search;
         this.profiles = profiles;
         this.reviews = reviews;
         this.social = social;
         this.reports = reports;
         this.users = users;
+        this.promotions = promotions;
     }
 
     @GetMapping("/v1/public/categories")
     public List<Categories.Category> categories() { return Categories.ALL; }
+
+    @GetMapping("/v1/public/food")
+    @Operation(summary = "Food near you (C25): drops taking orders, soonest cutoff first")
+    public List<SearchService.DropCard> food(@RequestParam(required = false) Double lat, @RequestParam(required = false) Double lng,
+                                             @RequestParam(required = false) @Pattern(regexp = "GB|NG|GH") String country,
+                                             @RequestParam(required = false) @Pattern(regexp = "today|tomorrow") String day,
+                                             @RequestParam(required = false) @Pattern(regexp = "collection|delivery") String fulfilment) {
+        UUID viewer = CurrentUser.optionalId().orElse(null);
+        return search.food(viewer, lat, lng, country, day, fulfilment);
+    }
 
     @GetMapping("/v1/public/home")
     @Operation(summary = "Home feed (C08). Signed-in users also get 'Book again' and their interests first.")
@@ -132,6 +145,14 @@ public class MarketplaceController {
     public Map<String, List<SearchService.Card>> saved(@RequestParam(required = false) Double lat, @RequestParam(required = false) Double lng) {
         UUID me = CurrentUser.id();
         return Map.of("saved", search.byIds(social.favourites(me), me, lat, lng), "following", search.byIds(social.following(me), me, lat, lng));
+    }
+
+    @GetMapping("/v1/me/offers")
+    @Operation(summary = "Live codes from businesses I saved or follow (C32)")
+    public List<PromotionService.SavedCodeView> offers() {
+        UUID me = CurrentUser.id();
+        List<UUID> ids = java.util.stream.Stream.concat(social.following(me).stream(), social.favourites(me).stream()).distinct().toList();
+        return promotions.publicOffers(ids);
     }
 
     public record NewReport(@NotNull @Pattern(regexp = "business|review|message|user") String targetType, @NotNull UUID targetId,

@@ -3461,6 +3461,13 @@
         },
         "required" : [ "lines" ]
       },
+      "OrderingControllerPayRequest" : {
+        "properties" : {
+          "returnUrl" : {
+            "type" : "string"
+          }
+        }
+      },
       "OrderingControllerPlaceRequest" : {
         "properties" : {
           "address" : {
@@ -3786,6 +3793,25 @@
           }
         }
       },
+      "ProfileServiceAddon" : {
+        "properties" : {
+          "durationMin" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "price" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }
+      },
       "ProfileServiceDayHours" : {
         "properties" : {
           "day" : {
@@ -3913,6 +3939,15 @@
       },
       "ProfileServiceProfile" : {
         "properties" : {
+          "addonsByProduct" : {
+            "additionalProperties" : {
+              "items" : {
+                "$ref" : "#/components/schemas/ProfileServiceAddon"
+              },
+              "type" : "array"
+            },
+            "type" : "object"
+          },
           "availability" : {
             "type" : "string"
           },
@@ -4074,6 +4109,12 @@
       },
       "ProfileServiceServiceItem" : {
         "properties" : {
+          "addons" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ProfileServiceAddon"
+            },
+            "type" : "array"
+          },
           "category" : {
             "type" : "string"
           },
@@ -4452,7 +4493,6 @@
       "PromotionsControllerSaveCode" : {
         "properties" : {
           "businessSlug" : {
-            "minLength" : 1,
             "type" : "string"
           },
           "code" : {
@@ -4461,7 +4501,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "businessSlug", "code" ]
+        "required" : [ "code" ]
       },
       "ReportServiceReportView" : {
         "properties" : {
@@ -4675,18 +4715,36 @@
           "businessSlug" : {
             "type" : "string"
           },
+          "collectionEnd" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "collectionStart" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
           "coverUrl" : {
             "type" : "string"
           },
           "currency" : {
             "type" : "string"
           },
+          "delivery" : {
+            "type" : "boolean"
+          },
           "distanceLabel" : {
+            "type" : "string"
+          },
+          "dropDate" : {
+            "format" : "date",
             "type" : "string"
           },
           "dropId" : {
             "format" : "uuid",
             "type" : "string"
+          },
+          "favourite" : {
+            "type" : "boolean"
           },
           "fromPrice" : {
             "format" : "int64",
@@ -4702,6 +4760,16 @@
           "platesLeft" : {
             "format" : "int32",
             "type" : "integer"
+          },
+          "rating" : {
+            "type" : "number"
+          },
+          "ratingCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "tagline" : {
+            "type" : "string"
           },
           "title" : {
             "type" : "string"
@@ -6027,7 +6095,7 @@
     },
     "/v1/bookings/{id}/pay" : {
       "post" : {
-        "operationId" : "pay",
+        "operationId" : "pay_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -11784,6 +11852,28 @@
         "tags" : [ "Me" ]
       }
     },
+    "/v1/me/offers" : {
+      "get" : {
+        "operationId" : "offers",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/PromotionServiceSavedCodeView"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Live codes from businesses I saved or follow (C32)",
+        "tags" : [ "Marketplace" ]
+      }
+    },
     "/v1/me/packages" : {
       "get" : {
         "operationId" : "myPackages",
@@ -11968,7 +12058,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Codes I saved (C33)",
+        "summary" : "Codes I saved (C32)",
         "tags" : [ "Promotions" ]
       },
       "post" : {
@@ -12207,6 +12297,43 @@
         "tags" : [ "Ordering" ]
       }
     },
+    "/v1/orders/{id}/pay" : {
+      "post" : {
+        "operationId" : "pay",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OrderingControllerPayRequest"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaymentServicePaymentView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Try paying again while the order still holds its stock (C29). Send an Idempotency-Key.",
+        "tags" : [ "Ordering" ]
+      }
+    },
     "/v1/packages/{packageId}/purchase" : {
       "post" : {
         "operationId" : "buy",
@@ -12240,7 +12367,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Buy a package (C32). Send an Idempotency-Key.",
+        "summary" : "Buy a package (C33). Send an Idempotency-Key.",
         "tags" : [ "Promotions" ]
       }
     },
@@ -12282,6 +12409,69 @@
             "description" : "OK"
           }
         },
+        "tags" : [ "Marketplace" ]
+      }
+    },
+    "/v1/public/food" : {
+      "get" : {
+        "operationId" : "food",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "lat",
+          "required" : false,
+          "schema" : {
+            "format" : "double",
+            "type" : "number"
+          }
+        }, {
+          "in" : "query",
+          "name" : "lng",
+          "required" : false,
+          "schema" : {
+            "format" : "double",
+            "type" : "number"
+          }
+        }, {
+          "in" : "query",
+          "name" : "country",
+          "required" : false,
+          "schema" : {
+            "pattern" : "GB|NG|GH",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "day",
+          "required" : false,
+          "schema" : {
+            "pattern" : "today|tomorrow",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "fulfilment",
+          "required" : false,
+          "schema" : {
+            "pattern" : "collection|delivery",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/SearchServiceDropCard"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Food near you (C25): drops taking orders, soonest cutoff first",
         "tags" : [ "Marketplace" ]
       }
     },

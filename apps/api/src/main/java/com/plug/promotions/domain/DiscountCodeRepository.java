@@ -9,4 +9,5 @@ public interface DiscountCodeRepository extends JpaRepository<DiscountCode, UUID
     Optional<DiscountCode> findByBusinessIdAndCode(UUID businessId, String code);
     List<DiscountCode> findByBusinessIdOrderByCreatedAtDesc(UUID businessId);
     List<DiscountCode> findByCodeAndActiveTrue(String code);
+    List<DiscountCode> findByBusinessIdInAndActiveTrueOrderByCreatedAtDesc(List<UUID> businessIds);
 }

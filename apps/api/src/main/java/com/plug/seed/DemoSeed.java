@@ -76,6 +76,10 @@ public class DemoSeed implements ApplicationRunner {
             "14 Hall Street", "Birmingham", "B18 6BS", "Jewellery Quarter", 52.4862, -1.9096, LocalTime.of(9, 0), LocalTime.of(18, 0), 2, 7);
         if (ivy != null) {
             UUID knotless = service(ivy, "Knotless braids, mid-back", "Lightweight knotless braids that sit flat from the root. Hair can be supplied.", 300, 8500, 2000, 0);
+            jdbc.sql("INSERT INTO addon (business_id, name, price, duration_min, service_ids) VALUES (?, 'Hair supplied', 1000, 0, ARRAY[?]::uuid[])")
+                .params(ivy, knotless).update();
+            jdbc.sql("INSERT INTO addon (business_id, name, price, duration_min, service_ids) VALUES (?, 'Wash and blow-dry', 1500, 30, ARRAY[?]::uuid[])")
+                .params(ivy, knotless).update();
             service(ivy, "Box braids, shoulder", "Classic box braids to shoulder length.", 240, 7000, 1500, 1);
             service(ivy, "Cornrows", "Straight-back or simple patterns.", 90, 3500, 0, 2);
             service(ivy, "Kids' braids", "For under 12s, with beads if you like.", 120, 4000, 1000, 3);
@@ -102,7 +106,11 @@ public class DemoSeed implements ApplicationRunner {
         if (mama != null) {
             jdbc.sql("UPDATE business SET food_reg_number = 'BCC-FR-20931', hygiene_rating = 5, allergen_info_confirmed = true, cash_enabled = true WHERE id = ?")
                 .param(mama).update();
-            product(mama, "food", "Jollof rice and chicken", "Smoky party jollof with grilled chicken thigh and coleslaw.", 1200, false, List.of("celery"), 0);
+            UUID jollof = product(mama, "food", "Jollof rice and chicken", "Smoky party jollof with grilled chicken thigh and coleslaw.", 1200, false, List.of("celery"), 0);
+            jdbc.sql("INSERT INTO addon (business_id, name, price, duration_min, product_ids) VALUES (?, 'Extra chicken', 300, 0, ARRAY[?]::uuid[])")
+                .params(mama, jollof).update();
+            jdbc.sql("INSERT INTO addon (business_id, name, price, duration_min, product_ids) VALUES (?, 'Extra plantain', 100, 0, ARRAY[?]::uuid[])")
+                .params(mama, jollof).update();
             product(mama, "food", "Fried plantain", "Sweet ripe plantain, fried to order.", 400, false, List.of(), 1);
             product(mama, "food", "Puff-puff (6)", "Soft, lightly sweet dough balls.", 500, false, List.of("gluten", "milk", "eggs"), 2);
             product(mama, "food", "Egusi soup and pounded yam", "Melon seed soup with spinach and beef.", 1400, false, List.of("fish"), 3);
