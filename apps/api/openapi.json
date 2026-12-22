@@ -7688,7 +7688,7 @@
           "required" : false,
           "schema" : {
             "default" : "all",
-            "pattern" : "all|unread|whatsapp|archived",
+            "pattern" : "all|unread|archived|whatsapp|plug|booking_page",
             "type" : "string"
           }
         } ],
@@ -7707,7 +7707,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Business inbox (B35). filter: all, unread, whatsapp, archived",
+        "summary" : "Business inbox (B35). filter: all, unread, archived, or a channel: whatsapp, plug, booking_page",
         "tags" : [ "Messaging" ]
       },
       "post" : {

@@ -819,7 +819,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Business inbox (B35). filter: all, unread, whatsapp, archived */
+        /** Business inbox (B35). filter: all, unread, archived, or a channel: whatsapp, plug, booking_page */
         get: operations["businessInbox"];
         put?: never;
         /** Start a thread with a client: in Plug if they have an account, else WhatsApp */
