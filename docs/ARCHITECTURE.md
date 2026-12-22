@@ -199,3 +199,22 @@ The provider is chosen from the business's country: GB uses Stripe Connect (Expr
 ## Mobile
 
 One Expo Router app. `app/(customer)` and `app/(business)` are tab groups; the mode is stored on the user (`default_mode`) and switchable from Account. The business tab bar is picked from the business type (`services` vs `food`) unless overridden by `business.tab_layout`.
+
+## Delivery
+
+```mermaid
+flowchart LR
+  PR[Pull request] --> CI[ci.yml<br/>API tests + OpenAPI drift,<br/>JS typecheck + tests, Playwright,<br/>Terraform fmt/validate/test]
+  PR --> MOB[mobile.yml<br/>Maestro on Android emulator]
+  MAIN[Push to main] --> DA[deploy-api.yml]
+  MAIN --> DW[deploy-web.yml]
+  REL[GitHub release] --> DA & DW
+  DA --> ECR[(ECR image<br/>tagged by SHA)] --> MIG[migrate task<br/>Flyway, then exits] --> ECS[ECS rolling deploy<br/>circuit breaker]
+  DW --> VC[Vercel]
+  REL --> EAS[EAS build + submit]
+```
+
+- `infra/terraform` owns the network, ALB, ECS cluster, service and task definitions, ElastiCache, ECR, the provider-key secret, alarms and the GitHub deploy role. Supabase and Vercel are set up by hand (docs/RUNBOOK.md, section 2).
+- The image is built once per commit, and production runs the same image that staging ran.
+- Migrations run as their own one-off task before any new API task starts. API tasks start with `FLYWAY_ON_START=false`.
+- How to deploy, rotate keys, replay webhooks and restore the database is in docs/RUNBOOK.md.
