@@ -6,6 +6,7 @@ import com.plug.business.app.BusinessDirectory;
 import com.plug.catalog.app.CatalogService;
 import com.plug.messaging.app.InboxService;
 import com.plug.shared.error.ApiException;
+import com.plug.shared.events.Events;
 import com.plug.shared.money.Money;
 import java.time.Clock;
 import java.time.Instant;
@@ -54,11 +55,12 @@ public class AssistantService {
     private final JdbcClient jdbc;
     private final ObjectMapper mapper;
     private final Clock clock;
+    private final org.springframework.context.ApplicationEventPublisher events;
     private final int freeLimit;
     private final int proLimit;
 
     public AssistantService(AiClient ai, BusinessFacts facts, BusinessDirectory directory, CatalogService catalog, InboxService inbox,
-                            JdbcClient jdbc, ObjectMapper mapper, Clock clock,
+                            JdbcClient jdbc, ObjectMapper mapper, Clock clock, org.springframework.context.ApplicationEventPublisher events,
                             @Value("${plug.ai.daily-limit-free}") int freeLimit, @Value("${plug.ai.daily-limit-pro}") int proLimit) {
         this.ai = ai;
         this.facts = facts;
@@ -68,6 +70,7 @@ public class AssistantService {
         this.jdbc = jdbc;
         this.mapper = mapper;
         this.clock = clock;
+        this.events = events;
         this.freeLimit = freeLimit;
         this.proLimit = proLimit;
     }
@@ -222,6 +225,7 @@ public class AssistantService {
             INSERT INTO assistant_summary (business_id, week_start, facts, body) VALUES (:b, :w, CAST(:f AS jsonb), :body)
             ON CONFLICT (business_id, week_start) DO NOTHING""")
             .param("b", businessId).param("w", monday).param("f", factsJson).param("body", c.text()).update();
+        events.publishEvent(new Events.WeeklySummaryReady(businessId, BusinessFacts.headline(w)));
         return stored(businessId, monday);
     }
 

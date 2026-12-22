@@ -52,6 +52,8 @@ public final class Templates {
             "{title}: order by {cutoff}. {link}", "{business}: {title}")),
         Map.entry("new_message", new T("{from}", "{preview}", "New message from {from}")),
         // Businesses
+        Map.entry("business_weekly_summary", new T("Your week",
+            "{headline}. Open Plug for the full round-up.", "Your week on Plug")),
         Map.entry("business_new_booking", new T("New booking",
             "{customer} booked {service} on {when}.", "New booking: {service}")),
         Map.entry("business_booking_cancelled", new T("Booking cancelled",

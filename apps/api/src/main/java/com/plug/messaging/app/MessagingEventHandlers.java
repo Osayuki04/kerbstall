@@ -108,7 +108,7 @@ public class MessagingEventHandlers {
             for (UUID u : businessPeople(e.businessId(), v.staff() == null ? null : v.staff().id())) {
                 notifier.enqueue(Notifier.to(u).template("business_new_booking").business(e.businessId()).params(p)
                     .param("customer", v.customer() == null ? "A client" : v.customer().name())
-                    .channels("push").ref("appointment", v.id()).category("new_booking").dedupe("biz-booking:" + v.id() + ":" + u).feed());
+                    .channels("push").topic("bookings").ref("appointment", v.id()).category("new_booking").dedupe("biz-booking:" + v.id() + ":" + u).feed());
             }
         });
     }
@@ -122,6 +122,18 @@ public class MessagingEventHandlers {
             notifier.enqueue(Notifier.to(e.customerId()).template("appointment_accepted").business(e.businessId()).params(bookingParams(v))
                 .channels(withPush(automations.channels(e.businessId(), "receipt_sms_email"))).topic("reminders").ref("appointment", v.id())
                 .dedupe("accepted:" + v.id()).feed());
+        });
+    }
+
+    /** B24 "Weekly summary": a push to the owner and managers on Monday morning. */
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void on(Events.WeeklySummaryReady e) {
+        safely("weekly summary", () -> {
+            for (UUID u : businessPeople(e.businessId(), null)) {
+                notifier.enqueue(Notifier.to(u).template("business_weekly_summary").business(e.businessId()).param("headline", e.headline())
+                    .channels("push").topic("summary").ref("business", e.businessId()).dedupe("summary:" + e.businessId() + ":" + e.headline().hashCode() + ":" + u).feed());
+            }
         });
     }
 
@@ -280,7 +292,7 @@ public class MessagingEventHandlers {
             }
             for (UUID u : businessPeople(e.businessId(), null)) {
                 notifier.enqueue(Notifier.to(u).template("business_new_order").business(e.businessId()).params(p)
-                    .channels("push").ref("order", o.id()).dedupe("biz-order:" + o.id() + ":" + u).feed());
+                    .channels("push").topic("bookings").ref("order", o.id()).dedupe("biz-order:" + o.id() + ":" + u).feed());
             }
         });
     }
