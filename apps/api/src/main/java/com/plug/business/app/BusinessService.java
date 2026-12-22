@@ -35,7 +35,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class BusinessService {
     static final Set<String> RESERVED_SLUGS = Set.of("admin", "api", "dashboard", "explore", "s", "login", "signup",
-        "help", "about", "terms", "privacy", "app", "www", "verify", "business", "plug", "settings", "static", "_next");
+        "help", "about", "terms", "privacy", "app", "www", "verify", "business", "plug", "settings", "static", "_next",
+        "resolve", "search", "shop", "book", "orders", "bookings", "inbox", "account", "auth", "checkout", "poster", "og");
 
     public record CreateBusiness(String name, String type, String setup, List<String> categories, String country,
                                  String slug, String phone, String email) {}
@@ -51,7 +52,7 @@ public class BusinessService {
 
     public record LocationInput(String name, String addressLine1, String addressLine2, String city, String postcode,
                                 String areaLabel, Double lat, Double lng, Boolean mobile, BigDecimal travelRadiusKm,
-                                Boolean main, Boolean sharedServices, Boolean sharedClients, Boolean separateStock) {}
+                                Boolean main, Boolean sharedServices, Boolean sharedClients, Boolean separateStock, String photoUrl) {}
 
     public record HoursInput(int weekday, LocalTime start, LocalTime end) {}
 
@@ -249,6 +250,18 @@ public class BusinessService {
         locations.delete(l);
     }
 
+    /** B42 toggles: services and clients shared, stock tracked together or per location. Applies to every location. */
+    @Transactional
+    public BusinessDirectory.Sharing setSharing(UUID businessId, BusinessDirectory.Sharing in) {
+        load(businessId);
+        for (Location l : locations.findByBusinessIdOrderByMainDescNameAsc(businessId)) {
+            l.sharedServices = in.services();
+            l.sharedClients = in.clients();
+            l.separateStock = !in.stock();
+        }
+        return in;
+    }
+
     private void clearMain(UUID businessId) {
         locations.findByBusinessIdAndMainTrue(businessId).ifPresent(m -> m.main = false);
     }
@@ -269,6 +282,7 @@ public class BusinessService {
         if (in.sharedServices() != null) l.sharedServices = in.sharedServices();
         if (in.sharedClients() != null) l.sharedClients = in.sharedClients();
         if (in.separateStock() != null) l.separateStock = in.separateStock();
+        if (in.photoUrl() != null) l.photoUrl = in.photoUrl().isBlank() ? null : in.photoUrl();
     }
 
     /** Tuesday to Saturday, 9 to 6, until the owner sets their own. */

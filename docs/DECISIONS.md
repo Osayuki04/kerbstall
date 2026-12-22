@@ -72,3 +72,17 @@ Choices made while building Plug where the handoff brief left room. Newest at th
 45. **Public pages never show an exact home address.** Coordinates are rounded to about 1 km and only the outward postcode (e.g. "B1") is shown. The exact address appears on a booking or order only once it is confirmed or paid.
 46. **Only customers with a completed booking or order can review**, once per visit. The business can reply once (and edit the reply). Admins can hide a review but not delete it, and the rating is recalculated whenever one is added or hidden.
 47. **In-app notifications do not depend on a device.** If a push has nowhere to go (no device registered), the notice still lands in the customer's notification feed (C19).
+
+## Site, sharing and clients
+
+48. **The look (theme, brand colour, "Powered by plug") stays on `business`**; `site` holds layout, headline and the custom domain. The duplicate `site.theme` column was dropped.
+49. **Brand colours on the free plan come from a six-colour palette** (Green, Forest, Ink, Clay, Ocean, Ochre; no pinks). Pro can pick any colour and hide "Powered by plug".
+50. **Custom domains are Pro only, through Cloudflare for SaaS custom hostnames.** The owner adds a CNAME to `sites.plug.to` plus the TXT records Cloudflare asks for. A job re-checks pending domains every 2 minutes and gives up after 3 days. If the plan lapses, the domain stops serving but stays saved, so upgrading again brings it back. `www.` falls back to the bare domain when only the bare one is connected (the owner adds `www` as its own hostname if they want TLS on it).
+51. **Share links are reused, not minted per tap.** One link per business, target, template and channel, so clicks and sales are not split across codes. A sale counts once (`story_link_conversion` is keyed by the order or booking), and refunds do not reduce link takings.
+52. **Guest checkout is a phone-OTP Supabase session.** "Guest" means someone with no profile yet, not someone with no account. Every order still has a `customer_id`, so the customer can track it, get texts and later sign in to the same history.
+53. **The QR code and poster PDFs are drawn by the web app** (`/api/poster/{slug}`) from the content `GET /v1/business/{id}/qr` returns. The API does not render images.
+54. **The client book is its own table** (`client`), filled when a booking is confirmed or an order paid, and by hand. Walk-ins are matched by phone (stored as E.164; manual entries are normalised), and when that person later signs up with the same number, the walk-in record is linked to their account.
+55. **Client tags are partly automatic**: Regular (3+ visits), Reliable (2+ visits, no no-shows), Missed visits (2+ no-shows), New (at most one visit, added in the last 60 days), Not seen lately (no visit in 8 weeks and nothing booked). Businesses add up to 10 of their own. Notes are one editable text, as in B34.
+56. **Staff who only see their own calendar cannot open the client book**, which needs the `all_bookings` permission.
+57. **Location sharing (B42) is one setting per business**, stored on every location row so older per-location reads keep working. With client sharing off, staff tied to a location see only clients who visited that location (plus clients added by hand). Owners and managers always see everyone.
+58. **Staff have an optional job title** ("Junior stylist"). B41's second line is built by the app from the title, the staff member's services and an access label from the API ("own calendar", "all bookings · payouts").

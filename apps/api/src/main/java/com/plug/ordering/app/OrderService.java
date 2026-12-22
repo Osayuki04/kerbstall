@@ -296,7 +296,10 @@ public class OrderService {
         o.businessId = m.businessId();
         o.customerId = m.customerId();
         o.guestName = m.guestName();
-        o.guestPhone = m.guestPhone();
+        if (m.customerId() == null) {
+            o.guestPhone = com.plug.shared.text.Phones.normalise(m.guestPhone(), b.country());
+            if (o.guestPhone == null) throw ApiException.badRequest("bad-phone", "Check the phone number");
+        }
         o.dropId = m.dropId();
         o.locationId = drop != null ? drop.locationId : directory.mainLocation(m.businessId()).id();
         o.type = Order.Type.collection;

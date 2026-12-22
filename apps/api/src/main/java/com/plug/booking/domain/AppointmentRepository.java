@@ -28,6 +28,7 @@ public interface AppointmentRepository extends JpaRepository<Appointment, UUID> 
     List<Appointment> findByCustomerIdOrderByStartAtDesc(UUID customerId);
 
     List<Appointment> findByBusinessIdAndCustomerIdOrderByStartAtDesc(UUID businessId, UUID customerId);
+    List<Appointment> findByBusinessIdAndGuestPhoneOrderByStartAtDesc(UUID businessId, String guestPhone);
 
     @Query("select a from Appointment a where a.status = com.plug.booking.domain.Appointment.Status.confirmed and a.startAt >= :from and a.startAt < :to")
     List<Appointment> confirmedStartingBetween(Instant from, Instant to);

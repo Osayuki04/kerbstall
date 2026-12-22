@@ -47,7 +47,7 @@ public class BusinessDirectory {
     public record LocationInfo(UUID id, UUID businessId, String name, String addressLine1, String addressLine2,
                                String city, String postcode, String country, String areaLabel, double lat, double lng,
                                String timezone, boolean mobile, BigDecimal travelRadiusKm, boolean main,
-                               boolean sharedServices, boolean sharedClients, boolean separateStock) {
+                               boolean sharedServices, boolean sharedClients, boolean separateStock, String photoUrl) {
         public ZoneId zone() { return ZoneId.of(timezone); }
     }
 
@@ -120,6 +120,50 @@ public class BusinessDirectory {
         return new StaffSchedule(info(s), info(loc), shifts, off);
     }
 
+    /** B42 list row. */
+    public record LocationCard(UUID id, String name, String addressLine, int staffCount, String photoUrl, boolean main, boolean openNow,
+                               String statusLabel) {}
+
+    /** B42: shared across locations. One value for the business; the per-location columns are kept in step. */
+    public record Sharing(boolean services, boolean clients, boolean stock) {}
+
+    public record LocationsOverview(List<LocationCard> locations, Sharing sharing, boolean canAddMore) {}
+
+    public LocationsOverview locationsOverview(UUID businessId, java.time.Instant now) {
+        BusinessInfo b = get(businessId);
+        List<Location> all = locations.findByBusinessIdOrderByMainDescNameAsc(businessId);
+        List<Staff> team = staff.findByBusinessIdAndActiveTrueOrderByCreatedAtAsc(businessId);
+        List<LocationCard> cards = new java.util.ArrayList<>();
+        for (Location l : all) {
+            int count = (int) team.stream().filter(s -> l.id.equals(s.locationId) || (s.locationId == null && l.main)).count();
+            boolean open = openAt(locationHours(l.id), now.atZone(ZoneId.of(l.timezone)));
+            String street = l.addressLine1 == null ? (l.areaLabel == null ? "" : l.areaLabel) : l.addressLine1;
+            String outward = l.postcode == null ? null : l.postcode.split(" ")[0];
+            String address = outward == null ? street : street + ", " + outward;
+            cards.add(new LocationCard(l.id, l.name, address + " · " + count + " staff", count, l.photoUrl, l.main, open,
+                l.main ? "Main" : open ? "Open" : "Closed"));
+        }
+        Location main = all.stream().filter(x -> x.main).findFirst().orElse(all.isEmpty() ? null : all.getFirst());
+        Sharing sharing = main == null ? new Sharing(true, true, true)
+            : new Sharing(main.sharedServices, main.sharedClients, !main.separateStock);
+        return new LocationsOverview(cards, sharing, b.isPro() || all.isEmpty());
+    }
+
+    static boolean openAt(List<Shift> shifts, java.time.ZonedDateTime t) {
+        int day = t.getDayOfWeek().getValue();
+        LocalTime time = t.toLocalTime();
+        return shifts.stream().anyMatch(s -> s.weekday() == day && !time.isBefore(s.start()) && time.isBefore(s.end()));
+    }
+
+    /** Which location's clients a staff member may see, when the business keeps client lists per location. Empty = all. */
+    public Optional<UUID> clientScope(UUID businessId, UUID staffId) {
+        if (staffId == null) return Optional.empty();
+        Location main = locations.findByBusinessIdAndMainTrue(businessId).orElse(null);
+        if (main == null || main.sharedClients) return Optional.empty();
+        return staff.findById(staffId).filter(s -> s.role == Staff.Role.staff)
+            .map(s -> s.locationId == null ? main.id : s.locationId);
+    }
+
     public List<Shift> locationHours(UUID locationId) {
         return hours.findByLocationIdOrderByWeekdayAscStartTimeAsc(locationId).stream().map(h -> new Shift(h.weekday, h.startTime, h.endTime)).toList();
     }
@@ -135,7 +179,7 @@ public class BusinessDirectory {
 
     static LocationInfo info(Location l) {
         return new LocationInfo(l.id, l.businessId, l.name, l.addressLine1, l.addressLine2, l.city, l.postcode, l.country,
-            l.areaLabel, l.lat, l.lng, l.timezone, l.mobile, l.travelRadiusKm, l.main, l.sharedServices, l.sharedClients, l.separateStock);
+            l.areaLabel, l.lat, l.lng, l.timezone, l.mobile, l.travelRadiusKm, l.main, l.sharedServices, l.sharedClients, l.separateStock, l.photoUrl);
     }
 
     static StaffInfo info(Staff s) {

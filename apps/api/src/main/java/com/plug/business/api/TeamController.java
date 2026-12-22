@@ -49,23 +49,23 @@ public class TeamController {
 
     public record InviteRequest(@NotBlank @Size(max = 60) String displayName, String phone,
                                 @jakarta.validation.constraints.Email String email, String role,
-                                Map<String, Boolean> permissions, List<UUID> services, UUID locationId) {}
+                                Map<String, Boolean> permissions, List<UUID> services, UUID locationId, @Size(max = 40) String title) {}
 
     @PostMapping("/v1/business/{businessId}/staff")
     @PreAuthorize("@access.can(#businessId, 'owner')")
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Invite a team member by phone or email")
     public StaffService.StaffView invite(@PathVariable UUID businessId, @Valid @RequestBody InviteRequest r) {
-        return staff.invite(businessId, new StaffService.Invite(r.displayName(), r.phone(), r.email(), r.role(), r.permissions(), r.services(), r.locationId()));
+        return staff.invite(businessId, new StaffService.Invite(r.displayName(), r.phone(), r.email(), r.role(), r.permissions(), r.services(), r.locationId(), r.title()));
     }
 
     public record StaffPatch(@Size(max = 60) String displayName, String role, Map<String, Boolean> permissions,
-                             List<UUID> services, UUID locationId, String colour, Boolean active) {}
+                             List<UUID> services, UUID locationId, String colour, Boolean active, @Size(max = 40) String title) {}
 
     @PatchMapping("/v1/business/{businessId}/staff/{staffId}")
     @PreAuthorize("@access.can(#businessId, 'owner')")
     public StaffService.StaffView updateStaff(@PathVariable UUID businessId, @PathVariable UUID staffId, @Valid @RequestBody StaffPatch r) {
-        return staff.update(businessId, staffId, new StaffService.StaffUpdate(r.displayName(), r.role(), r.permissions(), r.services(), r.locationId(), r.colour(), r.active()));
+        return staff.update(businessId, staffId, new StaffService.StaffUpdate(r.displayName(), r.role(), r.permissions(), r.services(), r.locationId(), r.colour(), r.active(), r.title()));
     }
 
     @PostMapping("/v1/staff-invites/{token}/accept")
@@ -82,11 +82,25 @@ public class TeamController {
                                   @Size(max = 60) String city, @Size(max = 12) String postcode, @Size(max = 60) String areaLabel,
                                   @Min(-90) @Max(90) Double lat, @Min(-180) @Max(180) Double lng, Boolean mobile,
                                   BigDecimal travelRadiusKm, Boolean main, Boolean sharedServices, Boolean sharedClients,
-                                  Boolean separateStock) {
+                                  Boolean separateStock, @Size(max = 500) String photoUrl) {
         BusinessService.LocationInput input() {
             return new BusinessService.LocationInput(name, addressLine1, addressLine2, city, postcode, areaLabel, lat, lng,
-                mobile, travelRadiusKm, main, sharedServices, sharedClients, separateStock);
+                mobile, travelRadiusKm, main, sharedServices, sharedClients, separateStock, photoUrl);
         }
+    }
+
+    @GetMapping("/v1/business/{businessId}/locations/overview")
+    @PreAuthorize("@access.can(#businessId, 'member')")
+    @Operation(summary = "Locations with staff counts, open now, and what is shared (B42)")
+    public BusinessDirectory.LocationsOverview locationsOverview(@PathVariable UUID businessId) {
+        return directory.locationsOverview(businessId, java.time.Instant.now());
+    }
+
+    @PutMapping("/v1/business/{businessId}/locations/sharing")
+    @PreAuthorize("@access.can(#businessId, 'owner')")
+    @Operation(summary = "Share services and clients across locations, and track stock together or per location (B42)")
+    public BusinessDirectory.Sharing setSharing(@PathVariable UUID businessId, @RequestBody BusinessDirectory.Sharing in) {
+        return businesses.setSharing(businessId, in);
     }
 
     @PostMapping("/v1/business/{businessId}/locations")

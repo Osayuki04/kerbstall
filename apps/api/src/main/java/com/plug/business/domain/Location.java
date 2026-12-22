@@ -31,5 +31,6 @@ public class Location {
     @Column(name = "shared_services") public boolean sharedServices = true;
     @Column(name = "shared_clients") public boolean sharedClients = true;
     @Column(name = "separate_stock") public boolean separateStock;
+    @Column(name = "photo_url") public String photoUrl;
     @Column(name = "created_at", updatable = false) public Instant createdAt = Instant.now();
 }
