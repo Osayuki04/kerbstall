@@ -1,0 +1,7 @@
+build
+.gradle
+bin
+.jqwik-database
+.env
+.env.*
+!.env.example

@@ -1,0 +1,10 @@
+# One-off migration run (the deploy pipeline's "migrate" ECS task): Flyway applies migrations over the direct
+# connection while the context starts, then MigrateAndExit stops the process with code 0. The web server binds a
+# random port so it never clashes or takes traffic; the scheduler stays off.
+spring:
+  flyway:
+    enabled: true
+server:
+  port: 0
+db-scheduler:
+  enabled: false

@@ -1,0 +1,46 @@
+appId: to.plug.app.e2e
+name: Book knotless braids and pay the deposit
+---
+- runFlow: ../subflows/sign-up.yaml
+- tapOn:
+    id: "tab-explore"
+- tapOn:
+    id: "search"
+- inputText: "Ivy Hair"
+- pressKey: Enter
+- tapOn: "Ivy Hair Studio"
+- extendedWaitUntil:
+    visible:
+      id: "service-row"
+    timeout: 15000
+# Knotless braids: the first service, with a £20 deposit to pay now.
+- tapOn:
+    id: "service-row"
+    index: 0
+- tapOn:
+    id: "pick-time"
+- extendedWaitUntil:
+    visible:
+      id: "slot"
+    timeout: 15000
+- tapOn:
+    id: "slot"
+    index: 0
+- tapOn:
+    id: "continue"
+- tapOn:
+    id: "pay"
+# The local fake Stripe provider shows a test checkout instead of PaymentSheet.
+- extendedWaitUntil:
+    visible: "Test checkout"
+    timeout: 15000
+- tapOn: "Pay with test card"
+# The booking confirms when the (fake) webhook lands.
+- extendedWaitUntil:
+    visible:
+      id: "view-booking"
+    timeout: 30000
+- tapOn:
+    id: "view-booking"
+- assertVisible: "Confirmed"
+- assertVisible: "Ivy Hair Studio"
