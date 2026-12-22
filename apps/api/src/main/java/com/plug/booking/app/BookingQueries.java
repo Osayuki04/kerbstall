@@ -196,6 +196,15 @@ public class BookingQueries implements CustomerRelationship {
             .map(a -> new Reminder(a.id, a.businessId, a.customerId, a.startAt, a.serviceId));
     }
 
+    /** Service name per appointment, for labelling reviews ("Knotless braids"). */
+    public Map<UUID, String> serviceNames(java.util.Collection<UUID> appointmentIds) {
+        Map<UUID, String> out = new java.util.HashMap<>();
+        if (appointmentIds.isEmpty()) return out;
+        jdbc.sql("SELECT a.id, s.name FROM appointment a JOIN service s ON s.id = a.service_id WHERE a.id IN (:ids)")
+            .param("ids", appointmentIds).query((rs, i) -> out.put(rs.getObject(1, UUID.class), rs.getString(2))).list();
+        return out;
+    }
+
     public Optional<String> status(UUID appointmentId) { return appointments.findById(appointmentId).map(a -> a.status.name()); }
 
     @Override

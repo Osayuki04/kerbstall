@@ -29,10 +29,11 @@ public class RateLimitFilter extends OncePerRequestFilter {
     static RateLimiter.Limit limitFor(String method, String path) {
         if ("POST".equals(method) && (M.match("/v1/guest/otp", path) || M.match("/v1/dev/auth/otp", path)
                 || M.match("/v1/me/phone/otp", path))) return RateLimiter.OTP;
-        if ("GET".equals(method) && (M.match("/v1/search/**", path) || M.match("/v1/search", path))) return RateLimiter.SEARCH;
+        if ("GET".equals(method) && (M.match("/v1/public/search", path) || M.match("/v1/public/home", path))) return RateLimiter.SEARCH;
         if ("POST".equals(method) && (M.match("/v1/bookings", path) || M.match("/v1/orders", path)
                 || M.match("/v1/guest/checkout", path) || M.match("/v1/guest/bookings", path)
-                || M.match("/v1/payments/**", path))) return RateLimiter.CHECKOUT;
+                || M.match("/v1/payments/**", path) || M.match("/v1/packages/*/purchase", path)
+                || M.match("/v1/membership-plans/*/subscribe", path))) return RateLimiter.CHECKOUT;
         if ("POST".equals(method) && M.match("/v1/uploads", path)) return RateLimiter.UPLOAD;
         return null;
     }

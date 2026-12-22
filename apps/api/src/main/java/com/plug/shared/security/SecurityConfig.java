@@ -38,8 +38,7 @@ public class SecurityConfig {
 
     /** Paths anyone may call. Everything else needs a valid token. */
     static final String[] PUBLIC_GET = {
-        "/v1/public/**", "/v1/search/**", "/v1/feed/**", "/v1/businesses/**", "/v1/drops/**", "/v1/s/**",
-        "/v1/sites/**", "/v1/categories",
+        "/v1/public/**", "/v1/businesses/**", "/v1/drops/**", "/v1/s/**", "/v1/sites/**",
     };
     static final String[] PUBLIC_ANY = {
         "/v1/webhooks/**", "/v1/guest/**", "/v1/dev/**", "/.well-known/jwks.json",
