@@ -3857,6 +3857,51 @@
           }
         }
       },
+      "PaymentServiceReplayResult" : {
+        "properties" : {
+          "error" : {
+            "type" : "string"
+          },
+          "eventId" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "outcome" : {
+            "type" : "string"
+          }
+        }
+      },
+      "PaymentServiceStuckWebhook" : {
+        "properties" : {
+          "attempts" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "error" : {
+            "type" : "string"
+          },
+          "eventId" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "provider" : {
+            "type" : "string"
+          },
+          "receivedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        }
+      },
       "PaymentServiceTransactionDetail" : {
         "properties" : {
           "payment" : {
@@ -6064,6 +6109,83 @@
             "description" : "OK"
           }
         },
+        "tags" : [ "Admin" ]
+      }
+    },
+    "/v1/admin/webhooks" : {
+      "get" : {
+        "description" : "Oldest first, with the last error and how often they were tried.",
+        "operationId" : "webhooks",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/PaymentServiceStuckWebhook"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Webhooks that were delivered but not processed",
+        "tags" : [ "Admin" ]
+      }
+    },
+    "/v1/admin/webhooks/replay" : {
+      "post" : {
+        "description" : "Safe to repeat: an event changes state once however often it is replayed.",
+        "operationId" : "replayAll",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/PaymentServiceReplayResult"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Replay every stuck webhook",
+        "tags" : [ "Admin" ]
+      }
+    },
+    "/v1/admin/webhooks/{id}/replay" : {
+      "post" : {
+        "operationId" : "replayOne",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/PaymentServiceReplayResult"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Replay one stuck webhook",
         "tags" : [ "Admin" ]
       }
     },

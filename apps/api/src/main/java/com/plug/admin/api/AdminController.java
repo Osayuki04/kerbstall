@@ -4,6 +4,7 @@ import com.plug.admin.app.AdminService;
 import com.plug.business.app.BusinessDirectory;
 import com.plug.identity.app.VerificationService;
 import com.plug.marketplace.app.ReportService;
+import com.plug.payments.app.PaymentService;
 import com.plug.shared.security.CurrentUser;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -85,6 +86,18 @@ public class AdminController {
     @PostMapping("/v1/admin/reviews/{id}/unhide")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void unhide(@PathVariable UUID id) { admin.hideReview(me(), id, false, null); }
+
+    @Operation(summary = "Webhooks that were delivered but not processed", description = "Oldest first, with the last error and how often they were tried.")
+    @GetMapping("/v1/admin/webhooks")
+    public List<PaymentService.StuckWebhook> webhooks() { return admin.stuckWebhooks(); }
+
+    @Operation(summary = "Replay every stuck webhook", description = "Safe to repeat: an event changes state once however often it is replayed.")
+    @PostMapping("/v1/admin/webhooks/replay")
+    public List<PaymentService.ReplayResult> replayAll() { return admin.replayWebhooks(me(), null); }
+
+    @Operation(summary = "Replay one stuck webhook")
+    @PostMapping("/v1/admin/webhooks/{id}/replay")
+    public List<PaymentService.ReplayResult> replayOne(@PathVariable UUID id) { return admin.replayWebhooks(me(), id); }
 
     @GetMapping("/v1/admin/audit")
     public List<AdminService.AuditEntry> audit(@RequestParam(required = false) UUID targetId) { return admin.audit(targetId); }
