@@ -1,0 +1,1 @@
+{"event":"charge.completed","data":{"id":285959875,"tx_ref":"plug_5b0c3f0e1a2b4c3d9e8f000000000001","flw_ref":"FLW-MOCK-contract","amount":150.00,"currency":"GHS","charged_amount":150.00,"app_fee":2.10,"status":"successful","payment_type":"mobilemoneygh","processor_response":"Approved"},"meta_data":{"payment_id":"5b0c3f0e-1a2b-4c3d-9e8f-000000000001"}}
