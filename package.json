@@ -1,0 +1,15 @@
+{
+  "name": "plug",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @plug/web --filter @plug/mobile dev",
+    "build": "pnpm -r build",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "api:types": "pnpm --filter @plug/api-client generate",
+    "seed": "cd apps/api && ./gradlew seed"
+  }
+}

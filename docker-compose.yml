@@ -1,0 +1,45 @@
+# Local development stack. Start with: docker compose up -d
+# The API itself runs with ./gradlew bootRun (profile "local"), web and mobile with pnpm dev.
+name: plug
+
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: plug
+      POSTGRES_USER: plug
+      POSTGRES_PASSWORD: plug
+    ports: ["5432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/docker/postgres-init.sql:/docker-entrypoint-initdb.d/00-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U plug -d plug"]
+      interval: 5s
+      retries: 20
+
+  redis:
+    image: redis:7.4-alpine
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 20
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "1025:1025"   # SMTP
+      - "8025:8025"   # web UI: http://localhost:8025
+
+  stripe-cli:
+    image: stripe/stripe-cli:latest
+    profiles: ["stripe"]   # needs STRIPE_SECRET_KEY: docker compose --profile stripe up
+    command: listen --forward-to http://host.docker.internal:8080/v1/webhooks/stripe --skip-verify
+    environment:
+      STRIPE_API_KEY: ${STRIPE_SECRET_KEY:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  pgdata:
