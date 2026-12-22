@@ -28,7 +28,8 @@ public final class Events {
     public record PaymentRefunded(UUID paymentId, UUID businessId, String payableType, UUID payableId, long amount,
                                   boolean full) {}
     public record PaymentAccountUpdated(UUID businessId, String provider, boolean chargesEnabled, boolean payoutsEnabled) {}
-    public record SubscriptionUpdated(String providerSubscriptionId, String status, Instant currentPeriodEnd) {}
+    public record SubscriptionUpdated(String providerSubscriptionId, String status, Instant currentPeriodEnd,
+                                      java.util.Map<String, String> metadata) {}
 
     // booking
     public record AppointmentConfirmed(UUID appointmentId, UUID businessId, UUID customerId, Instant startAt) {}
@@ -36,6 +37,9 @@ public final class Events {
     public record AppointmentCompleted(UUID appointmentId, UUID businessId, UUID customerId, Instant endAt) {}
     public record AppointmentRescheduled(UUID appointmentId, UUID businessId, UUID customerId, Instant startAt) {}
     public record HoldExpired(UUID appointmentId, UUID businessId, UUID customerId, UUID serviceId) {}
+
+    // catalog
+    public record ProductCreated(UUID productId, UUID businessId, Integer initialQty, Integer lowAt) {}
 
     // ordering
     public record OrderPaid(UUID orderId, UUID businessId, UUID customerId, long total, String currency) {}

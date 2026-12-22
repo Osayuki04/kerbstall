@@ -41,6 +41,7 @@ dependencies {
     implementation("com.bucket4j:bucket4j_jdk17-core:8.15.0")
     implementation("com.bucket4j:bucket4j_jdk17-lettuce:8.15.0")
     implementation("com.stripe:stripe-java:29.5.0")
+    implementation("com.google.code.gson:gson")
     implementation("com.anthropic:anthropic-java:3.26.0")
     implementation("com.github.ben-manes.caffeine:caffeine")
 
