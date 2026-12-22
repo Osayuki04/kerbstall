@@ -275,7 +275,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Try paying again while the hold is still valid */
-        post: operations["pay"];
+        post: operations["pay_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2322,6 +2322,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/me/offers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Live codes from businesses I saved or follow (C32) */
+        get: operations["offers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/me/packages": {
         parameters: {
             query?: never;
@@ -2444,7 +2461,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Codes I saved (C33) */
+        /** Codes I saved (C32) */
         get: operations["savedCodes"];
         put?: never;
         post: operations["saveCode"];
@@ -2555,6 +2572,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/orders/{id}/pay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Try paying again while the order still holds its stock (C29). Send an Idempotency-Key. */
+        post: operations["pay"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/packages/{packageId}/purchase": {
         parameters: {
             query?: never;
@@ -2564,7 +2598,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Buy a package (C32). Send an Idempotency-Key. */
+        /** Buy a package (C33). Send an Idempotency-Key. */
         post: operations["buy"];
         delete?: never;
         options?: never;
@@ -2597,6 +2631,23 @@ export interface paths {
             cookie?: never;
         };
         get: operations["categories"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/food": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Food near you (C25): drops taking orders, soonest cutoff first */
+        get: operations["food"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4064,6 +4115,9 @@ export interface components {
             /** Format: uuid */
             slotId?: string;
         };
+        OrderingControllerPayRequest: {
+            returnUrl?: string;
+        };
         OrderingControllerPlaceRequest: {
             address?: {
                 [key: string]: Record<string, never>;
@@ -4189,6 +4243,15 @@ export interface components {
         PaymentsControllerToggle: {
             enabled?: boolean;
         };
+        ProfileServiceAddon: {
+            /** Format: int32 */
+            durationMin?: number;
+            /** Format: uuid */
+            id?: string;
+            name?: string;
+            /** Format: int64 */
+            price?: number;
+        };
         ProfileServiceDayHours: {
             day?: string;
             periods?: string[];
@@ -4235,6 +4298,9 @@ export interface components {
             variants?: components["schemas"]["CatalogServiceVariantView"][];
         };
         ProfileServiceProfile: {
+            addonsByProduct?: {
+                [key: string]: components["schemas"]["ProfileServiceAddon"][];
+            };
             availability?: string;
             bio?: string;
             bundles?: components["schemas"]["CatalogServiceBundleView"][];
@@ -4283,6 +4349,7 @@ export interface components {
             services?: components["schemas"]["ProfileServiceServiceItem"][];
         };
         ProfileServiceServiceItem: {
+            addons?: components["schemas"]["ProfileServiceAddon"][];
             category?: string;
             currency?: string;
             /** Format: int64 */
@@ -4447,7 +4514,7 @@ export interface components {
             returnUrl?: string;
         };
         PromotionsControllerSaveCode: {
-            businessSlug: string;
+            businessSlug?: string;
             code: string;
         };
         ReportServiceReportView: {
@@ -4534,11 +4601,19 @@ export interface components {
             businessId?: string;
             businessName?: string;
             businessSlug?: string;
+            /** Format: date-time */
+            collectionEnd?: string;
+            /** Format: date-time */
+            collectionStart?: string;
             coverUrl?: string;
             currency?: string;
+            delivery?: boolean;
             distanceLabel?: string;
+            /** Format: date */
+            dropDate?: string;
             /** Format: uuid */
             dropId?: string;
+            favourite?: boolean;
             /** Format: int64 */
             fromPrice?: number;
             label?: string;
@@ -4546,6 +4621,10 @@ export interface components {
             orderCutoff?: string;
             /** Format: int32 */
             platesLeft?: number;
+            rating?: number;
+            /** Format: int32 */
+            ratingCount?: number;
+            tagline?: string;
             title?: string;
         };
         SearchServiceHome: {
@@ -5230,7 +5309,7 @@ export interface operations {
             };
         };
     };
-    pay: {
+    pay_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -9231,6 +9310,26 @@ export interface operations {
             };
         };
     };
+    offers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PromotionServiceSavedCodeView"][];
+                };
+            };
+        };
+    };
     myPackages: {
         parameters: {
             query?: never;
@@ -9583,6 +9682,32 @@ export interface operations {
             };
         };
     };
+    pay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["OrderingControllerPayRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentServicePaymentView"];
+                };
+            };
+        };
+    };
     buy: {
         parameters: {
             query?: never;
@@ -9647,6 +9772,32 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CategoriesCategory"][];
+                };
+            };
+        };
+    };
+    food: {
+        parameters: {
+            query?: {
+                lat?: number;
+                lng?: number;
+                country?: string;
+                day?: string;
+                fulfilment?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchServiceDropCard"][];
                 };
             };
         };

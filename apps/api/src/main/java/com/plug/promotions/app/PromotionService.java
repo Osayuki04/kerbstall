@@ -15,6 +15,7 @@ import com.plug.promotions.domain.ServicePackage;
 import com.plug.promotions.domain.ServicePackageRepository;
 import com.plug.shared.error.ApiException;
 import com.plug.shared.events.Events;
+import com.plug.shared.money.Money;
 import com.plug.shared.spi.CustomerRelationship;
 import java.time.Duration;
 import java.time.Instant;
@@ -196,10 +197,24 @@ public class PromotionService {
         return codes.findAllById(ids).stream().filter(d -> d.active).map(this::saved).toList();
     }
 
+    /**
+     * Live codes open to everyone (or to followers) at the given businesses: the "From businesses you follow"
+     * list on C32. First-visit codes are left out because they only work once and are shown at checkout.
+     */
+    public List<SavedCodeView> publicOffers(List<UUID> businessIds) {
+        if (businessIds.isEmpty()) return List.of();
+        Instant now = Instant.now();
+        return codes.findByBusinessIdInAndActiveTrueOrderByCreatedAtDesc(businessIds).stream()
+            .filter(d -> d.audience != DiscountCode.Audience.first_visit)
+            .filter(d -> !d.startsAt.isAfter(now) && (d.endsAt == null || d.endsAt.isAfter(now)))
+            .filter(d -> d.maxUses == null || d.uses < d.maxUses)
+            .limit(20).map(this::saved).toList();
+    }
+
     private SavedCodeView saved(DiscountCode d) {
         var b = directory.get(d.businessId);
-        String desc = (d.type == DiscountCode.Type.percent ? d.value + "% off" : "Money off")
-            + (d.minSpend > 0 ? " when you spend " + d.minSpend : "")
+        String desc = (d.type == DiscountCode.Type.percent ? d.value + "% off" : Money.display(d.value, b.currency()) + " off")
+            + (d.minSpend > 0 ? " when you spend " + Money.display(d.minSpend, b.currency()) : "")
             + (d.audience == DiscountCode.Audience.first_visit ? ", first visit" : "");
         return new SavedCodeView(view(d), b.name(), b.slug(), desc);
     }

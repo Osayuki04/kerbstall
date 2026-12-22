@@ -433,6 +433,17 @@ public class OrderService {
         jdbc.sql("UPDATE fulfilment_slot SET orders_count = orders_count - 1 WHERE id = :id AND orders_count > 0").param("id", id).update();
     }
 
+    /** Starts a new payment attempt while the order still holds its stock (the first card was declined or closed). */
+    public PaymentService.PaymentView retryPayment(UUID orderId, UUID customerId, String returnUrl) {
+        Order o = orders.findById(orderId).filter(x -> customerId.equals(x.customerId)).orElseThrow(() -> ApiException.notFound("Order"));
+        if (o.status != Order.Status.pending_payment || o.expiresAt == null || o.expiresAt.isBefore(clock.instant())) {
+            throw ApiException.conflict("hold-expired", "This order was not paid in time, so the food went back on the menu. Order again.");
+        }
+        payments.abandonPending("order", o.id);
+        return payments.createPayment(new PaymentService.CreatePayment(o.businessId, customerId, "order", o.id, "full",
+            o.total, o.currency, directory.get(o.businessId).name(), returnUrl, Map.of("kind", "order")));
+    }
+
     /** The customer may cancel until the business starts preparing (and, for a drop, before the cut-off). Full refund. */
     @Transactional
     public OrderViews.OrderView cancelByCustomer(UUID orderId, UUID customerId) {

@@ -105,7 +105,8 @@ public class PromotionsController {
         return promotions.quote(businessId, CurrentUser.id(), r.code(), r.subtotal(), r.scope() == null ? "services" : r.scope());
     }
 
-    public record SaveCode(@NotBlank @Size(max = 20) String code, @NotBlank String businessSlug) {}
+    /** businessSlug is optional: a code is matched across Plug, and only needs the business when two share it. */
+    public record SaveCode(@NotBlank @Size(max = 20) String code, String businessSlug) {}
 
     @PostMapping("/v1/me/saved-codes")
     @ResponseStatus(HttpStatus.CREATED)
@@ -114,13 +115,13 @@ public class PromotionsController {
     }
 
     @GetMapping("/v1/me/saved-codes")
-    @Operation(summary = "Codes I saved (C33)")
+    @Operation(summary = "Codes I saved (C32)")
     public List<PromotionService.SavedCodeView> savedCodes() { return promotions.savedCodes(CurrentUser.id()); }
 
     public record Checkout(String returnUrl) {}
 
     @PostMapping("/v1/packages/{packageId}/purchase")
-    @Operation(summary = "Buy a package (C32). Send an Idempotency-Key.")
+    @Operation(summary = "Buy a package (C33). Send an Idempotency-Key.")
     public PaymentService.PaymentView buy(@PathVariable UUID packageId, @RequestBody(required = false) Checkout r) {
         return promotions.buyPackage(packageId, CurrentUser.id(), r == null ? null : r.returnUrl());
     }

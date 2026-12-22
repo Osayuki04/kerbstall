@@ -82,6 +82,14 @@ public class OrderingController {
     @Operation(summary = "Order status and receipt (C29, C30)")
     public OrderViews.OrderView one(@PathVariable UUID id) { return queries.forCustomer(id, CurrentUser.id()); }
 
+    public record PayRequest(String returnUrl) {}
+
+    @PostMapping("/v1/orders/{id}/pay")
+    @Operation(summary = "Try paying again while the order still holds its stock (C29). Send an Idempotency-Key.")
+    public com.plug.payments.app.PaymentService.PaymentView pay(@PathVariable UUID id, @RequestBody(required = false) PayRequest r) {
+        return orders.retryPayment(id, CurrentUser.id(), r == null ? null : r.returnUrl());
+    }
+
     @PostMapping("/v1/orders/{id}/cancel")
     public OrderViews.OrderView cancel(@PathVariable UUID id) { return orders.cancelByCustomer(id, CurrentUser.id()); }
 

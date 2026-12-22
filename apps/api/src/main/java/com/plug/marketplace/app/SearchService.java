@@ -46,7 +46,9 @@ public class SearchService {
     public record Results(List<Card> results, int total, String summary, String nextCursor) {}
 
     public record DropCard(UUID dropId, UUID businessId, String businessSlug, String businessName, String title, String coverUrl,
-                           Instant orderCutoff, String label, int platesLeft, Long fromPrice, String currency, String distanceLabel) {}
+                           Instant orderCutoff, String label, int platesLeft, Long fromPrice, String currency, String distanceLabel,
+                           LocalDate dropDate, Instant collectionStart, Instant collectionEnd, boolean delivery, String tagline,
+                           BigDecimal rating, int ratingCount, boolean favourite) {}
 
     public record CategoryChip(String key, String label, String kind) {}
 
@@ -249,6 +251,38 @@ public class SearchService {
         }
     }
 
+    // ---- Food near you (C25) ----
+
+    /**
+     * Drops taking orders near a point, soonest cutoff first. day: today, tomorrow or null for any day (each
+     * judged in the cook's own timezone). fulfilment: collection, delivery or null for either.
+     */
+    @Transactional(readOnly = true)
+    public List<DropCard> food(UUID viewer, Double lat, Double lng, String country, String day, String fulfilment) {
+        List<DropCard> food = new ArrayList<>();
+        var cooks = query(null, lat, lng, lat == null ? null : 15000.0, country, "food", null, null, null, false, "distance", 40, 0);
+        Set<UUID> favs = viewer == null ? Set.of() : social.favouriteAmong(viewer, cooks.stream().map(Row::id).toList());
+        for (Row r : cooks) {
+            ZoneId zone = ZoneId.of(r.timezone());
+            LocalDate today = LocalDate.now(clock.withZone(zone));
+            for (DropService.DropView d : drops.live(r.id())) {
+                if (!d.takingOrders()) continue;
+                if ("today".equals(day) && !d.dropDate().equals(today)) continue;
+                if ("tomorrow".equals(day) && !d.dropDate().equals(today.plusDays(1))) continue;
+                if ("delivery".equals(fulfilment) && !d.deliveryEnabled()) continue;
+                if ("collection".equals(fulfilment) && d.slots().stream().noneMatch(sl -> !"delivery".equals(sl.type()))) continue;
+                int left = d.items().stream().mapToInt(DropService.DropItemView::qtyLeft).sum();
+                Long from = d.items().stream().map(DropService.DropItemView::price).min(Long::compare).orElse(null);
+                food.add(new DropCard(d.id(), r.id(), r.slug(), r.name(), d.title(), d.coverUrl() != null ? d.coverUrl() : r.cover(),
+                    d.orderCutoff(), dropLabel(d, zone), left, from, d.currency(), distanceLabel(r.distance(), r.country()),
+                    d.dropDate(), d.collectionStart(), d.collectionEnd(), d.deliveryEnabled(), Categories.tagline(r.categories()),
+                    r.rating(), r.ratingCount(), favs.contains(r.id())));
+            }
+        }
+        food.sort(java.util.Comparator.comparing(DropCard::orderCutoff));
+        return food;
+    }
+
     // ---- Home (C08) ----
 
     @Transactional(readOnly = true)
@@ -262,19 +296,7 @@ public class SearchService {
         List<Card> nearYou = search(near, viewer).results();
         List<Card> topRated = search(new Query(null, lat, lng, 40.0, country, null, null, false, null, 4.5, false, "rating", null, 10), viewer).results();
 
-        List<DropCard> food = new ArrayList<>();
-        var cooks = query(null, lat, lng, lat == null ? null : 15000.0, country, "food", null, null, null, false, "distance", 20, 0);
-        for (Row r : cooks) {
-            ZoneId zone = ZoneId.of(r.timezone());
-            for (DropService.DropView d : drops.live(r.id())) {
-                if (!d.takingOrders()) continue;
-                int left = d.items().stream().mapToInt(DropService.DropItemView::qtyLeft).sum();
-                Long from = d.items().stream().map(DropService.DropItemView::price).min(Long::compare).orElse(null);
-                food.add(new DropCard(d.id(), r.id(), r.slug(), r.name(), d.title(), d.coverUrl() != null ? d.coverUrl() : r.cover(),
-                    d.orderCutoff(), dropLabel(d, zone), left, from, d.currency(), distanceLabel(r.distance(), r.country())));
-            }
-        }
-        food.sort(java.util.Comparator.comparing(DropCard::orderCutoff));
+        List<DropCard> food = food(viewer, lat, lng, country, "today", null);
 
         List<Card> again = List.of();
         if (viewer != null) {

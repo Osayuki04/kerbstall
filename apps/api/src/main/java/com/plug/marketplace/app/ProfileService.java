@@ -36,7 +36,10 @@ public class ProfileService {
     public record DayHours(String day, List<String> periods) {}
 
     public record ServiceItem(UUID id, String name, String description, String category, int durationMin, long price, boolean priceFrom,
-                              long deposit, String currency, String photo) {}
+                              long deposit, String currency, String photo, List<Addon> addons) {}
+
+    /** An extra the customer can add to a service at booking time (C11, C12): "Hair supplied", "Wash". */
+    public record Addon(UUID id, String name, long price, int durationMin) {}
 
     public record ServiceGroup(String name, List<ServiceItem> services) {}
 
@@ -54,7 +57,7 @@ public class ProfileService {
                           List<PromotionService.PackageView> packages, List<PromotionService.PlanView> memberships,
                           List<String> team, ReviewService.Page reviews, String availability, Instant nextAvailable,
                           Policies policies, Look look, boolean favourite, boolean following, int followers, String currency,
-                          String status, Short hygieneRating, boolean foodRegistered) {}
+                          String status, Short hygieneRating, boolean foodRegistered, Map<UUID, List<Addon>> addonsByProduct) {}
 
     private final BusinessDirectory directory;
     private final BusinessAccess access;
@@ -110,7 +113,8 @@ public class ProfileService {
         for (var s : catalog.services(b.id(), true)) {
             grouped.computeIfAbsent(s.category() == null || s.category().isBlank() ? "Services" : s.category(), k -> new ArrayList<>())
                 .add(new ServiceItem(s.id(), s.name(), s.description(), s.category(), s.durationMin(), s.price(), s.priceFrom(), s.deposit(),
-                    s.currency(), s.photos().isEmpty() ? null : s.photos().getFirst()));
+                    s.currency(), s.photos().isEmpty() ? null : s.photos().getFirst(),
+                    catalog.addonsForService(b.id(), s.id()).stream().map(a -> new Addon(a.id(), a.name(), a.price(), a.durationMin())).toList()));
         }
         List<ServiceGroup> services = grouped.entrySet().stream().map(e -> new ServiceGroup(e.getKey(), e.getValue())).toList();
 
@@ -144,7 +148,20 @@ public class ProfileService {
             new Look(b.brandColour(), b.theme(), !b.isPro() || b.showPoweredBy()),
             viewer != null && social.favouriteAmong(viewer, List.of(b.id())).contains(b.id()),
             viewer != null && social.follows(b.id(), viewer), social.followerCount(b.id()), b.currency(), b.status(),
-            b.hygieneRating(), b.foodRegNumber() != null);
+            b.hygieneRating(), b.foodRegNumber() != null, productAddons(b.id(), productList));
+    }
+
+    /** Add-ons offered with each product, drop dishes included (C27). Products without any are left out. */
+    private Map<UUID, List<Addon>> productAddons(UUID businessId, List<CatalogService.ProductView> productList) {
+        var all = catalog.addons(businessId).stream().filter(CatalogService.AddonView::active).toList();
+        if (all.isEmpty()) return Map.of();
+        Map<UUID, List<Addon>> out = new java.util.LinkedHashMap<>();
+        for (var p : productList) {
+            var mine = all.stream().filter(a -> a.productIds() != null && a.productIds().contains(p.id()))
+                .map(a -> new Addon(a.id(), a.name(), a.price(), a.durationMin())).toList();
+            if (!mine.isEmpty()) out.put(p.id(), mine);
+        }
+        return out;
     }
 
     /** Public pages show the area, not the door: coordinates rounded to about 1 km, postcode to its outward part. */
