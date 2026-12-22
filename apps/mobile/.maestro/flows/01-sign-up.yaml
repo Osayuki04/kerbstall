@@ -1,0 +1,7 @@
+appId: to.plug.app.e2e
+name: Sign up with a phone number
+---
+- runFlow: ../subflows/sign-up.yaml
+- tapOn:
+    id: "tab-account"
+- assertVisible: "Maestro Tester"

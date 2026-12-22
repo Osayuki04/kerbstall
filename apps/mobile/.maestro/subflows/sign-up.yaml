@@ -1,0 +1,32 @@
+# A new customer every run: a random UK mobile number, the local code 000000, a name, then straight to home.
+appId: to.plug.app.e2e
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+- tapOn:
+    id: "get-started"
+- tapOn:
+    id: "phone"
+- inputText: "077009"
+- inputRandomNumber:
+    length: 5
+- tapOn:
+    id: "send-code"
+- tapOn:
+    id: "otp"
+- inputText: "000000"
+- tapOn:
+    id: "verify"
+- tapOn:
+    id: "name"
+- inputText: "Maestro Tester"
+- hideKeyboard
+- tapOn:
+    id: "save-profile"
+- tapOn: "Not now"
+- tapOn:
+    id: "finish-interests"
+- assertVisible:
+    id: "tab-explore"

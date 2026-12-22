@@ -1,0 +1,57 @@
+name: Deploy web
+
+# The web app runs on Vercel. main goes to staging (a preview deployment aliased to the staging domain);
+# a published release goes to production after approval.
+on:
+  push:
+    branches: [main]
+    paths: ["apps/web/**", "packages/**", "pnpm-lock.yaml", ".github/workflows/deploy-web.yml"]
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      environment:
+        type: choice
+        options: [staging, production]
+        default: staging
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-web-${{ github.event.inputs.environment || (github.event_name == 'release' && 'production' || 'staging') }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: ${{ github.event.inputs.environment || (github.event_name == 'release' && 'production' || 'staging') }}
+    env:
+      ENVIRONMENT: ${{ github.event.inputs.environment || (github.event_name == 'release' && 'production' || 'staging') }}
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm add --global vercel@latest
+      - name: Pull the Vercel environment
+        run: vercel pull --yes --environment=${{ env.ENVIRONMENT == 'production' && 'production' || 'preview' }} --token="$VERCEL_TOKEN"
+      - name: Build
+        run: vercel build ${{ env.ENVIRONMENT == 'production' && '--prod' || '' }} --token="$VERCEL_TOKEN"
+      - name: Deploy
+        id: deploy
+        run: |
+          URL=$(vercel deploy --prebuilt ${{ env.ENVIRONMENT == 'production' && '--prod' || '' }} --token="$VERCEL_TOKEN")
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+      - name: Point the staging domain at it
+        if: env.ENVIRONMENT == 'staging'
+        run: vercel alias set "${{ steps.deploy.outputs.url }}" "${{ vars.WEB_DOMAIN }}" --token="$VERCEL_TOKEN"
+      - name: Smoke test
+        run: curl -fsS --retry 10 --retry-delay 6 --retry-all-errors "https://${{ vars.WEB_DOMAIN }}/api/health"

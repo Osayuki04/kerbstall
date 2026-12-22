@@ -1,0 +1,119 @@
+name: Mobile
+
+# Maestro (sign up, book, pay) on an Android emulator against the seeded local stack: on changes to the app on
+# main, every night, and by hand. EAS builds the staging app from main and the store app from a release.
+on:
+  push:
+    branches: [main]
+    paths: ["apps/mobile/**", "packages/**", ".github/workflows/mobile.yml"]
+  release:
+    types: [published]
+  schedule:
+    - cron: "30 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  maestro:
+    name: Maestro (Android)
+    if: github.event_name != 'release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_DB: plug
+          POSTGRES_USER: plug
+          POSTGRES_PASSWORD: plug
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U plug -d plug" --health-interval 5s --health-retries 20
+      redis:
+        image: redis:7.4-alpine
+        ports: ["6379:6379"]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Database extensions
+        run: PGPASSWORD=plug psql -h localhost -U plug -d plug -f infra/docker/postgres-init.sql
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Start the API (local profile, seeded)
+        working-directory: apps/api
+        run: |
+          nohup ./gradlew bootRun --console=plain > ../../api.log 2>&1 &
+          for _ in $(seq 1 90); do curl -fsS http://localhost:8080/actuator/health/readiness && break; sleep 2; done
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build the e2e app (APK, talks to 10.0.2.2:8080)
+        working-directory: apps/mobile
+        env:
+          APP_ENV: e2e
+          EXPO_PUBLIC_API_URL: http://10.0.2.2:8080
+          EXPO_PUBLIC_WEB_URL: http://10.0.2.2:3000
+          EXPO_PUBLIC_AUTH_MODE: dev
+        run: |
+          npx expo prebuild --platform android --no-install --clean
+          cd android && ./gradlew assembleRelease --no-daemon -q
+          cp app/build/outputs/apk/release/app-release.apk ../e2e.apk
+      - name: Install Maestro
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Run the flows on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: |
+            adb install apps/mobile/e2e.apk
+            maestro test apps/mobile/.maestro --format junit --output maestro-report.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: maestro
+          path: |
+            maestro-report.xml
+            api.log
+            ~/.maestro/tests
+
+  eas:
+    name: EAS build
+    if: github.event_name == 'release' || (github.event_name == 'push' && vars.EAS_ENABLED == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: ${{ github.event_name == 'release' && 'production' || 'staging' }}
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - name: Build (staging from main, production from a release)
+        run: eas build --platform all --non-interactive --no-wait --profile ${{ github.event_name == 'release' && 'production' || 'staging' }}
+      - name: Submit to the stores
+        if: github.event_name == 'release'
+        run: eas submit --platform all --non-interactive --latest --profile production

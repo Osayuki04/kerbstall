@@ -1,0 +1,105 @@
+name: Deploy API
+
+# main deploys to staging. Production deploys the same image when a release is published, after the
+# "production" environment's reviewers approve. Run by hand to redeploy or roll back to any earlier commit.
+on:
+  push:
+    branches: [main]
+    paths: ["apps/api/**", ".github/workflows/deploy-api.yml"]
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      environment:
+        type: choice
+        options: [staging, production]
+        default: staging
+      ref:
+        description: Commit SHA to deploy (default the branch head). Use an older SHA to roll back.
+        required: false
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-api-${{ github.event.inputs.environment || (github.event_name == 'release' && 'production' || 'staging') }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment: ${{ github.event.inputs.environment || (github.event_name == 'release' && 'production' || 'staging') }}
+    env:
+      ENVIRONMENT: ${{ github.event.inputs.environment || (github.event_name == 'release' && 'production' || 'staging') }}
+      AWS_REGION: eu-west-2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.ref || github.sha }}
+      - id: sha
+        run: echo "tag=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and push the image (skipped if this commit is already built)
+        id: image
+        env:
+          REPO: ${{ steps.ecr.outputs.registry }}/plug-${{ env.ENVIRONMENT }}-api
+          TAG: ${{ steps.sha.outputs.tag }}
+        run: |
+          echo "uri=$REPO:$TAG" >> "$GITHUB_OUTPUT"
+          if aws ecr describe-images --repository-name "plug-$ENVIRONMENT-api" --image-ids imageTag="$TAG" >/dev/null 2>&1; then
+            echo "Image $TAG already in ECR"; exit 0
+          fi
+          docker build -f apps/api/Dockerfile -t "$REPO:$TAG" apps/api
+          docker push "$REPO:$TAG"
+
+      - name: Migrate the database
+        env:
+          IMAGE: ${{ steps.image.outputs.uri }}
+          CLUSTER: plug-${{ env.ENVIRONMENT }}
+          FAMILY: plug-${{ env.ENVIRONMENT }}-migrate
+          SUBNETS: ${{ vars.PRIVATE_SUBNETS }}
+          SECURITY_GROUP: ${{ vars.API_SECURITY_GROUP }}
+        run: |
+          aws ecs describe-task-definition --task-definition "$FAMILY" --query taskDefinition > migrate.json
+          jq --arg img "$IMAGE" '.containerDefinitions[0].image = $img
+            | del(.taskDefinitionArn, .revision, .status, .requiresAttributes, .compatibilities, .registeredAt, .registeredBy)' migrate.json > migrate-new.json
+          ARN=$(aws ecs register-task-definition --cli-input-json file://migrate-new.json --query taskDefinition.taskDefinitionArn --output text)
+          TASK=$(aws ecs run-task --cluster "$CLUSTER" --task-definition "$ARN" --launch-type FARGATE \
+            --network-configuration "awsvpcConfiguration={subnets=[$SUBNETS],securityGroups=[$SECURITY_GROUP],assignPublicIp=DISABLED}" \
+            --query 'tasks[0].taskArn' --output text)
+          echo "Migration task $TASK"
+          aws ecs wait tasks-stopped --cluster "$CLUSTER" --tasks "$TASK"
+          CODE=$(aws ecs describe-tasks --cluster "$CLUSTER" --tasks "$TASK" --query 'tasks[0].containers[0].exitCode' --output text)
+          if [ "$CODE" != "0" ]; then echo "::error::Migration failed with exit code $CODE. The running version was left alone."; exit 1; fi
+
+      - name: Render the API task definition
+        id: render
+        run: aws ecs describe-task-definition --task-definition "plug-$ENVIRONMENT-api" --query taskDefinition > api.json
+      - id: taskdef
+        uses: aws-actions/amazon-ecs-render-task-definition@v1
+        with:
+          task-definition: api.json
+          container-name: api
+          image: ${{ steps.image.outputs.uri }}
+      - name: Deploy and wait until healthy (rolls back on its own if not)
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: ${{ steps.taskdef.outputs.task-definition }}
+          cluster: plug-${{ env.ENVIRONMENT }}
+          service: api
+          wait-for-service-stability: true
+          wait-for-minutes: 15
+
+      - name: Smoke test
+        run: |
+          curl -fsS --retry 10 --retry-delay 6 --retry-all-errors "${{ vars.API_URL }}/actuator/health/readiness"
+          curl -fsS "${{ vars.API_URL }}/v1/public/categories" > /dev/null
