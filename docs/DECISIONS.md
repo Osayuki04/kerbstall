@@ -128,3 +128,24 @@ Choices made while building Plug where the handoff brief left room. Newest at th
 86. **Every push and feed item carries `{ type, id }`** (its ref), and `apps/mobile/src/lib/links.ts` is the one table that turns those into a screen for customers and businesses.
 87. **Message attachments are `{ url, contentType }`,** uploaded first through a signed URL from `/v1/uploads` (purpose `message_attachment`, up to 10 MB, images only). The same helper uploads avatars, reviews and business photos.
 88. **Receipts become PDFs on the phone** (expo-print renders the receipt HTML) rather than through a server PDF service. The emailed receipt from Resend stays the record.
+
+## Business app
+
+89. **B02's setup chips are how the business is run, not its legal form:** solo, team or more than one location (`setup`). It decides whether the team and locations screens matter and what the tabs show.
+90. **Identity checks use the provider's hosted flow** (Stripe Identity in the UK, Smile ID in Nigeria and Ghana). B05 opens it and B06 waits for the provider's webhook, so no photo of an ID passes through Plug. Proof of address and licences are private uploads (`id_document`, `licence`) reviewed by a person, and a company number goes in the document's details.
+91. **UK payouts use Stripe's hosted onboarding** (B08, B37), which returns to `plug://payouts/return`. Nigeria and Ghana pick a bank and enter an account number, which Paystack or Flutterwave verify by name.
+92. **New bookings can wait for the business (B13).** `auto_accept` is on by default, so most businesses never see a request. When it is off, a paid booking still holds the slot but shows "Waiting for the business" to the customer until it is accepted; declining refunds in full. The customer is told either way.
+93. **There is no instant payout button (B20).** None of the three providers offers instant payouts to these account types, so Money shows the next scheduled payout and its date instead.
+94. **B32's "Hide when sold out" became two switches:** Track stock and On sale. A tracked item with none left shows as sold out on its own; On sale hides it whatever the count.
+95. **The site preview (B19) is the customer page itself** with `preview=1`: the bottom bar becomes a "This is a preview" note and nothing can be booked, so the preview never drifts from what customers see.
+96. **Insights (B22) come from `GET /insights?period=week|month|year`**: bookings, orders, takings and repeat customers against the previous period, the busiest days, and where customers came from (link, search, returning, added by hand).
+97. **The Pro fee row (B23) reads the platform fee from the API** (`feeBps` on `/v1/plans`), so a fee change is one config value.
+98. **Business notification switches (B24) are topics on the person, not the business:** `bookings` (new bookings and orders), `messages` and `summary` (Monday's weekly round-up, now also sent as a push). Someone on two teams gets one set of switches.
+99. **B04's "show full address" sets the area label.** Off, customers see "Jewellery Quarter B18" until they have booked; on, the label is the full first line.
+100. **The avatar on Today opens a "More" hub** for everything that isn't a tab (inbox, assistant, story links, codes, packages, team, locations, payments, settings), filtered by what the person may do.
+101. **Drop slots are made by the app (B25)** from the collection window, slot length (15, 30 or 60 minutes) and orders per slot, so the default 30-minute slots on the API are only a fallback. Once a drop is live its day and slots are fixed, but each slot's cap can still move (`PUT /drops/{id}/slots/{slotId}`), never below the orders already in it.
+102. **Sharing to Snapchat and Instagram (B28) goes through the system share sheet** with the drawn story card. Their own sharing SDKs need app review and keys per platform; the share sheet reaches the same story composer. Each channel still gets its own link, so sales are credited to the channel.
+103. **The inbox filters by channel (B35):** Plug, Booking page and WhatsApp, plus Unread and Archived. Starting a chat from the inbox goes by WhatsApp, because that is the only way to reach someone who isn't on Plug.
+104. **B37's country chips are information, not a setting.** A business's country decides its currency and providers at sign-up and cannot change; the other chips show what is used there.
+105. **Memberships need Plug Pro** because they take recurring card payments; packs of sessions do not. A new membership price applies to new members only, since each subscription keeps the price it started on.
+106. **Team members can have their own working hours (B41)**, read and set at `/staff/{id}/hours`. With none, they work whenever their location is open.
