@@ -1,6 +1,7 @@
 package com.plug.assistant.api;
 
 import com.plug.assistant.app.AssistantService;
+import com.plug.assistant.app.InsightsService;
 import com.plug.shared.security.CurrentUser;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -17,14 +18,26 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @Tag(name = "Assistant", description = "Weekly summary, descriptions, reply drafts, week planning and questions (B44). Own data only.")
 public class AssistantController {
     private final AssistantService assistant;
+    private final InsightsService insights;
 
-    public AssistantController(AssistantService assistant) { this.assistant = assistant; }
+    public AssistantController(AssistantService assistant, InsightsService insights) {
+        this.assistant = assistant;
+        this.insights = insights;
+    }
+
+    @GetMapping("/v1/business/{businessId}/insights")
+    @PreAuthorize("@access.can(#businessId, 'all_bookings')")
+    @Operation(summary = "Bookings, repeat clients, busiest days and where bookings come from (B22). period=week|month|year")
+    public InsightsService.Insights insights(@PathVariable UUID businessId, @RequestParam(defaultValue = "month") String period) {
+        return insights.insights(businessId, period);
+    }
 
     private static UUID me() { return CurrentUser.optionalId().orElse(null); }
 

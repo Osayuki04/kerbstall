@@ -60,6 +60,7 @@ public class Business {
     @Column(name = "min_notice_minutes") public int minNoticeMinutes = 120;
     @Column(name = "max_advance_days") public int maxAdvanceDays = 60;
     @Column(name = "cash_enabled") public boolean cashEnabled;
+    @Column(name = "auto_accept") public boolean autoAccept = true;
     @Column(name = "rating_avg") public BigDecimal ratingAvg = BigDecimal.ZERO;
     @Column(name = "rating_count") public int ratingCount;
     @Column(name = "reply_minutes") public Integer replyMinutes;

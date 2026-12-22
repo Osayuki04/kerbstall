@@ -596,6 +596,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/business/{businessId}/bookings/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept a new booking (B13) */
+        post: operations["accept_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/business/{businessId}/bookings/{id}/cancel": {
         parameters: {
             query?: never;
@@ -640,6 +657,23 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["complete_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/business/{businessId}/bookings/{id}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decline a new booking; the client is refunded in full (B13) */
+        post: operations["decline"];
         delete?: never;
         options?: never;
         head?: never;
@@ -785,7 +819,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Business inbox (B35). filter: all, unread, whatsapp, archived */
+        /** Business inbox (B35). filter: all, unread, archived, or a channel: whatsapp, plug, booking_page */
         get: operations["businessInbox"];
         put?: never;
         /** Start a thread with a client: in Plug if they have an account, else WhatsApp */
@@ -944,6 +978,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/business/{businessId}/drops/{dropId}/slots/{slotId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change how many orders a slot takes (B26); never below what is already booked */
+        put: operations["setSlotCap"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/business/{businessId}/drops/{dropId}/story": {
         parameters: {
             query?: never;
@@ -986,6 +1037,23 @@ export interface paths {
             cookie?: never;
         };
         get: operations["businessUnread"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/business/{businessId}/insights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Bookings, repeat clients, busiest days and where bookings come from (B22). period=week|month|year */
+        get: operations["insights"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1398,7 +1466,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Cancellation policy, deposits, notice and cash (B24, B37) */
+        /** Cancellation policy, deposits, notice, cash and auto-accept (B13, B24, B37) */
         put: operations["policies"];
         post?: never;
         delete?: never;
@@ -1680,7 +1748,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** A team member's working hours (B41). Empty: they work the location's opening hours. */
+        get: operations["staffHours"];
         put: operations["setStaffHours"];
         post?: never;
         delete?: never;
@@ -3042,6 +3111,8 @@ export interface components {
             payment?: components["schemas"]["PaymentServicePaymentView"];
         };
         BookingViewsBookingView: {
+            /** Format: date-time */
+            acceptedAt?: string;
             addons?: {
                 [key: string]: Record<string, never>;
             }[];
@@ -3169,6 +3240,7 @@ export interface components {
             returnUrl: string;
         };
         BusinessControllerPoliciesRequest: {
+            autoAccept?: boolean;
             cashEnabled?: boolean;
             depositRule?: {
                 [key: string]: Record<string, never>;
@@ -3203,6 +3275,7 @@ export interface components {
         };
         BusinessDirectoryBusinessInfo: {
             allergenInfoConfirmed?: boolean;
+            autoAccept?: boolean;
             bio?: string;
             brandColour?: string;
             cancellationPolicy?: {
@@ -3769,6 +3842,49 @@ export interface components {
             /** Format: date-time */
             nextBefore?: string;
         };
+        InsightsServiceDay: {
+            /** Format: int32 */
+            count?: number;
+            key?: string;
+            label?: string;
+        };
+        InsightsServiceInsights: {
+            /** Format: int32 */
+            bookings?: number;
+            /** Format: int32 */
+            bookingsChange?: number;
+            busiestDay?: string;
+            busiestDays?: components["schemas"]["InsightsServiceDay"][];
+            currency?: string;
+            /** Format: date */
+            from?: string;
+            /** Format: int32 */
+            orders?: number;
+            /** Format: int32 */
+            ordersChange?: number;
+            period?: string;
+            periodLabel?: string;
+            previousLabel?: string;
+            /** Format: int64 */
+            previousTakings?: number;
+            /** Format: int32 */
+            repeatChangePoints?: number;
+            /** Format: int32 */
+            repeatPercent?: number;
+            sources?: components["schemas"]["InsightsServiceSource"][];
+            /** Format: int64 */
+            takings?: number;
+            /** Format: date */
+            to?: string;
+        };
+        InsightsServiceSource: {
+            /** Format: int32 */
+            count?: number;
+            key?: string;
+            label?: string;
+            /** Format: int32 */
+            percent?: number;
+        };
         InventoryControllerAdjust: {
             /** Format: int32 */
             delta?: number;
@@ -4143,6 +4259,10 @@ export interface components {
             amount?: number;
             reason?: string;
         };
+        OrderingControllerSlotCap: {
+            /** Format: int32 */
+            maxOrders?: number;
+        };
         PaymentProviderBank: {
             code?: string;
             name?: string;
@@ -4448,6 +4568,8 @@ export interface components {
             serviceName?: string;
             /** Format: int32 */
             sessions?: number;
+            /** Format: int32 */
+            sold?: number;
             /** Format: int32 */
             validDays?: number;
         };
@@ -5863,6 +5985,29 @@ export interface operations {
             };
         };
     };
+    accept_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingViewsBookingView"];
+                };
+            };
+        };
+    };
     businessCancel_1: {
         parameters: {
             query?: never;
@@ -5936,6 +6081,33 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BookingViewsBookingView"];
+                };
+            };
+        };
+    };
+    decline: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["BookingControllerCancelRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingServiceCancelOutcome"];
                 };
             };
         };
@@ -6605,6 +6777,34 @@ export interface operations {
             };
         };
     };
+    setSlotCap: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+                dropId: string;
+                slotId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderingControllerSlotCap"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DropServiceDropView"];
+                };
+            };
+        };
+    };
     dropStory: {
         parameters: {
             query?: {
@@ -6678,6 +6878,30 @@ export interface operations {
                     "application/json": {
                         [key: string]: number;
                     };
+                };
+            };
+        };
+    };
+    insights: {
+        parameters: {
+            query?: {
+                period?: string;
+            };
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InsightsServiceInsights"];
                 };
             };
         };
@@ -8099,6 +8323,29 @@ export interface operations {
             };
         };
     };
+    staffHours: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+                staffId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BusinessDirectoryShift"][];
+                };
+            };
+        };
+    };
     setStaffHours: {
         parameters: {
             query?: never;
@@ -8395,7 +8642,7 @@ export interface operations {
     timeOff: {
         parameters: {
             query: {
-                staffId: string;
+                staffId?: string;
                 from: string;
                 to: string;
             };

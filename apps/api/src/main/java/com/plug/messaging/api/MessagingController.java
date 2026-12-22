@@ -94,9 +94,9 @@ public class MessagingController {
 
     @GetMapping("/v1/business/{businessId}/conversations")
     @PreAuthorize("@access.can(#businessId, 'all_bookings')")
-    @Operation(summary = "Business inbox (B35). filter: all, unread, whatsapp, archived")
+    @Operation(summary = "Business inbox (B35). filter: all, unread, archived, or a channel: whatsapp, plug, booking_page")
     public List<InboxService.ConversationView> businessInbox(@PathVariable UUID businessId,
-                                                             @RequestParam(defaultValue = "all") @Pattern(regexp = "all|unread|whatsapp|archived") String filter) {
+                                                             @RequestParam(defaultValue = "all") @Pattern(regexp = "all|unread|archived|whatsapp|plug|booking_page") String filter) {
         return inbox.forBusiness(businessId, filter);
     }
 

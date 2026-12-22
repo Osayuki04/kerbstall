@@ -164,6 +164,20 @@ public class BookingController {
         return bookings.cancelByBusiness(businessId, id, r == null ? null : r.reason(), CurrentUser.id());
     }
 
+    @PostMapping("/v1/business/{businessId}/bookings/{id}/accept")
+    @PreAuthorize("@access.can(#businessId, 'all_bookings')")
+    @Operation(summary = "Accept a new booking (B13)")
+    public BookingViews.BookingView accept(@PathVariable UUID businessId, @PathVariable UUID id) {
+        return bookings.accept(businessId, id);
+    }
+
+    @PostMapping("/v1/business/{businessId}/bookings/{id}/decline")
+    @PreAuthorize("@access.can(#businessId, 'all_bookings')")
+    @Operation(summary = "Decline a new booking; the client is refunded in full (B13)")
+    public BookingService.CancelOutcome decline(@PathVariable UUID businessId, @PathVariable UUID id, @RequestBody(required = false) CancelRequest r) {
+        return bookings.decline(businessId, id, r == null ? null : r.reason(), CurrentUser.id());
+    }
+
     @PostMapping("/v1/business/{businessId}/bookings/{id}/complete")
     @PreAuthorize("@access.can(#businessId, 'own_calendar')")
     public BookingViews.BookingView complete(@PathVariable UUID businessId, @PathVariable UUID id) {

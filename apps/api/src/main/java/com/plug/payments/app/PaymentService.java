@@ -109,6 +109,9 @@ public class PaymentService {
         this.webUrl = webUrl;
     }
 
+    /** Plug's cut per plan in basis points, shown on B23. */
+    public Map<String, Integer> platformFeeBps() { return Map.of("free", feeBpsFree, "pro", feeBpsPro); }
+
     public long platformFee(String plan, long amount) {
         int bps = "pro".equals(plan) ? feeBpsPro : feeBpsFree;
         return Math.floorDiv(amount * bps + 5_000, 10_000);

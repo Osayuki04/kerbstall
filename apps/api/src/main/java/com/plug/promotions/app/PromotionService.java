@@ -45,7 +45,8 @@ public class PromotionService {
     public record SavedCodeView(CodeView code, String businessName, String businessSlug, String description) {}
 
     public record PackageView(UUID id, UUID businessId, String name, String description, UUID serviceId, String serviceName,
-                              int sessions, long price, String currency, int validDays, long perSession, long saving, boolean active) {}
+                              int sessions, long price, String currency, int validDays, long perSession, long saving, boolean active,
+                              int sold) {}
 
     public record PackageInput(String name, String description, UUID serviceId, Integer sessions, Long price, Integer validDays, Boolean active) {}
 
@@ -402,7 +403,9 @@ public class PromotionService {
         var s = catalog.findService(p.serviceId).orElse(null);
         long single = s == null ? 0 : s.price();
         return new PackageView(p.id, p.businessId, p.name, p.description, p.serviceId, s == null ? null : s.name(), p.sessions,
-            p.price, p.currency, p.validDays, p.sessions == 0 ? 0 : p.price / p.sessions, Math.max(0, single * p.sessions - p.price), p.active);
+            p.price, p.currency, p.validDays, p.sessions == 0 ? 0 : p.price / p.sessions, Math.max(0, single * p.sessions - p.price), p.active,
+            p.id == null ? 0 : jdbc.sql("SELECT count(*) FROM package_purchase WHERE package_id = :p AND status <> 'pending_payment'")
+                .param("p", p.id).query(Integer.class).single());
     }
 
     static PlanView view(MembershipPlan p, int members) {

@@ -596,6 +596,10 @@
       },
       "BookingViewsBookingView" : {
         "properties" : {
+          "acceptedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
           "addons" : {
             "items" : {
               "additionalProperties" : {
@@ -938,6 +942,9 @@
       },
       "BusinessControllerPoliciesRequest" : {
         "properties" : {
+          "autoAccept" : {
+            "type" : "boolean"
+          },
           "cashEnabled" : {
             "type" : "boolean"
           },
@@ -1049,6 +1056,9 @@
       "BusinessDirectoryBusinessInfo" : {
         "properties" : {
           "allergenInfoConfirmed" : {
+            "type" : "boolean"
+          },
+          "autoAccept" : {
             "type" : "boolean"
           },
           "bio" : {
@@ -2560,6 +2570,109 @@
           }
         }
       },
+      "InsightsServiceDay" : {
+        "properties" : {
+          "count" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "key" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          }
+        }
+      },
+      "InsightsServiceInsights" : {
+        "properties" : {
+          "bookings" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "bookingsChange" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "busiestDay" : {
+            "type" : "string"
+          },
+          "busiestDays" : {
+            "items" : {
+              "$ref" : "#/components/schemas/InsightsServiceDay"
+            },
+            "type" : "array"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "from" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "orders" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "ordersChange" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "period" : {
+            "type" : "string"
+          },
+          "periodLabel" : {
+            "type" : "string"
+          },
+          "previousLabel" : {
+            "type" : "string"
+          },
+          "previousTakings" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "repeatChangePoints" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "repeatPercent" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "sources" : {
+            "items" : {
+              "$ref" : "#/components/schemas/InsightsServiceSource"
+            },
+            "type" : "array"
+          },
+          "takings" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "to" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }
+      },
+      "InsightsServiceSource" : {
+        "properties" : {
+          "count" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "key" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "percent" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }
+      },
       "InventoryControllerAdjust" : {
         "properties" : {
           "delta" : {
@@ -2915,7 +3028,7 @@
             "type" : "boolean"
           },
           "topic" : {
-            "pattern" : "reminders|orders|messages|offers",
+            "pattern" : "reminders|orders|messages|offers|bookings|summary",
             "type" : "string"
           }
         }
@@ -3537,6 +3650,15 @@
             "maxLength" : 300,
             "minLength" : 0,
             "type" : "string"
+          }
+        }
+      },
+      "OrderingControllerSlotCap" : {
+        "properties" : {
+          "maxOrders" : {
+            "format" : "int32",
+            "minimum" : 1,
+            "type" : "integer"
           }
         }
       },
@@ -4334,6 +4456,10 @@
             "type" : "string"
           },
           "sessions" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "sold" : {
             "format" : "int32",
             "type" : "integer"
           },
@@ -6853,6 +6979,42 @@
         "tags" : [ "Booking" ]
       }
     },
+    "/v1/business/{businessId}/bookings/{id}/accept" : {
+      "post" : {
+        "operationId" : "accept_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "businessId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BookingViewsBookingView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Accept a new booking (B13)",
+        "tags" : [ "Booking" ]
+      }
+    },
     "/v1/business/{businessId}/bookings/{id}/cancel" : {
       "post" : {
         "operationId" : "businessCancel_1",
@@ -6975,6 +7137,51 @@
             "description" : "OK"
           }
         },
+        "tags" : [ "Booking" ]
+      }
+    },
+    "/v1/business/{businessId}/bookings/{id}/decline" : {
+      "post" : {
+        "operationId" : "decline",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "businessId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BookingControllerCancelRequest"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BookingServiceCancelOutcome"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Decline a new booking; the client is refunded in full (B13)",
         "tags" : [ "Booking" ]
       }
     },
@@ -7485,7 +7692,7 @@
           "required" : false,
           "schema" : {
             "default" : "all",
-            "pattern" : "all|unread|whatsapp|archived",
+            "pattern" : "all|unread|archived|whatsapp|plug|booking_page",
             "type" : "string"
           }
         } ],
@@ -7504,7 +7711,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Business inbox (B35). filter: all, unread, whatsapp, archived",
+        "summary" : "Business inbox (B35). filter: all, unread, archived, or a channel: whatsapp, plug, booking_page",
         "tags" : [ "Messaging" ]
       },
       "post" : {
@@ -8006,6 +8213,60 @@
         "tags" : [ "Ordering" ]
       }
     },
+    "/v1/business/{businessId}/drops/{dropId}/slots/{slotId}" : {
+      "put" : {
+        "operationId" : "setSlotCap",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "businessId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "dropId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "slotId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OrderingControllerSlotCap"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DropServiceDropView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Change how many orders a slot takes (B26); never below what is already booked",
+        "tags" : [ "Ordering" ]
+      }
+    },
     "/v1/business/{businessId}/drops/{dropId}/story" : {
       "get" : {
         "operationId" : "dropStory",
@@ -8131,6 +8392,42 @@
           }
         },
         "tags" : [ "Messaging" ]
+      }
+    },
+    "/v1/business/{businessId}/insights" : {
+      "get" : {
+        "operationId" : "insights",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "businessId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "period",
+          "required" : false,
+          "schema" : {
+            "default" : "month",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/InsightsServiceInsights"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Bookings, repeat clients, busiest days and where bookings come from (B22). period=week|month|year",
+        "tags" : [ "Assistant" ]
       }
     },
     "/v1/business/{businessId}/locations" : {
@@ -9311,7 +9608,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Cancellation policy, deposits, notice and cash (B24, B37)",
+        "summary" : "Cancellation policy, deposits, notice, cash and auto-accept (B13, B24, B37)",
         "tags" : [ "Business" ]
       }
     },
@@ -10226,6 +10523,43 @@
       }
     },
     "/v1/business/{businessId}/staff/{staffId}/hours" : {
+      "get" : {
+        "operationId" : "staffHours",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "businessId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "staffId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/BusinessDirectoryShift"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "A team member's working hours (B41). Empty: they work the location's opening hours.",
+        "tags" : [ "Team and locations" ]
+      },
       "put" : {
         "operationId" : "setStaffHours",
         "parameters" : [ {
@@ -10672,7 +11006,7 @@
         }, {
           "in" : "query",
           "name" : "staffId",
-          "required" : true,
+          "required" : false,
           "schema" : {
             "format" : "uuid",
             "type" : "string"

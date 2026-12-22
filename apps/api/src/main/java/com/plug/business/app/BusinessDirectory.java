@@ -35,7 +35,7 @@ public class BusinessDirectory {
                                String brandColour, String theme, boolean showPoweredBy, String coverUrl, String logoUrl,
                                List<String> photos, Map<String, Object> cancellationPolicy, Map<String, Object> depositRule,
                                int minNoticeMinutes, int maxAdvanceDays, boolean cashEnabled, BigDecimal ratingAvg,
-                               int ratingCount, Integer replyMinutes, boolean verified, Instant createdAt) {
+                               int ratingCount, Integer replyMinutes, boolean verified, Instant createdAt, boolean autoAccept) {
         public boolean isLive() { return "live".equals(status); }
         public boolean isPro() { return "pro".equals(plan); }
         public ZoneId zone() { return ZoneId.of(timezone); }
@@ -176,13 +176,19 @@ public class BusinessDirectory {
         return hours.findByLocationIdOrderByWeekdayAscStartTimeAsc(locationId).stream().map(h -> new Shift(h.weekday, h.startTime, h.endTime)).toList();
     }
 
+    /** A team member's own working hours; empty means they work the location's opening hours. */
+    public List<Shift> staffHours(UUID businessId, UUID staffId) {
+        staff.findById(staffId).filter(s -> s.businessId.equals(businessId)).orElseThrow(() -> ApiException.notFound("Staff member"));
+        return hours.findByStaffIdOrderByWeekdayAscStartTimeAsc(staffId).stream().map(h -> new Shift(h.weekday, h.startTime, h.endTime)).toList();
+    }
+
     static BusinessInfo info(Business b) {
         return new BusinessInfo(b.id, b.ownerId, b.slug, b.name, b.type.name(), b.setup.name(), List.copyOf(b.categories), b.bio,
             b.phone, b.email, b.instagram, b.country, b.currency, b.timezone, b.status.name(), b.plan.name(), b.effectiveTabs(),
             b.hygieneRating, b.foodRegNumber, b.allergenInfoConfirmed, b.brandColour, b.theme.name(), b.showPoweredBy,
             b.coverUrl, b.logoUrl, List.copyOf(b.photos), Map.copyOf(b.cancellationPolicy), Map.copyOf(b.depositRule),
             b.minNoticeMinutes, b.maxAdvanceDays, b.cashEnabled, b.ratingAvg, b.ratingCount, b.replyMinutes,
-            b.verifiedAt != null, b.createdAt);
+            b.verifiedAt != null, b.createdAt, b.autoAccept);
     }
 
     static LocationInfo info(Location l) {

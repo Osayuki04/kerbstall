@@ -136,7 +136,7 @@ public class PaymentsController {
     @GetMapping("/v1/plans")
     @Operation(summary = "Plug Pro price per currency")
     public Map<String, Object> plans() {
-        return Map.of("pro", planPrices.proPrice(), "features", List.of("Custom domain", "Remove Powered by Plug", "Team members",
+        return Map.of("pro", planPrices.proPrice(), "feeBps", payments.platformFeeBps(), "features", List.of("Custom domain", "Remove Powered by Plug", "Team members",
             "More locations", "Memberships", "Weekly assistant summary", "200 assistant requests a day"));
     }
 

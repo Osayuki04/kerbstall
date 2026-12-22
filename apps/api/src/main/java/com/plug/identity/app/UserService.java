@@ -150,7 +150,7 @@ public class UserService implements RoleLookup {
 
     public Map<String, Boolean> notificationPrefs(UUID userId) {
         Map<String, Boolean> out = new LinkedHashMap<>();
-        for (String topic : List.of("reminders", "orders", "messages", "offers")) {
+        for (String topic : List.of("reminders", "orders", "messages", "offers", "bookings", "summary")) {
             for (String channel : List.of("push", "sms", "email")) out.put(topic + "." + channel, true);
         }
         jdbc.sql("SELECT topic, channel, enabled FROM notification_pref WHERE user_id = :u").param("u", userId)

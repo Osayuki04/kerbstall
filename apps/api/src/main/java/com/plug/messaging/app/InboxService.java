@@ -126,13 +126,15 @@ public class InboxService {
             .filter(c -> c.lastMessagePreview != null).toList(), false);
     }
 
-    /** filter: all | unread | whatsapp | archived */
+    /** filter: all | unread | archived, or a channel: whatsapp | plug | booking_page */
+    private static final java.util.Set<String> CHANNELS = java.util.Set.of("whatsapp", "plug", "booking_page");
+
     @Transactional(readOnly = true)
     public List<ConversationView> forBusiness(UUID businessId, String filter) {
         boolean archived = "archived".equals(filter);
         return views(conversations.findByBusinessIdAndArchivedOrderByLastMessageAtDesc(businessId, archived).stream()
             .filter(c -> !"unread".equals(filter) || c.unreadBusiness > 0)
-            .filter(c -> !"whatsapp".equals(filter) || "whatsapp".equals(c.channel))
+            .filter(c -> !CHANNELS.contains(filter) || filter.equals(c.channel))
             .filter(c -> c.lastMessagePreview != null || "whatsapp".equals(c.channel))
             .toList(), true);
     }

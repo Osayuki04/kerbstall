@@ -86,11 +86,16 @@ public class BookingQueries implements CustomerRelationship {
         return views.one(a, true);
     }
 
-    /** B13: bookings made in the last two days, and ones waiting for payment. */
+    /**
+     * B13: bookings waiting to be accepted, ones waiting for payment, and those accepted or declined in the last
+     * week, newest first. The app splits them into New, Accepted and Declined.
+     */
     public List<BookingViews.BookingView> requests(UUID businessId) {
-        Instant since = Instant.now().minusSeconds(48 * 3600);
+        Instant since = Instant.now().minusSeconds(7 * 24 * 3600);
         return views.many(appointments.forBusiness(businessId, Instant.now().minusSeconds(3600), Instant.now().plusSeconds(400L * 24 * 3600)).stream()
-            .filter(a -> a.status == Appointment.Status.pending_payment || (a.status == Appointment.Status.confirmed && a.createdAt.isAfter(since)))
+            .filter(a -> a.status == Appointment.Status.pending_payment
+                || (a.status == Appointment.Status.confirmed && (a.acceptedAt == null || a.createdAt.isAfter(since)))
+                || (a.status == Appointment.Status.cancelled && "business".equals(a.cancelledBy) && a.createdAt.isAfter(since)))
             .sorted(java.util.Comparator.comparing((Appointment a) -> a.createdAt).reversed())
             .toList(), true);
     }
@@ -197,6 +202,27 @@ public class BookingQueries implements CustomerRelationship {
             value += a.total();
         }
         return new WeekStats(byDay, byHour, total, noShows, value);
+    }
+
+    /** One confirmed or completed visit, for B22 insights: where it came from and whether the client had been before. */
+    public record Visit(String source, boolean returning, int isoWeekday, String who) {}
+
+    public List<Visit> visits(UUID businessId, Instant from, Instant to) {
+        String tz = directory.get(businessId).zone().getId();
+        return jdbc.sql("""
+            SELECT a.source,
+                   EXISTS (SELECT 1 FROM appointment p
+                           WHERE p.business_id = a.business_id AND p.id <> a.id AND p.status IN ('confirmed','completed')
+                             AND p.start_at < a.start_at
+                             AND ((a.customer_id IS NOT NULL AND p.customer_id = a.customer_id)
+                               OR (a.customer_id IS NULL AND a.guest_phone IS NOT NULL AND p.guest_phone = a.guest_phone))) AS returning,
+                   extract(isodow FROM a.start_at AT TIME ZONE :tz)::int AS dow,
+                   COALESCE(a.customer_id::text, a.guest_phone, a.id::text) AS who
+            FROM appointment a
+            WHERE a.business_id = :b AND a.status IN ('confirmed','completed') AND a.start_at >= :f AND a.start_at < :t""")
+            .param("b", businessId).param("tz", tz).param("f", Timestamp.from(from)).param("t", Timestamp.from(to))
+            .query((rs, i) -> new Visit(rs.getString("source"), rs.getBoolean("returning"), rs.getInt("dow"), rs.getString("who")))
+            .list();
     }
 
     // ---- jobs read these ----

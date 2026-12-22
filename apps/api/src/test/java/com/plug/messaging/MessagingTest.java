@@ -114,4 +114,22 @@ class MessagingTest extends IntegrationTest {
         assertThat(second.sentAsTemplate()).isFalse();
         assertThat(outbox.to(phone)).anyMatch(s -> s.body().endsWith("Saturday 10am works"));
     }
+
+    @Test
+    void theInboxFiltersByChannel() {
+        var shop = fx.liveBusiness("service");
+        var viaApp = inbox.openAsCustomer(fx.customer(), shop.businessId(), "plug");
+        inbox.sendAsCustomer(viaApp.id(), customerOf(viaApp.id()), "Is there parking?", null);
+        var viaPage = inbox.openAsCustomer(fx.customer(), shop.businessId(), "booking_page");
+        inbox.sendAsCustomer(viaPage.id(), customerOf(viaPage.id()), "Can I collect at 7?", null);
+
+        assertThat(inbox.forBusiness(shop.businessId(), "plug")).extracting(InboxService.ConversationView::id).containsExactly(viaApp.id());
+        assertThat(inbox.forBusiness(shop.businessId(), "booking_page")).extracting(InboxService.ConversationView::id).containsExactly(viaPage.id());
+        assertThat(inbox.forBusiness(shop.businessId(), "all")).hasSize(2);
+        assertThat(inbox.forBusiness(shop.businessId(), "whatsapp")).isEmpty();
+    }
+
+    private UUID customerOf(UUID conversationId) {
+        return fx.jdbc().sql("SELECT customer_id FROM conversation WHERE id = ?").param(conversationId).query(UUID.class).single();
+    }
 }

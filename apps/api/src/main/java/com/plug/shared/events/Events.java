@@ -34,6 +34,8 @@ public final class Events {
     // booking
     public record AppointmentConfirmed(UUID appointmentId, UUID businessId, UUID customerId, Instant startAt) {}
     public record AppointmentCancelled(UUID appointmentId, UUID businessId, UUID customerId, String by) {}
+    public record AppointmentAccepted(UUID appointmentId, UUID businessId, UUID customerId) {}
+    public record WeeklySummaryReady(UUID businessId, String headline) {}
     public record AppointmentCompleted(UUID appointmentId, UUID businessId, UUID customerId, Instant endAt) {}
     public record AppointmentRescheduled(UUID appointmentId, UUID businessId, UUID customerId, Instant startAt) {}
     public record HoldExpired(UUID appointmentId, UUID businessId, UUID customerId, UUID serviceId) {}

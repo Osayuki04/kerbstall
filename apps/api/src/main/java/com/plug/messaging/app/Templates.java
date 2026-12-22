@@ -18,6 +18,8 @@ public final class Templates {
 
     private static final Map<String, T> ALL = Map.ofEntries(
         // Customers: bookings
+        Map.entry("appointment_accepted", new T("Booking accepted",
+            "{business} has accepted your booking for {service} on {when}. See you then: {link}", "{business} accepted your booking")),
         Map.entry("appointment_confirmed", new T("Booking confirmed",
             "You're booked with {business} on {when} for {service}. Manage it in Plug: {link}", "Your booking with {business}")),
         Map.entry("appointment_reminder_24h", new T("See you tomorrow",
@@ -50,6 +52,8 @@ public final class Templates {
             "{title}: order by {cutoff}. {link}", "{business}: {title}")),
         Map.entry("new_message", new T("{from}", "{preview}", "New message from {from}")),
         // Businesses
+        Map.entry("business_weekly_summary", new T("Your week",
+            "{headline}. Open Plug for the full round-up.", "Your week on Plug")),
         Map.entry("business_new_booking", new T("New booking",
             "{customer} booked {service} on {when}.", "New booking: {service}")),
         Map.entry("business_booking_cancelled", new T("Booking cancelled",

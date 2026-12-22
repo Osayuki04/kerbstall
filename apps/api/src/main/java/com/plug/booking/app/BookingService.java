@@ -348,6 +348,7 @@ public class BookingService {
         a.endAt = m.start().plus(Duration.ofMinutes(duration + s.bufferMin()));
         a.status = Appointment.Status.confirmed;
         a.confirmedAt = Instant.now();
+        a.acceptedAt = a.confirmedAt;
         a.price = m.priceOverride() != null ? m.priceOverride() : s.price() + addons.stream().mapToLong(CatalogService.AddonView::price).sum();
         a.currency = s.currency();
         a.payInPerson = true;
@@ -365,6 +366,7 @@ public class BookingService {
         if (a.status == Appointment.Status.held || a.status == Appointment.Status.pending_payment) {
             a.status = Appointment.Status.confirmed;
             a.confirmedAt = Instant.now();
+            if (directory.get(a.businessId).autoAccept()) a.acceptedAt = a.confirmedAt;
             a.holdExpiresAt = null;
             holds.release(a.staffId, a.startAt);
             events.publishEvent(new Events.AppointmentConfirmed(a.id, a.businessId, a.customerId, a.startAt));
@@ -423,6 +425,25 @@ public class BookingService {
         if (free && a.packagePurchaseId != null) promotions.restoreSession(a.packagePurchaseId);
         long sent = payments.refundPayable("appointment", a.id, refund, "Cancelled by customer", customerId);
         return new CancelOutcome(views.one(a, false), sent, refund < paid);
+    }
+
+    /** B13 Accept: the client gets a text that the business has accepted. */
+    @Transactional
+    public BookingViews.BookingView accept(UUID businessId, UUID appointmentId) {
+        Appointment a = appointments.lock(appointmentId).filter(x -> x.businessId.equals(businessId))
+            .orElseThrow(() -> ApiException.notFound("Booking"));
+        if (a.status != Appointment.Status.confirmed) throw ApiException.conflict("not-acceptable", "Only paid, upcoming bookings can be accepted");
+        if (a.acceptedAt == null) {
+            a.acceptedAt = Instant.now();
+            events.publishEvent(new Events.AppointmentAccepted(a.id, a.businessId, a.customerId));
+        }
+        return views.one(a, true);
+    }
+
+    /** B13 Decline: cancels it as the business, so whatever was paid goes back in full. */
+    @Transactional
+    public CancelOutcome decline(UUID businessId, UUID appointmentId, String reason, UUID by) {
+        return cancelByBusiness(businessId, appointmentId, reason == null || reason.isBlank() ? "Declined" : reason, by);
     }
 
     @Transactional
