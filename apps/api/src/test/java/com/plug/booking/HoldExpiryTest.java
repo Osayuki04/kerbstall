@@ -37,6 +37,16 @@ class HoldExpiryTest extends IntegrationTest {
         assertThat(fx.jdbc().sql("SELECT status FROM appointment WHERE id = ?").param(id).query(String.class).single()).isEqualTo("cancelled");
         assertThat(events.stream(Events.HoldExpired.class)).anyMatch(e -> e.appointmentId().equals(id) && e.customerId().equals(customer));
 
+        // The abandoned-booking text is queued for an hour later (sent by the dispatcher, unless they book again first).
+        var queued = fx.jdbc().sql("""
+            SELECT channel, status, send_at FROM notification_log WHERE template = 'abandoned_booking' AND ref_id = ?""")
+            .param(id).query().listOfRows();
+        assertThat(queued).extracting(r -> r.get("channel")).contains("sms");
+        assertThat(queued).allSatisfy(r -> {
+            assertThat(r.get("status")).isEqualTo("queued");
+            assertThat(((java.sql.Timestamp) r.get("send_at")).toInstant()).isAfter(java.time.Instant.now().plusSeconds(55 * 60));
+        });
+
         // The slot can be booked again straight away (Redis hold released, constraint no longer applies).
         var again = bookings.book(new BookingService.BookRequest(fx.customer(), shop.businessId(), service, shop.staffId(), start,
             List.of(), null, null, null, false, "marketplace", null, "plug://pay/return"));

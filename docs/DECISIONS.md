@@ -52,3 +52,13 @@ Choices made while building Plug where the handoff brief left room. Newest at th
 31. **Orders the business adds by hand may come after the cut-off** (the cook decides) but never beyond the plates left.
 32. **Ready orders are completed automatically after 12 hours** if nobody marks them collected.
 33. **Guest checkout (C34) signs the guest in with phone OTP**, which creates a lightweight customer account behind the scenes. Every online order therefore has a `customer_id`, so the order status page, receipts and refunds work the same for guests; `guest_name` / `guest_phone` are used only for orders a business adds by hand.
+
+## Messaging
+
+34. **`notification_log` is the outbox.** Every message is a row first (unique `dedupe_key` per message and channel, so a reminder can never be sent twice), then sent right after the commit or, when delayed, by the `notification-dispatcher` job every 30 seconds. Failed sends retry with growing gaps, up to 5 attempts.
+35. **Delayed messages are checked again when they are due.** A guard (booking still confirmed, visit completed, not rebooked since) and the business's automation switch are re-read at send time, so turning an automation off or cancelling a booking stops messages already queued.
+36. **Messaging handlers run after the business transaction commits, in their own transaction.** A provider outage or a template bug can never roll back a booking, order or payment. The price is that a crash in the instant after a commit can drop that one notification.
+37. **Plug uses one WhatsApp Business number.** Businesses do not connect their own (Meta's embedded signup is a separate approval). Outgoing messages carry the business's name; replies are routed to the thread that last wrote to that number. Outside the 24-hour window the client gets the approved `plug_whatsapp_reply_notice` template once per window, and the business's text waits in the thread.
+38. **WhatsApp templates are named `plug_<template key>`** and must be approved in Meta Business Manager before production (listed in RUNBOOK).
+39. **Locally, email really goes to Mailpit** (http://localhost:8025) and SMS, push and WhatsApp land in an in-memory outbox at `GET /v1/dev/messages`.
+40. **The 2-hour reminder is push only**, with the `appointment` notification category so the lock screen offers "Directions" and "Message" (C31). The 24-hour reminder uses the channels chosen on B36.

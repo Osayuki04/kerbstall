@@ -5,3 +5,6 @@ logging:
   level:
     root: WARN
     com.plug: INFO
+plug:
+  messaging:
+    async: false

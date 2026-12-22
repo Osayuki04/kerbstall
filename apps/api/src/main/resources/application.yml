@@ -141,23 +141,30 @@ plug:
       api-key: ${SMILE_ID_API_KEY:}
       api-base: ${SMILE_ID_API_BASE:https://testapi.smileidentity.com}
   messaging:
+    # Send right after commit on a virtual thread; tests send inline so they can assert on the result.
+    async: true
     twilio:
       account-sid: ${TWILIO_ACCOUNT_SID:}
       auth-token: ${TWILIO_AUTH_TOKEN:}
       from: ${TWILIO_FROM:}
+      api-base: ${TWILIO_API_BASE:https://api.twilio.com}
     termii:
       api-key: ${TERMII_API_KEY:}
       sender-id: ${TERMII_SENDER_ID:Plug}
+      api-base: ${TERMII_API_BASE:https://api.ng.termii.com}
     whatsapp:
       token: ${WHATSAPP_TOKEN:}
       phone-number-id: ${WHATSAPP_PHONE_NUMBER_ID:}
       verify-token: ${WHATSAPP_VERIFY_TOKEN:local-verify-token}
       app-secret: ${WHATSAPP_APP_SECRET:}
+      api-base: ${WHATSAPP_API_BASE:https://graph.facebook.com/v21.0}
     resend:
       api-key: ${RESEND_API_KEY:}
       from: ${EMAIL_FROM:Plug <hello@plug.to>}
+      api-base: ${RESEND_API_BASE:https://api.resend.com}
     expo:
       access-token: ${EXPO_ACCESS_TOKEN:}
+      api-base: ${EXPO_API_BASE:https://exp.host}
   domains:
     cloudflare:
       api-token: ${CLOUDFLARE_API_TOKEN:}
