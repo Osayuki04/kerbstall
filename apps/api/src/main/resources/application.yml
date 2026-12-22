@@ -1,0 +1,180 @@
+spring:
+  application:
+    name: plug-api
+  profiles:
+    group:
+      # Local development: every third party is faked and auth is issued by the API itself.
+      local: dev-auth,fake-payments,fake-messaging,fake-identity,fake-domains,fake-ai,fake-storage
+      test: dev-auth,fake-payments,fake-messaging,fake-identity,fake-domains,fake-ai,fake-storage
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/plug}
+    username: ${DATABASE_USER:plug}
+    password: ${DATABASE_PASSWORD:plug}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:10}
+      # Supabase's pooler runs in transaction mode on 6543, which does not support server-side prepared statements.
+      data-source-properties:
+        prepareThreshold: ${DB_PREPARE_THRESHOLD:5}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        jdbc.time_zone: UTC
+        jdbc.batch_size: 50
+        order_inserts: true
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    # Migrations need a direct (session) connection, not the transaction pooler.
+    url: ${FLYWAY_URL:${spring.datasource.url}}
+    user: ${FLYWAY_USER:${spring.datasource.username}}
+    password: ${FLYWAY_PASSWORD:${spring.datasource.password}}
+  data:
+    redis:
+      url: ${REDIS_URL:redis://localhost:6379}
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:1025}
+  threads:
+    virtual:
+      enabled: true
+  servlet:
+    multipart:
+      max-file-size: 15MB
+      max-request-size: 16MB
+
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: native
+  shutdown: graceful
+  error:
+    include-message: never
+    include-stacktrace: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+  health:
+    mail:
+      enabled: false
+  metrics:
+    tags:
+      application: plug-api
+  tracing:
+    sampling:
+      probability: ${OTEL_SAMPLING:0.1}
+  otlp:
+    tracing:
+      endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT:http://localhost:4318/v1/traces}
+
+db-scheduler:
+  enabled: true
+  threads: 8
+  polling-interval: 5s
+  table-name: scheduled_tasks
+  immediate-execution-enabled: true
+  delay-startup-until-context-ready: true
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+  default-produces-media-type: application/json
+
+sentry:
+  dsn: ${SENTRY_DSN:}
+  traces-sample-rate: 0.1
+  send-default-pii: false
+  environment: ${PLUG_ENV:local}
+
+plug:
+  env: ${PLUG_ENV:local}
+  public-api-url: ${PUBLIC_API_URL:http://localhost:8080}
+  public-web-url: ${PUBLIC_WEB_URL:http://localhost:3000}
+  short-link-base: ${SHORT_LINK_BASE:http://localhost:3000/s}
+  security:
+    jwks-url: ${SUPABASE_JWKS_URL:http://localhost:8080/.well-known/jwks.json}
+    issuer: ${SUPABASE_JWT_ISSUER:}
+    cors-origins: ${CORS_ORIGINS:http://localhost:3000,http://localhost:8081,https://plug.to,https://*.plug.to}
+  supabase:
+    url: ${SUPABASE_URL:http://localhost:54321}
+    service-role-key: ${SUPABASE_SERVICE_ROLE_KEY:}
+  booking:
+    hold-minutes: 10
+    slot-step-minutes: 15
+  ordering:
+    payment-timeout-minutes: 15
+  payments:
+    platform-fee-bps:
+      free: ${PLATFORM_FEE_BPS_FREE:0}
+      pro: ${PLATFORM_FEE_BPS_PRO:0}
+    stripe:
+      secret-key: ${STRIPE_SECRET_KEY:}
+      webhook-secret: ${STRIPE_WEBHOOK_SECRET:}
+      connect-client-id: ${STRIPE_CONNECT_CLIENT_ID:}
+      api-base: ${STRIPE_API_BASE:https://api.stripe.com}
+    paystack:
+      secret-key: ${PAYSTACK_SECRET_KEY:}
+      api-base: ${PAYSTACK_API_BASE:https://api.paystack.co}
+    flutterwave:
+      secret-key: ${FLUTTERWAVE_SECRET_KEY:}
+      webhook-hash: ${FLUTTERWAVE_WEBHOOK_HASH:}
+      api-base: ${FLUTTERWAVE_API_BASE:https://api.flutterwave.com}
+  identity:
+    stripe-identity-enabled: ${STRIPE_IDENTITY_ENABLED:true}
+    smile-id:
+      partner-id: ${SMILE_ID_PARTNER_ID:}
+      api-key: ${SMILE_ID_API_KEY:}
+      api-base: ${SMILE_ID_API_BASE:https://testapi.smileidentity.com}
+  messaging:
+    twilio:
+      account-sid: ${TWILIO_ACCOUNT_SID:}
+      auth-token: ${TWILIO_AUTH_TOKEN:}
+      from: ${TWILIO_FROM:}
+    termii:
+      api-key: ${TERMII_API_KEY:}
+      sender-id: ${TERMII_SENDER_ID:Plug}
+    whatsapp:
+      token: ${WHATSAPP_TOKEN:}
+      phone-number-id: ${WHATSAPP_PHONE_NUMBER_ID:}
+      verify-token: ${WHATSAPP_VERIFY_TOKEN:local-verify-token}
+      app-secret: ${WHATSAPP_APP_SECRET:}
+    resend:
+      api-key: ${RESEND_API_KEY:}
+      from: ${EMAIL_FROM:Plug <hello@plug.to>}
+    expo:
+      access-token: ${EXPO_ACCESS_TOKEN:}
+  domains:
+    cloudflare:
+      api-token: ${CLOUDFLARE_API_TOKEN:}
+      zone-id: ${CLOUDFLARE_ZONE_ID:}
+      fallback-origin: ${CLOUDFLARE_FALLBACK_ORIGIN:sites.plug.to}
+  ai:
+    anthropic-api-key: ${ANTHROPIC_API_KEY:}
+    model: ${ANTHROPIC_MODEL:claude-sonnet-5-5}
+    daily-limit-free: 20
+    daily-limit-pro: 200
+  plans:
+    pro-price:
+      GBP: 1200
+      NGN: 900000
+      GHS: 15000
+
+logging:
+  level:
+    root: INFO
+    org.hibernate.SQL: WARN

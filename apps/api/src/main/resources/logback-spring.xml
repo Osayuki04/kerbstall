@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+  <springProfile name="local,test">
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+    <include resource="org/springframework/boot/logging/logback/console-appender.xml"/>
+    <root level="INFO"><appender-ref ref="CONSOLE"/></root>
+  </springProfile>
+  <springProfile name="!local &amp; !test">
+    <!-- Structured JSON logs with the correlation id (MDC) on every line. No request bodies are logged. -->
+    <appender name="JSON" class="ch.qos.logback.core.ConsoleAppender">
+      <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+        <includeMdcKeyName>correlationId</includeMdcKeyName>
+        <includeMdcKeyName>traceId</includeMdcKeyName>
+        <includeMdcKeyName>spanId</includeMdcKeyName>
+        <fieldNames><timestamp>ts</timestamp><version>[ignore]</version></fieldNames>
+      </encoder>
+    </appender>
+    <appender name="SENTRY" class="io.sentry.logback.SentryAppender">
+      <minimumEventLevel>ERROR</minimumEventLevel>
+    </appender>
+    <root level="INFO">
+      <appender-ref ref="JSON"/>
+      <appender-ref ref="SENTRY"/>
+    </root>
+  </springProfile>
+</configuration>
