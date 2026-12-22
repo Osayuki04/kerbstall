@@ -47,7 +47,7 @@ export const type = {
 
 export type TypeName = keyof typeof type;
 
-export const radius = { sm: 8, md: 12, lg: 16, pill: 999 } as const;
+export const radius = { sm: 8, md: 12, lg: 16, pill: 999, card: 16, button: 12, input: 12, chip: 17 } as const;
 
 export const space = { 0: 0, 1: 4, 2: 8, 3: 12, 4: 16, 5: 20, 6: 24, 8: 32, 10: 40, 12: 48 } as const;
 

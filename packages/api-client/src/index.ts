@@ -33,6 +33,7 @@ const IDEMPOTENT = [
   /^\/v1\/bookings$/,
   /^\/v1\/bookings\/[^/]+\/pay$/,
   /^\/v1\/orders$/,
+  /^\/v1\/orders\/[^/]+\/pay$/,
   /^\/v1\/packages\/[^/]+\/purchase$/,
   /^\/v1\/membership-plans\/[^/]+\/subscribe$/,
   /^\/v1\/business\/[^/]+\/(orders|bookings)\/[^/]+\/refund$/,
@@ -96,3 +97,6 @@ export function formatMoney(minor: number, currency: string): string {
   const text = value.toLocaleString("en-GB", { minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: whole ? 0 : 2 });
   return `${minor < 0 ? "-" : ""}${symbol}${text.replace("-", "")}`;
 }
+
+export { money, when, time, dayLabel, duration, initials, toE164 } from "./format";
+export { locatePostcode } from "./geo";
