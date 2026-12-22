@@ -94,3 +94,10 @@ Choices made while building Plug where the handoff brief left room. Newest at th
 61. **The numbers on the weekly card ("£1,180 from 42 bookings, up 12%") are computed, not written by the model.** The model writes only the two or three sentences beneath them. The card's buttons open existing screens (a 10% code for the quiet slot, a message to lapsed regulars); nothing is sent automatically.
 62. **Allowance: 20 assistant requests a day on free and 200 on Pro**, counted per business in its own time zone, plus a burst limit of 10 a minute. The Monday round-up does not count. Every call is logged with its input and output tokens in `assistant_usage`.
 63. **Reply drafts are never sent by the assistant.** The owner edits and sends them from the inbox.
+
+## Admin
+
+64. **Admins are users with the `admin` role** (`user_role`). There is no separate admin login: `/admin` in the web app checks the role, and every `/v1/admin/**` call needs it.
+65. **Only checks that need a person appear in the queue** (provider `manual`: licences, food registration, document fallbacks). Provider checks (Stripe Identity, Smile ID) decide themselves through their webhooks. Rejecting a check or asking for more information needs a note, which is shown to the business.
+66. **Suspension hides a business and stops new bookings and orders, but keeps existing ones**, so customers can still message it and get refunds. Reinstating returns it to live if it had passed verification before, otherwise to review.
+67. **Every admin action writes `admin_audit`** (who, what, target, note). Reviews are hidden, never deleted.

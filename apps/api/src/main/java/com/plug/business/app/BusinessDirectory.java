@@ -84,6 +84,14 @@ public class BusinessDirectory {
 
     public List<BusinessInfo> all(Collection<UUID> ids) { return businesses.findAllById(ids).stream().map(BusinessDirectory::info).toList(); }
 
+    /** Admin search by name or slug, optionally by status. */
+    public List<BusinessInfo> search(String status, String q, int limit) {
+        Business.Status st = status == null || status.isBlank() ? null : Business.Status.valueOf(status);
+        String like = q == null || q.isBlank() ? null : "%" + q.strip().toLowerCase(java.util.Locale.ROOT) + "%";
+        return businesses.adminSearch(st, like, org.springframework.data.domain.PageRequest.of(0, Math.min(limit, 200))).stream()
+            .map(BusinessDirectory::info).toList();
+    }
+
     public List<BusinessInfo> live() { return businesses.findByStatus(Business.Status.live).stream().map(BusinessDirectory::info).toList(); }
 
     public List<LocationInfo> locations(UUID businessId) {

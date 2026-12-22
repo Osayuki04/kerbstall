@@ -250,6 +250,23 @@ public class BusinessService {
         locations.delete(l);
     }
 
+    /**
+     * Admin: a suspended business disappears from search and its pages, and takes no new bookings or orders. Existing
+     * bookings stay, so customers can still contact it or ask for refunds. Reinstating returns it to live if it had
+     * passed verification, otherwise to review.
+     */
+    @Transactional
+    public BusinessDirectory.BusinessInfo setSuspended(UUID businessId, boolean suspended) {
+        Business b = load(businessId);
+        if (suspended) {
+            b.status = Business.Status.suspended;
+        } else if (b.status == Business.Status.suspended) {
+            b.status = b.verifiedAt != null ? Business.Status.live : Business.Status.in_review;
+        }
+        events.publishEvent(new Events.BusinessChanged(businessId));
+        return BusinessDirectory.info(b);
+    }
+
     /** B42 toggles: services and clients shared, stock tracked together or per location. Applies to every location. */
     @Transactional
     public BusinessDirectory.Sharing setSharing(UUID businessId, BusinessDirectory.Sharing in) {
