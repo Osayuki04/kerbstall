@@ -91,14 +91,18 @@ public class OrderQueries implements CustomerRelationship {
     public record Activity(UUID customerId, String guestPhone, String guestName, int orders, long spend, Instant lastOrder) {}
 
     /** One row per client (customer, or guest by phone) for the CRM (B15, B34). */
-    public List<Activity> clientActivity(UUID businessId) {
+    public List<Activity> clientActivity(UUID businessId) { return clientActivity(businessId, null); }
+
+    /** @param locationId only orders from this location, or null for all. */
+    public List<Activity> clientActivity(UUID businessId, UUID locationId) {
         return jdbc.sql("""
             SELECT customer_id, CASE WHEN customer_id IS NULL THEN guest_phone END AS phone, max(guest_name) AS guest_name,
                    count(*) AS n, coalesce(sum(total), 0) AS spend, max(created_at) AS last_order
             FROM orders
             WHERE business_id = :b AND status IN ('paid','preparing','ready','out_for_delivery','completed')
+              AND (CAST(:l AS uuid) IS NULL OR location_id = CAST(:l AS uuid))
             GROUP BY 1, 2""")
-            .param("b", businessId)
+            .param("b", businessId).param("l", locationId)
             .query((rs, i) -> new Activity(rs.getObject("customer_id", UUID.class), rs.getString("phone"), rs.getString("guest_name"),
                 rs.getInt("n"), rs.getLong("spend"), rs.getTimestamp("last_order") == null ? null : rs.getTimestamp("last_order").toInstant()))
             .list();

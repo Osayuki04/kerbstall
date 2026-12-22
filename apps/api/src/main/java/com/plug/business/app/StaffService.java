@@ -28,14 +28,15 @@ import org.springframework.transaction.annotation.Transactional;
 public class StaffService {
     private static final SecureRandom RANDOM = new SecureRandom();
 
-    public record StaffView(UUID id, UUID userId, String displayName, String role, Map<String, Boolean> permissions,
-                            List<UUID> services, UUID locationId, String colour, boolean active, boolean invitePending) {}
+    public record StaffView(UUID id, UUID userId, String displayName, String title, String initials, String role, String accessLabel,
+                            Map<String, Boolean> permissions, List<UUID> services, UUID locationId, String colour, boolean active,
+                            boolean invitePending) {}
 
     public record Invite(String displayName, String phone, String email, String role, Map<String, Boolean> permissions,
-                         List<UUID> services, UUID locationId) {}
+                         List<UUID> services, UUID locationId, String title) {}
 
     public record StaffUpdate(String displayName, String role, Map<String, Boolean> permissions, List<UUID> services,
-                              UUID locationId, String colour, Boolean active) {}
+                              UUID locationId, String colour, Boolean active, String title) {}
 
     private final StaffRepository staff;
     private final StaffInviteRepository invites;
@@ -70,6 +71,7 @@ public class StaffService {
         Staff s = new Staff();
         s.businessId = businessId;
         s.displayName = in.displayName();
+        s.title = blankToNull(in.title());
         s.role = in.role() == null ? Staff.Role.staff : Staff.Role.valueOf(in.role());
         if (s.role == Staff.Role.owner) throw ApiException.badRequest("bad-role", "There is only one owner");
         s.permissions = permissions(in.permissions());
@@ -112,6 +114,7 @@ public class StaffService {
     public StaffView update(UUID businessId, UUID staffId, StaffUpdate u) {
         Staff s = staff.findById(staffId).filter(x -> x.businessId.equals(businessId)).orElseThrow(() -> ApiException.notFound("Staff member"));
         if (u.displayName() != null) s.displayName = u.displayName();
+        if (u.title() != null) s.title = blankToNull(u.title());
         if (s.role != Staff.Role.owner) {
             if (u.role() != null) {
                 Staff.Role r = Staff.Role.valueOf(u.role());
@@ -138,7 +141,24 @@ public class StaffService {
     }
 
     private StaffView view(Staff s) {
-        return new StaffView(s.id, s.userId, s.displayName, s.role.name(), s.permissions, s.services, s.locationId, s.colour,
-            s.active, s.userId == null);
+        return new StaffView(s.id, s.userId, s.displayName, s.title, com.plug.shared.text.Names.initials(s.displayName), s.role.name(),
+            accessLabel(s), s.permissions, s.services, s.locationId, s.colour, s.active, s.userId == null);
+    }
+
+    /** "all services", "own calendar", "all bookings · payouts" for the B41 list. */
+    static String accessLabel(Staff s) {
+        if (s.role == Staff.Role.owner) return "all services";
+        if (s.role == Staff.Role.manager) return "manager";
+        List<String> parts = new ArrayList<>();
+        parts.add(Boolean.TRUE.equals(s.permissions.get("all_bookings")) ? "all bookings" : "own calendar");
+        if (Boolean.TRUE.equals(s.permissions.get("payouts"))) parts.add("payouts");
+        if (Boolean.TRUE.equals(s.permissions.get("edit_services"))) parts.add("edits services");
+        return String.join(" · ", parts);
+    }
+
+    private static String blankToNull(String v) {
+        if (v == null || v.isBlank()) return null;
+        if (v.strip().length() > 40) throw ApiException.badRequest("title-too-long", "Keep the job title under 40 characters");
+        return v.strip();
     }
 }

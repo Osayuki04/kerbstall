@@ -30,8 +30,13 @@ public class SiteController {
     private final SiteService sites;
     private final StoryLinkService links;
     private final ClientService clients;
+    private final com.plug.business.app.BusinessAccess access;
+    private final com.plug.business.app.BusinessDirectory directory;
 
-    public SiteController(SiteService sites, StoryLinkService links, ClientService clients) {
+    public SiteController(SiteService sites, StoryLinkService links, ClientService clients, com.plug.business.app.BusinessAccess access,
+                          com.plug.business.app.BusinessDirectory directory) {
+        this.access = access;
+        this.directory = directory;
         this.sites = sites;
         this.links = links;
         this.clients = clients;
@@ -105,7 +110,8 @@ public class SiteController {
     @Operation(summary = "Client book (B15). filter: all, regulars, new, lapsed")
     public ClientService.ClientList clients(@PathVariable UUID businessId, @RequestParam(required = false) String filter,
                                             @RequestParam(required = false) @Size(max = 80) String q) {
-        return clients.list(businessId, filter, q);
+        UUID scope = directory.clientScope(businessId, access.staffId(businessId).orElse(null)).orElse(null);
+        return clients.list(businessId, filter, q, scope);
     }
 
     @PostMapping("/v1/business/{businessId}/clients")

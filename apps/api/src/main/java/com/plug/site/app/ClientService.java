@@ -155,13 +155,15 @@ public class ClientService implements PersonalDataContributor {
 
     // ---- B15 list ----
 
-    private Map<String, Stats> statsByKey(UUID businessId) {
+    private Map<String, Stats> statsByKey(UUID businessId) { return statsByKey(businessId, null); }
+
+    private Map<String, Stats> statsByKey(UUID businessId, UUID locationId) {
         Map<String, Stats> out = new HashMap<>();
-        for (var a : bookings.clientActivity(businessId)) {
+        for (var a : bookings.clientActivity(businessId, locationId)) {
             String key = a.customerId() != null ? "u:" + a.customerId() : "p:" + a.guestPhone();
             out.merge(key, new Stats(a.visits(), a.noShows(), a.spend(), a.lastVisit(), a.nextVisit()), Stats::plus);
         }
-        for (var a : orders.clientActivity(businessId)) {
+        for (var a : orders.clientActivity(businessId, locationId)) {
             String key = a.customerId() != null ? "u:" + a.customerId() : "p:" + a.guestPhone();
             out.merge(key, new Stats(a.orders(), 0, a.spend(), a.lastOrder(), null), Stats::plus);
         }
@@ -176,11 +178,15 @@ public class ClientService implements PersonalDataContributor {
     }
 
     @Transactional(readOnly = true)
-    public ClientList list(UUID businessId, String filter, String query) {
+    public ClientList list(UUID businessId, String filter, String query) { return list(businessId, filter, query, null); }
+
+    /** @param locationId when client lists are kept per location: only clients seen there (and ones added by hand). */
+    @Transactional(readOnly = true)
+    public ClientList list(UUID businessId, String filter, String query, UUID locationId) {
         String f = filter == null ? "all" : filter;
         if (!FILTERS.contains(f)) throw ApiException.badRequest("bad-filter", "Use all, regulars, new or lapsed");
         var b = directory.get(businessId);
-        Map<String, Stats> byKey = statsByKey(businessId);
+        Map<String, Stats> byKey = statsByKey(businessId, locationId);
         Instant now = clock.instant();
         String q = query == null || query.isBlank() ? null : query.strip().toLowerCase(Locale.ROOT);
         String qDigits = q == null ? "" : q.replaceAll("\\D", "");
@@ -189,6 +195,7 @@ public class ClientService implements PersonalDataContributor {
         List<Object[]> rows = new ArrayList<>();
         for (Client c : clients.findByBusinessId(businessId)) {
             Stats s = statsFor(c, byKey);
+            if (locationId != null && c.source != Client.Source.manual && s.visits() == 0 && s.next() == null && s.noShows() == 0) continue;
             List<String> matches = new ArrayList<>();
             matches.add("all");
             if (s.visits() >= REGULAR_VISITS) matches.add("regulars");

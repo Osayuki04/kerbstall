@@ -133,7 +133,10 @@ public class BookingQueries implements CustomerRelationship {
     public record Activity(UUID customerId, String guestPhone, String guestName, int visits, int noShows, long spend,
                            Instant lastVisit, Instant nextVisit) {}
 
-    public List<Activity> clientActivity(UUID businessId) {
+    public List<Activity> clientActivity(UUID businessId) { return clientActivity(businessId, null); }
+
+    /** @param locationId only visits at this location, or null for all. */
+    public List<Activity> clientActivity(UUID businessId, UUID locationId) {
         return jdbc.sql("""
             SELECT customer_id, CASE WHEN customer_id IS NULL THEN guest_phone END AS phone, max(guest_name) AS guest_name,
                    count(*) FILTER (WHERE status = 'completed') AS visits,
@@ -143,8 +146,9 @@ public class BookingQueries implements CustomerRelationship {
                    min(start_at) FILTER (WHERE status = 'confirmed' AND start_at > now()) AS next_visit
             FROM appointment
             WHERE business_id = :b AND (customer_id IS NOT NULL OR guest_phone IS NOT NULL)
+              AND (CAST(:l AS uuid) IS NULL OR location_id = CAST(:l AS uuid))
             GROUP BY 1, 2""")
-            .param("b", businessId)
+            .param("b", businessId).param("l", locationId)
             .query((rs, i) -> new Activity(rs.getObject("customer_id", UUID.class), rs.getString("phone"), rs.getString("guest_name"),
                 rs.getInt("visits"), rs.getInt("no_shows"), rs.getLong("spend"), instant(rs.getTimestamp("last_visit")),
                 instant(rs.getTimestamp("next_visit"))))

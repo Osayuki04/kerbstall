@@ -28,6 +28,7 @@ public class Staff {
     @Column(name = "user_id") public UUID userId;
     @Column(name = "location_id") public UUID locationId;
     @Column(name = "display_name") public String displayName;
+    public String title;
     @Enumerated(EnumType.STRING) public Role role = Role.staff;
     @JdbcTypeCode(SqlTypes.JSON) public Map<String, Boolean> permissions = new HashMap<>(Map.of("own_calendar", true, "all_bookings", false, "payouts", false, "edit_services", false));
     @JdbcTypeCode(SqlTypes.ARRAY) @Column(columnDefinition = "uuid[]") public List<UUID> services = new ArrayList<>();
