@@ -47,6 +47,9 @@ public final class Events {
     public record OrderCompleted(UUID orderId, UUID businessId, UUID customerId) {}
     public record OrderCancelled(UUID orderId, UUID businessId, UUID customerId) {}
     public record ProductSold(UUID businessId, UUID productId, UUID variantId, UUID locationId, int qty, UUID orderId) {}
+    /** A tracked product reached its low-stock level (B31 alert). */
+    public record StockLow(UUID businessId, UUID productId, String productName, int qtyLeft) {}
+    public record SupplyLow(UUID businessId, UUID supplyId, String supplyName) {}
     public record ProductReturned(UUID businessId, UUID productId, UUID variantId, UUID locationId, int qty, UUID orderId) {}
     public record DropPublished(UUID dropId, UUID businessId, String title) {}
 

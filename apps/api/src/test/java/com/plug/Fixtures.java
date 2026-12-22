@@ -62,6 +62,38 @@ public class Fixtures {
         return id;
     }
 
+    public UUID product(UUID businessId, String kind, String name, long price, boolean trackStock) {
+        UUID id = UUID.randomUUID();
+        jdbc.sql("""
+            INSERT INTO product (id, business_id, kind, name, price, currency, track_stock) VALUES (?, ?, ?, ?, ?, 'GBP', ?)""")
+            .params(id, businessId, kind, name, price, trackStock).update();
+        return id;
+    }
+
+    public void stock(UUID productId, int qty) {
+        jdbc.sql("INSERT INTO stock_level (product_id, qty) VALUES (?, ?)").params(productId, qty).update();
+    }
+
+    public record Drop(UUID dropId, UUID dropItemId, UUID slotId) {}
+
+    /** A live drop: order by tomorrow 14:00, collect 18:00–20:00, one dish with {@code plates} plates and one big slot. */
+    public Drop liveDrop(Shop shop, UUID productId, int plates, int slotCap) {
+        UUID drop = UUID.randomUUID();
+        java.time.Instant cutoff = tomorrowAt(14);
+        jdbc.sql("""
+            INSERT INTO food_drop (id, business_id, location_id, title, drop_date, order_cutoff, collection_start, collection_end, currency, status, published_at)
+            VALUES (?, ?, ?, 'Friday menu', ?, ?, ?, ?, 'GBP', 'live', now())""")
+            .params(drop, shop.businessId(), shop.locationId(), java.sql.Date.valueOf(java.time.LocalDate.now().plusDays(1)),
+                java.sql.Timestamp.from(cutoff), java.sql.Timestamp.from(tomorrowAt(18)), java.sql.Timestamp.from(tomorrowAt(20))).update();
+        UUID item = UUID.randomUUID();
+        jdbc.sql("INSERT INTO drop_item (id, drop_id, product_id, qty_total, qty_left) VALUES (?, ?, ?, ?, ?)")
+            .params(item, drop, productId, plates, plates).update();
+        UUID slot = UUID.randomUUID();
+        jdbc.sql("INSERT INTO fulfilment_slot (id, drop_id, business_id, start_at, end_at, type, max_orders) VALUES (?, ?, ?, ?, ?, 'collection', ?)")
+            .params(slot, drop, shop.businessId(), java.sql.Timestamp.from(tomorrowAt(18)), java.sql.Timestamp.from(tomorrowAt(20)), slotCap).update();
+        return new Drop(drop, item, slot);
+    }
+
     /** Tomorrow at {@code hour}:00 London time. */
     public static java.time.Instant tomorrowAt(int hour) {
         java.time.ZoneId london = java.time.ZoneId.of("Europe/London");

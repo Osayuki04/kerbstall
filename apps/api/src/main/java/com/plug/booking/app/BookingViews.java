@@ -97,11 +97,7 @@ public class BookingViews {
         }).toList();
     }
 
-    static String initials(String name) {
-        if (name == null || name.isBlank()) return "?";
-        String[] parts = name.trim().split("\\s+");
-        return (parts[0].substring(0, 1) + (parts.length > 1 ? parts[parts.length - 1].substring(0, 1) : "")).toUpperCase();
-    }
+    static String initials(String name) { return com.plug.shared.text.Names.initials(name); }
 
     private static String join(String... parts) {
         return java.util.Arrays.stream(parts).filter(p -> p != null && !p.isBlank()).collect(Collectors.joining(", "));

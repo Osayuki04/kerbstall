@@ -7,11 +7,11 @@ Choices made while building Plug where the handoff brief left room. Newest at th
 1. **Range columns are generated.** `appointment.during`, `time_off.period`, `food_drop.collection_window` and `fulfilment_slot.slot_window` are `tstzrange GENERATED ALWAYS AS (tstzrange(start_at, end_at, '[)')) STORED`. The application reads and writes plain `start_at` / `end_at` timestamps, so JPA needs no custom range type, and the exclusion constraint still works on the range.
 2. **Locations store `lat` / `lng` plus a generated `geography(Point,4326)` column.** No Hibernate Spatial dependency; distance queries use PostGIS through `JdbcClient`.
 3. **Table names `orders` and `food_drop`** instead of `order` and `drop`, which are SQL keywords and need quoting everywhere. Java types are `Order` and `FoodDrop`.
-4. **Enums are `text` with `CHECK` constraints**, mapped with `@Enumerated(STRING)` and lower-case Java enum constants via a converter. New values only need a migration that replaces the check.
-5. **Idempotency keys are stored in Postgres** (`idempotency_key`, 24-hour `expires_at`, purged hourly), not Redis. The key is written in the same transaction as the booking or order, so a crash cannot leave a booking without its key. Redis is still used for slot holds and rate limits.
+4. **Enums are `text` with `CHECK` constraints**, mapped with `@Enumerated(STRING)` onto Java enum constants spelled exactly like the database values (lower case, e.g. `pending_payment`), so no converter is needed. New values only need a migration that replaces the check.
+5. **Idempotency keys are stored in Postgres** (`idempotency_key`, 24-hour `expires_at`, purged hourly), not Redis. A servlet filter claims the key before the request runs (a second request with the same key gets 409 while the first is in progress), stores the response after it, replays it for repeats, and deletes the claim if the request fails with a 5xx so the client can retry. A crash between the booking commit and storing the response leaves the claim in progress; the client sees 409 and then the booking in its list, which is safe because the booking itself is protected by the slot constraint. Redis is still used for slot holds and rate limits.
 6. **`app_user.id` has no foreign key to `auth.users`.** The local Docker database has no `auth` schema. The API creates the `app_user` row on first authenticated request (`/v1/me`), using the JWT `sub`.
 7. **Extra tables the brief implies but does not list:** `device_token` (Expo push), `notification_pref`, `notification` (C19 feed), `staff_invite`, `discount_redemption`, `saved_code` (C32), `quick_reply`, `report` (moderation), `assistant_usage`, `assistant_summary`, `admin_audit`, `idempotency_key`, `scheduled_tasks` (db-scheduler).
-8. **Order numbers** are a global identity column (`orders.number`) shown as `#1042`. Per-business numbering would need a counter row and a lock per order; not worth it.
+8. **Order numbers** are a global identity column (`orders.number`) shown with the business's initials, e.g. `MT-208` (as on B27). Per-business numbering would need a counter row and a lock per order; not worth it.
 9. **Appointment `end_at` includes the buffer**, so the exclusion constraint protects clean-up time too. The customer-facing end time is `end_at - buffer`.
 10. **`search_index` is a materialised view** refreshed `CONCURRENTLY` every 5 minutes and right after a business goes live.
 
@@ -27,3 +27,28 @@ Choices made while building Plug where the handoff brief left room. Newest at th
 15. **Nigeria and Ghana default to Paystack.** A business can switch to Flutterwave on B37. Stripe is GB only.
 16. **Cancellation policy** is JSON on `business`: `freeCancelHours` (default 24), `keepDepositInside` (keep the deposit when cancelling inside the window) and `noShowKeepsDeposit`. Cancelling outside the window refunds everything paid.
 17. **Pro plan** costs £12 / ₦9,000 / GH₵150 a month (configurable). Pro unlocks custom domains, removing "Powered by Plug", more than one staff member, more than one location, memberships and the assistant's weekly summary. Free businesses can still use the assistant's description writer, 20 calls a day.
+
+## Code
+
+18. **JPA entities use public fields and plain UUID foreign keys**, with no JPA associations. Modules never navigate into another module's tables, and the entities stay simple data holders; rules live in the app services.
+19. **Module boundaries are enforced by an ArchUnit test** (`ModuleBoundariesTest`): a module may use another module's `app` package only, `shared` depends on no module, and `domain` packages never depend on web or infra code. Cross-module facts that would create cycles go through `shared.spi` (`CustomerRelationship` for visit counts and follows) or `shared.events`.
+20. **Business clients (B15, B34) live in the booking and ordering read models plus `site` for notes and tags.** There is no separate CRM table of clients: a client is anyone who booked or ordered.
+
+## Business rules
+
+21. **Licence checks** are required for the categories `massage`, `tattoo`, `piercing` and `aesthetics`. Food businesses need a food registration, hygiene rating and allergen confirmation instead.
+22. **The service must finish before closing; its buffer may run past closing** (clean-up after the last client is normal), but never into another booking.
+23. **Packages are paid with `payable_type = 'package'`**, memberships with `'membership'` (provider subscriptions).
+24. **Flutterwave refunds**: Flutterwave confirms refunds by webhook in the same way as Stripe and Paystack; the refund stays `pending` until it arrives.
+
+## Ordering
+
+25. **One transaction per order.** Plates (`drop_item.qty_left`), shop stock (`stock_level.qty`) and the slot (`orders_count < max_orders`) are each taken with a conditional `UPDATE`. If any fails, the whole order rolls back. The payment is started only after the commit, and a failure to start it cancels the order and gives everything back.
+26. **Unpaid orders expire after 15 minutes** (db-scheduler job every 30 seconds). A payment that arrives after expiry keeps the order if the plates and slot can still be taken, otherwise it is refunded automatically.
+27. **Customers can cancel an order until the business starts preparing it and, for a drop, before the cut-off.** After that they message the business. Cancelling gives a full refund.
+28. **Without slots, a drop gets half-hour slots** over the collection window (15 orders each; delivery slots too when delivery is on). The cook can set their own on B26.
+29. **Shop products (not drops) can be collected or delivered locally**; delivery has no fee or radius check because the business arranges it. Drops check the delivery radius against the address's coordinates.
+30. **Pay on collection** is allowed only when the business turns on cash (`business.cash_enabled`). Such orders go straight to the board, show "Pay on collection", and the cash is recorded when the order is marked collected.
+31. **Orders the business adds by hand may come after the cut-off** (the cook decides) but never beyond the plates left.
+32. **Ready orders are completed automatically after 12 hours** if nobody marks them collected.
+33. **Guest checkout (C34) signs the guest in with phone OTP**, which creates a lightweight customer account behind the scenes. Every online order therefore has a `customer_id`, so the order status page, receipts and refunds work the same for guests; `guest_name` / `guest_phone` are used only for orders a business adds by hand.
