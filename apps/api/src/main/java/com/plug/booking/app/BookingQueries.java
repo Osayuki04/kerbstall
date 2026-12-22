@@ -86,11 +86,16 @@ public class BookingQueries implements CustomerRelationship {
         return views.one(a, true);
     }
 
-    /** B13: bookings made in the last two days, and ones waiting for payment. */
+    /**
+     * B13: bookings waiting to be accepted, ones waiting for payment, and those accepted or declined in the last
+     * week, newest first. The app splits them into New, Accepted and Declined.
+     */
     public List<BookingViews.BookingView> requests(UUID businessId) {
-        Instant since = Instant.now().minusSeconds(48 * 3600);
+        Instant since = Instant.now().minusSeconds(7 * 24 * 3600);
         return views.many(appointments.forBusiness(businessId, Instant.now().minusSeconds(3600), Instant.now().plusSeconds(400L * 24 * 3600)).stream()
-            .filter(a -> a.status == Appointment.Status.pending_payment || (a.status == Appointment.Status.confirmed && a.createdAt.isAfter(since)))
+            .filter(a -> a.status == Appointment.Status.pending_payment
+                || (a.status == Appointment.Status.confirmed && (a.acceptedAt == null || a.createdAt.isAfter(since)))
+                || (a.status == Appointment.Status.cancelled && "business".equals(a.cancelledBy) && a.createdAt.isAfter(since)))
             .sorted(java.util.Comparator.comparing((Appointment a) -> a.createdAt).reversed())
             .toList(), true);
     }

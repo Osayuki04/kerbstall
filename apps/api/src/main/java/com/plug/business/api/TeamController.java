@@ -161,7 +161,7 @@ public class TeamController {
 
     @GetMapping("/v1/business/{businessId}/time-off")
     @PreAuthorize("@access.can(#businessId, 'member')")
-    public List<BusinessService.TimeOffView> timeOff(@PathVariable UUID businessId, @RequestParam UUID staffId,
+    public List<BusinessService.TimeOffView> timeOff(@PathVariable UUID businessId, @RequestParam(required = false) UUID staffId,
                                                      @RequestParam Instant from, @RequestParam Instant to) {
         return businesses.timeOff(businessId, staffId, from, to);
     }

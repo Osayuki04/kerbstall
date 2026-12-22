@@ -56,6 +56,8 @@ public class Appointment {
     @Column(name = "cancel_reason") public String cancelReason;
     @Column(name = "rescheduled_from") public UUID rescheduledFrom;
     @Column(name = "confirmed_at") public Instant confirmedAt;
+    /** Set when the business accepts the booking; straight away unless the business reviews bookings first (B13). */
+    @Column(name = "accepted_at") public Instant acceptedAt;
     @Column(name = "created_at", updatable = false) public Instant createdAt = Instant.now();
     @Column(name = "updated_at") public Instant updatedAt = Instant.now();
 

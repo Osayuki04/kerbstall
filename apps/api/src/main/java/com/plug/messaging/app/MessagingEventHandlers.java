@@ -113,6 +113,18 @@ public class MessagingEventHandlers {
         });
     }
 
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void on(Events.AppointmentAccepted e) {
+        if (e.customerId() == null) return;
+        safely("booking accepted", () -> {
+            var v = bookings.forBusiness(e.businessId(), e.appointmentId());
+            notifier.enqueue(Notifier.to(e.customerId()).template("appointment_accepted").business(e.businessId()).params(bookingParams(v))
+                .channels(withPush(automations.channels(e.businessId(), "receipt_sms_email"))).topic("reminders").ref("appointment", v.id())
+                .dedupe("accepted:" + v.id()).feed());
+        });
+    }
+
     private void scheduleReminders(BookingViews.BookingView v, Map<String, Object> p, UUID customerId) {
         Instant now = clock.instant();
         Set<String> channels = automations.channels(v.business().id(), "appointment_reminder_24h");

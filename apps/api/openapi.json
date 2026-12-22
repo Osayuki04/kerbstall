@@ -596,6 +596,10 @@
       },
       "BookingViewsBookingView" : {
         "properties" : {
+          "acceptedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
           "addons" : {
             "items" : {
               "additionalProperties" : {
@@ -938,6 +942,9 @@
       },
       "BusinessControllerPoliciesRequest" : {
         "properties" : {
+          "autoAccept" : {
+            "type" : "boolean"
+          },
           "cashEnabled" : {
             "type" : "boolean"
           },
@@ -1049,6 +1056,9 @@
       "BusinessDirectoryBusinessInfo" : {
         "properties" : {
           "allergenInfoConfirmed" : {
+            "type" : "boolean"
+          },
+          "autoAccept" : {
             "type" : "boolean"
           },
           "bio" : {
@@ -6956,6 +6966,42 @@
         "tags" : [ "Booking" ]
       }
     },
+    "/v1/business/{businessId}/bookings/{id}/accept" : {
+      "post" : {
+        "operationId" : "accept_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "businessId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BookingViewsBookingView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Accept a new booking (B13)",
+        "tags" : [ "Booking" ]
+      }
+    },
     "/v1/business/{businessId}/bookings/{id}/cancel" : {
       "post" : {
         "operationId" : "businessCancel_1",
@@ -7078,6 +7124,51 @@
             "description" : "OK"
           }
         },
+        "tags" : [ "Booking" ]
+      }
+    },
+    "/v1/business/{businessId}/bookings/{id}/decline" : {
+      "post" : {
+        "operationId" : "decline",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "businessId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BookingControllerCancelRequest"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BookingServiceCancelOutcome"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Decline a new booking; the client is refunded in full (B13)",
         "tags" : [ "Booking" ]
       }
     },
@@ -9450,7 +9541,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Cancellation policy, deposits, notice and cash (B24, B37)",
+        "summary" : "Cancellation policy, deposits, notice, cash and auto-accept (B13, B24, B37)",
         "tags" : [ "Business" ]
       }
     },
@@ -10811,7 +10902,7 @@
         }, {
           "in" : "query",
           "name" : "staffId",
-          "required" : true,
+          "required" : false,
           "schema" : {
             "format" : "uuid",
             "type" : "string"

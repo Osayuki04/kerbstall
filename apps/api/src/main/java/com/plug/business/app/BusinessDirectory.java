@@ -35,7 +35,7 @@ public class BusinessDirectory {
                                String brandColour, String theme, boolean showPoweredBy, String coverUrl, String logoUrl,
                                List<String> photos, Map<String, Object> cancellationPolicy, Map<String, Object> depositRule,
                                int minNoticeMinutes, int maxAdvanceDays, boolean cashEnabled, BigDecimal ratingAvg,
-                               int ratingCount, Integer replyMinutes, boolean verified, Instant createdAt) {
+                               int ratingCount, Integer replyMinutes, boolean verified, Instant createdAt, boolean autoAccept) {
         public boolean isLive() { return "live".equals(status); }
         public boolean isPro() { return "pro".equals(plan); }
         public ZoneId zone() { return ZoneId.of(timezone); }
@@ -182,7 +182,7 @@ public class BusinessDirectory {
             b.hygieneRating, b.foodRegNumber, b.allergenInfoConfirmed, b.brandColour, b.theme.name(), b.showPoweredBy,
             b.coverUrl, b.logoUrl, List.copyOf(b.photos), Map.copyOf(b.cancellationPolicy), Map.copyOf(b.depositRule),
             b.minNoticeMinutes, b.maxAdvanceDays, b.cashEnabled, b.ratingAvg, b.ratingCount, b.replyMinutes,
-            b.verifiedAt != null, b.createdAt);
+            b.verifiedAt != null, b.createdAt, b.autoAccept);
     }
 
     static LocationInfo info(Location l) {

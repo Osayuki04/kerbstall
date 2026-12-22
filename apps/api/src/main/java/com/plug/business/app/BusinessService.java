@@ -46,7 +46,8 @@ public class BusinessService {
                                  String tabLayout, String brandColour, String theme, Boolean showPoweredBy, String setup) {}
 
     public record Policies(Integer freeCancelHours, Boolean keepDepositInside, Boolean noShowKeepsDeposit,
-                           Integer minNoticeMinutes, Integer maxAdvanceDays, Boolean cashEnabled, Map<String, Object> depositRule) {}
+                           Integer minNoticeMinutes, Integer maxAdvanceDays, Boolean cashEnabled, Map<String, Object> depositRule,
+                           Boolean autoAccept) {}
 
     public record FoodSafety(String foodRegNumber, String foodRegCouncil, Short hygieneRating, Boolean allergenInfoConfirmed) {}
 
@@ -164,6 +165,7 @@ public class BusinessService {
         if (p.minNoticeMinutes() != null) b.minNoticeMinutes = Math.max(0, p.minNoticeMinutes());
         if (p.maxAdvanceDays() != null) b.maxAdvanceDays = Math.max(1, Math.min(p.maxAdvanceDays(), 365));
         if (p.cashEnabled() != null) b.cashEnabled = p.cashEnabled();
+        if (p.autoAccept() != null) b.autoAccept = p.autoAccept();
         if (p.depositRule() != null) b.depositRule = new HashMap<>(p.depositRule());
         events.publishEvent(new Events.BusinessChanged(b.id));
         return BusinessDirectory.info(b);
@@ -361,9 +363,18 @@ public class BusinessService {
         return new TimeOffView(t.id, staffId, start, end, reason);
     }
 
+    /** Blocked time for one staff member, or for everyone in the business when staffId is null (B12 "Everyone"). */
     public List<TimeOffView> timeOff(UUID businessId, UUID staffId, Instant from, Instant to) {
-        staff.findById(staffId).filter(x -> x.businessId.equals(businessId)).orElseThrow(() -> ApiException.notFound("Staff member"));
-        return timeOff.overlapping(staffId, from, to).stream().map(t -> new TimeOffView(t.id, t.staffId, t.startAt, t.endAt, t.reason)).toList();
+        List<UUID> ids;
+        if (staffId != null) {
+            staff.findById(staffId).filter(x -> x.businessId.equals(businessId)).orElseThrow(() -> ApiException.notFound("Staff member"));
+            ids = List.of(staffId);
+        } else {
+            ids = staff.findByBusinessIdOrderByCreatedAtAsc(businessId).stream().map(x -> x.id).toList();
+        }
+        return ids.stream().flatMap(id -> timeOff.overlapping(id, from, to).stream())
+            .sorted(java.util.Comparator.comparing((TimeOff t) -> t.startAt))
+            .map(t -> new TimeOffView(t.id, t.staffId, t.startAt, t.endAt, t.reason)).toList();
     }
 
     @Transactional

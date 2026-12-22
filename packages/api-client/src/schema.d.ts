@@ -596,6 +596,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/business/{businessId}/bookings/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept a new booking (B13) */
+        post: operations["accept_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/business/{businessId}/bookings/{id}/cancel": {
         parameters: {
             query?: never;
@@ -640,6 +657,23 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["complete_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/business/{businessId}/bookings/{id}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decline a new booking; the client is refunded in full (B13) */
+        post: operations["decline"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1415,7 +1449,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Cancellation policy, deposits, notice and cash (B24, B37) */
+        /** Cancellation policy, deposits, notice, cash and auto-accept (B13, B24, B37) */
         put: operations["policies"];
         post?: never;
         delete?: never;
@@ -3059,6 +3093,8 @@ export interface components {
             payment?: components["schemas"]["PaymentServicePaymentView"];
         };
         BookingViewsBookingView: {
+            /** Format: date-time */
+            acceptedAt?: string;
             addons?: {
                 [key: string]: Record<string, never>;
             }[];
@@ -3186,6 +3222,7 @@ export interface components {
             returnUrl: string;
         };
         BusinessControllerPoliciesRequest: {
+            autoAccept?: boolean;
             cashEnabled?: boolean;
             depositRule?: {
                 [key: string]: Record<string, never>;
@@ -3220,6 +3257,7 @@ export interface components {
         };
         BusinessDirectoryBusinessInfo: {
             allergenInfoConfirmed?: boolean;
+            autoAccept?: boolean;
             bio?: string;
             brandColour?: string;
             cancellationPolicy?: {
@@ -5923,6 +5961,29 @@ export interface operations {
             };
         };
     };
+    accept_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingViewsBookingView"];
+                };
+            };
+        };
+    };
     businessCancel_1: {
         parameters: {
             query?: never;
@@ -5996,6 +6057,33 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BookingViewsBookingView"];
+                };
+            };
+        };
+    };
+    decline: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["BookingControllerCancelRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingServiceCancelOutcome"];
                 };
             };
         };
@@ -8479,7 +8567,7 @@ export interface operations {
     timeOff: {
         parameters: {
             query: {
-                staffId: string;
+                staffId?: string;
                 from: string;
                 to: string;
             };

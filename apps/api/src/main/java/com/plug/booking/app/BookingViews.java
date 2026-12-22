@@ -32,7 +32,10 @@ public class BookingViews {
                               long price, long discount, long total, long deposit, long amountPaid, long balanceDue,
                               String currency, boolean payInPerson, String notes, String source, Instant freeCancelUntil,
                               boolean canCancel, boolean canReschedule, boolean canReview, String cancelledBy,
-                              Instant holdExpiresAt, PaymentService.PaymentView openPayment, Instant createdAt) {}
+                              Instant holdExpiresAt, PaymentService.PaymentView openPayment, Instant createdAt, Instant acceptedAt) {
+        /** Paid and holding the slot, but the business has not accepted it yet. */
+        public boolean awaitingAcceptance() { return "confirmed".equals(status) && acceptedAt == null; }
+    }
 
     public record Slot(Instant start, List<UUID> staffIds) {}
     public record SlotDay(LocalDate date, List<Slot> slots) {}
@@ -93,7 +96,7 @@ public class BookingViews {
                 locRef, person, a.startAt, a.startAt.plus(Duration.ofMinutes(duration)), a.addons, a.price, a.discount, a.total(),
                 a.deposit, a.amountPaid, a.balanceDue(), a.currency, a.payInPerson, a.notes, a.source.name(), freeUntil,
                 active && a.startAt.isAfter(now), active && a.status == Appointment.Status.confirmed && now.isBefore(freeUntil),
-                a.status == Appointment.Status.completed && !forBusiness, a.cancelledBy, a.holdExpiresAt, open, a.createdAt);
+                a.status == Appointment.Status.completed && !forBusiness, a.cancelledBy, a.holdExpiresAt, open, a.createdAt, a.acceptedAt);
         }).toList();
     }
 

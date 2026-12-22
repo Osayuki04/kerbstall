@@ -18,6 +18,8 @@ public final class Templates {
 
     private static final Map<String, T> ALL = Map.ofEntries(
         // Customers: bookings
+        Map.entry("appointment_accepted", new T("Booking accepted",
+            "{business} has accepted your booking for {service} on {when}. See you then: {link}", "{business} accepted your booking")),
         Map.entry("appointment_confirmed", new T("Booking confirmed",
             "You're booked with {business} on {when} for {service}. Manage it in Plug: {link}", "Your booking with {business}")),
         Map.entry("appointment_reminder_24h", new T("See you tomorrow",

@@ -89,14 +89,14 @@ public class BusinessController {
 
     public record PoliciesRequest(@Min(0) @Max(168) Integer freeCancelHours, Boolean keepDepositInside, Boolean noShowKeepsDeposit,
                                   @Min(0) @Max(10080) Integer minNoticeMinutes, @Min(1) @Max(365) Integer maxAdvanceDays,
-                                  Boolean cashEnabled, Map<String, Object> depositRule) {}
+                                  Boolean cashEnabled, Map<String, Object> depositRule, Boolean autoAccept) {}
 
     @PutMapping("/v1/business/{businessId}/policies")
     @PreAuthorize("@access.can(#businessId, 'owner')")
-    @Operation(summary = "Cancellation policy, deposits, notice and cash (B24, B37)")
+    @Operation(summary = "Cancellation policy, deposits, notice, cash and auto-accept (B13, B24, B37)")
     public BusinessDirectory.BusinessInfo policies(@PathVariable UUID businessId, @Valid @RequestBody PoliciesRequest r) {
         return businesses.updatePolicies(businessId, new BusinessService.Policies(r.freeCancelHours(), r.keepDepositInside(),
-            r.noShowKeepsDeposit(), r.minNoticeMinutes(), r.maxAdvanceDays(), r.cashEnabled(), r.depositRule()));
+            r.noShowKeepsDeposit(), r.minNoticeMinutes(), r.maxAdvanceDays(), r.cashEnabled(), r.depositRule(), r.autoAccept()));
     }
 
     public record FoodSafetyRequest(@Size(max = 40) String foodRegNumber, @Size(max = 80) String foodRegCouncil,

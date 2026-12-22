@@ -36,7 +36,7 @@ const IDEMPOTENT = [
   /^\/v1\/orders\/[^/]+\/pay$/,
   /^\/v1\/packages\/[^/]+\/purchase$/,
   /^\/v1\/membership-plans\/[^/]+\/subscribe$/,
-  /^\/v1\/business\/[^/]+\/(orders|bookings)\/[^/]+\/refund$/,
+  /^\/v1\/business\/[^/]+\/(orders|bookings|payments)\/[^/]+\/refund$/,
 ];
 
 export function newIdempotencyKey(): string {
