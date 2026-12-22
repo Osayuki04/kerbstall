@@ -4704,6 +4704,7 @@ export interface components {
             target?: string;
             /** Format: uuid */
             targetId?: string;
+            template?: string;
         };
         StoryLinkServiceStoryCard: {
             brandColour?: string;

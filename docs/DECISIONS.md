@@ -105,3 +105,15 @@ Choices made while building Plug where the handoff brief left room. Newest at th
 ## Local demo data
 
 68. **`./gradlew bootRun` seeds four Birmingham businesses** (profile `seed`, part of `local`): Ivy Hair Studio (braider), Sharp Lines Barbers, Mama T's Kitchen (home cook with a live drop, renewed on every start so it is always taking orders) and Crumb & Co (baker with stock). It also adds customers with past visits and reviews, and an admin. Owners sign in with +44 7700 900101–104, the customer with +44 7700 900201 and the admin with +44 7700 900999, all with code 000000. Seed businesses have no photos; the apps show their tinted placeholder.
+
+## Web app
+
+69. **Public pages are server components with a 10–30 s cache**; checkout, dashboard and admin are client components talking to the API with the user's token. Stock counts on a menu can be up to 10 s stale on first paint; the order itself is checked by the API's conditional UPDATE, so staleness never oversells.
+70. **Guest checkout signs the guest in.** Phone OTP (Supabase in production, the API's `000000` stand-in locally) creates a light account, so guests can see and cancel their order later from the same link. A name is asked for only if the account has none.
+71. **The story-link `ref` travels in the URL** (`/s/{code}` → `/{slug}/drops/{id}?ref=code`) and is resolved with `preview=true` at checkout, so a click is counted once and the sale is credited to the link. The public lookup now returns the link's template so `/api/og/story` draws the chosen card.
+72. **Hosted checkouts (Paystack, Flutterwave) return to `/pay/return?payment=`,** which finds what was paid for in `/v1/me/payments`. Stripe Elements returns straight to the order or booking page. Pages poll while a payment is pending because state only changes on the webhook.
+73. **Delivery postcodes are located with postcodes.io** (UK open data, no key, only the postcode is sent) so the API can check the cook's delivery radius. Outside the UK, delivery shows only when the drop has no radius.
+74. **Generated images (OG, story, QR poster) use DM Sans vendored as .woff** in `apps/web/assets/fonts` (OFL), because satori cannot read woff2 and the standalone build does not trace font packages.
+75. **The web dashboard covers running the business day to day** (today, calendar, order board, inbox with WhatsApp window and AI drafts, clients, menu/services on/off, site and domain, money). Onboarding, verification, creating services and drops stay in the mobile app, which owns those B screens.
+76. **Custom domains are resolved in Next middleware** through `/v1/sites/resolve`, cached for 60 s per host; `/s`, `/orders`, `/bookings`, `/api` and `/sign-in` work on every host. An unknown host gets a "not connected yet" page, never another business.
+77. **Local ports can be moved** with `PLUG_PG_PORT`, `PLUG_REDIS_PORT`, `PLUG_SMTP_PORT` and `PLUG_MAILPIT_PORT` in `docker compose`, for machines that already run another Postgres or Redis.

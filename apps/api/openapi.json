@@ -5142,6 +5142,9 @@
           "targetId" : {
             "format" : "uuid",
             "type" : "string"
+          },
+          "template" : {
+            "type" : "string"
           }
         }
       },
