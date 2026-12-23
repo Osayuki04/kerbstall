@@ -104,6 +104,12 @@ Google is on in plug-staging. To set it up again or in another project:
 3. Set `NEXT_PUBLIC_SUPABASE_URL` (web) and `EXPO_PUBLIC_SUPABASE_URL` (mobile). Empty hides the buttons.
    `NEXT_PUBLIC_OAUTH_PROVIDERS` / `EXPO_PUBLIC_OAUTH_PROVIDERS` pick the buttons and default to `google`.
 
+On a phone with Expo Go, start Expo with `pnpm --filter ./apps/mobile dev:tunnel` (needs `npm i -g @expo/ngrok`
+once). Supabase refuses to send anyone back to a private IP address such as `exp://192.168.x.x:8097`, whatever the
+redirect list says, and falls back to the site URL, so the browser never returns to the app. The tunnel gives Expo
+Go a public hostname that `exp://**` matches. Builds use `plug://auth-callback` and do not need this. The API also
+needs `SUPABASE_URL` in `apps/api/.env.local`, or it checks Google tokens against the wrong project.
+
 To add Microsoft later: in the Azure portal, App registrations, make an app for "Accounts in any organizational
 directory and personal Microsoft accounts" with the same Supabase callback as its Web redirect URI, and a client
 secret. Fill in `AZURE_CLIENT_ID` and `AZURE_CLIENT_SECRET` in `.env.oauth`, run the script again, and set the provider

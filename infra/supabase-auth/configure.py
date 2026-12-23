@@ -15,7 +15,7 @@ REDIRECTS = [
     "http://localhost:*/auth/callback",  # next dev moves to the next free port when 3000 is busy
     "https://kerbstall.com/auth/callback",
     "plug://auth-callback",
-    "exp://**",
+    "exp://**",  # Expo Go through a tunnel only: Supabase never redirects to a private IP
 ]
 
 
