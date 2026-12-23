@@ -52,6 +52,7 @@ const config: ExpoConfig = {
     ["expo-image-picker", { photosPermission: "Plug lets you add photos of your work, menu and business." }],
     ["@stripe/stripe-react-native", { merchantIdentifier: "merchant.to.plug", enableGooglePay: true }],
     "./plugins/with-stripe-android",
+    ...(env === "e2e" ? ["./plugins/with-e2e-cleartext"] : []),
     [
       "expo-font",
       {
