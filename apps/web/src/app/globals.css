@@ -158,3 +158,12 @@ button { font: inherit; color: inherit; }
   .main { padding: 20px 16px 48px; }
   .grid-3, .grid-2, .board { grid-template-columns: 1fr; }
 }
+
+/* Sign-in */
+.segmented { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; gap: 3px; border-radius: 999px; background: var(--line); }
+.segmented button { border: 0; background: transparent; padding: 8px 12px; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 600; color: var(--ink2); cursor: pointer; }
+.segmented button.on { background: var(--white); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.input-with-action { position: relative; }
+.input-with-action .input { width: 100%; padding-right: 64px; }
+.input-action { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); border: 0; background: none; font: inherit; font-size: 13px; font-weight: 600; color: var(--ink2); cursor: pointer; padding: 6px 8px; }
+.link-quiet { color: var(--ink2); text-decoration: underline; text-underline-offset: 3px; }

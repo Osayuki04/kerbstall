@@ -7,7 +7,7 @@ import { ApiError, unwrap, type Schemas } from "@plug/api-client";
 import { useAuth } from "@/lib/auth";
 import { dayLabel, duration, money, time, when } from "@/lib/format";
 import { useStoryRef } from "@/lib/useStoryRef";
-import { PhoneSignIn } from "@/components/PhoneSignIn";
+import { AccountForm } from "@/components/AccountForm";
 import { PaymentStep } from "@/components/PaymentStep";
 import { Empty, ErrorState, Loading, PoweredBy } from "@/components/ui";
 
@@ -95,7 +95,7 @@ export function BookingFlow({ business, service, storyRef }: Props) {
         <button className="icon-btn" onClick={() => setStep("time")} aria-label="Back">
           <ArrowLeft size={20} strokeWidth={1.75} />
         </button>
-        <PhoneSignIn askName country={business.country} intro={`We will text your confirmation and a reminder. ${business.name} sees your name and number for this booking.`} onDone={() => setStep("confirm")} />
+        <AccountForm askPhone initialMode="sign-up" country={business.country} title="Your details" intro={`Sign in or create a Plug account to book. ${business.name} sees your name and contact details for this booking.`} onDone={() => setStep("confirm")} />
       </div>
     );
   }

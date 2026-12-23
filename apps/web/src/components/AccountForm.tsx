@@ -1,0 +1,165 @@
+"use client";
+
+import Link from "next/link";
+import { useState, type FormEvent } from "react";
+import { ApiError, passwordProblem, unwrap, usernameProblem } from "@plug/api-client";
+import { useAuth } from "@/lib/auth";
+import { toE164 } from "@/lib/format";
+
+type Mode = "sign-in" | "sign-up";
+
+/**
+ * Sign in with a username (or email) and password, or create an account. Used by checkout, the dashboard, admin and
+ * /sign-in. With `askPhone`, new accounts can add a mobile number for text confirmations and reminders.
+ */
+export function AccountForm({
+  title,
+  intro,
+  initialMode = "sign-in",
+  askPhone = false,
+  country = "GB",
+  onDone,
+}: {
+  title?: string;
+  intro?: string;
+  initialMode?: Mode;
+  askPhone?: boolean;
+  country?: string;
+  onDone: () => void;
+}) {
+  const { api, signIn, signUp, refresh } = useAuth();
+  const [mode, setMode] = useState<Mode>(initialMode);
+  const [login, setLogin] = useState("");
+  const [name, setName] = useState("");
+  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [password, setPassword] = useState("");
+  const [show, setShow] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    const found: Record<string, string> = {};
+    let e164: string | null = null;
+    if (mode === "sign-in") {
+      if (!login.trim()) found.login = "Enter your username or email";
+      if (!password) found.password = "Enter your password";
+    } else {
+      if (name.trim().length < 2) found.name = "Add the name businesses should use";
+      const u = usernameProblem(username);
+      if (u) found.username = u;
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) found.email = "That email does not look right";
+      const p = passwordProblem(password, username, email);
+      if (p) found.password = p;
+      if (askPhone && phone.trim()) {
+        e164 = toE164(phone, country);
+        if (!e164) found.phone = "Enter a mobile number, like 07700 900123";
+      }
+    }
+    setErrors(found);
+    if (Object.keys(found).length) return;
+    setBusy(true);
+    try {
+      if (mode === "sign-in") {
+        await signIn(login, password);
+      } else {
+        await signUp({ username, email, password, name: name.trim(), country: country as "GB" | "NG" | "GH" });
+        if (e164) {
+          await unwrap(api.PATCH("/v1/me", { body: { phone: e164 } })).catch(() => undefined);
+          await refresh();
+        }
+      }
+      onDone();
+    } catch (err) {
+      if (err instanceof ApiError && err.code === "username-taken") setErrors({ username: err.message });
+      else if (err instanceof ApiError && err.code === "email-taken") setErrors({ email: err.message });
+      else if (err instanceof ApiError && err.code === "weak-password") setErrors({ password: err.message });
+      else setError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const field = (id: string, label: string, input: React.ReactNode, hint?: string) => (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      {input}
+      {errors[id] ? (
+        <p className="field-error" id={`${id}-error`}>
+          {errors[id]}
+        </p>
+      ) : (
+        hint && <p className="caption faint">{hint}</p>
+      )}
+    </div>
+  );
+
+  const signingIn = mode === "sign-in";
+  return (
+    <form className="stack gap-16" onSubmit={submit} noValidate data-testid="account-form">
+      <div className="stack gap-8">
+        <h2 className="title">{title ?? (signingIn ? "Sign in" : "Create your account")}</h2>
+        {intro && <p className="body muted">{intro}</p>}
+      </div>
+
+      <div className="segmented" role="tablist" aria-label="Sign in or create an account">
+        <button type="button" role="tab" aria-selected={signingIn} className={signingIn ? "on" : ""} onClick={() => setMode("sign-in")} data-testid="tab-sign-in">
+          Sign in
+        </button>
+        <button type="button" role="tab" aria-selected={!signingIn} className={!signingIn ? "on" : ""} onClick={() => setMode("sign-up")} data-testid="tab-sign-up">
+          Create account
+        </button>
+      </div>
+
+      {signingIn ? (
+        field(
+          "login",
+          "Username or email",
+          <input id="login" className="input" autoComplete="username" autoCapitalize="none" spellCheck={false} value={login}
+            onChange={(e) => setLogin(e.target.value)} aria-invalid={!!errors.login} data-testid="login" autoFocus />,
+        )
+      ) : (
+        <>
+          {field("name", "Full name", <input id="name" className="input" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} aria-invalid={!!errors.name} data-testid="name" autoFocus />)}
+          {field(
+            "username",
+            "Username",
+            <input id="username" className="input" autoComplete="username" autoCapitalize="none" spellCheck={false} value={username}
+              onChange={(e) => setUsername(e.target.value.replace(/\s/g, "").toLowerCase())} aria-invalid={!!errors.username} data-testid="username" />,
+            "Letters, numbers, dots and underscores",
+          )}
+          {field("email", "Email", <input id="email" className="input" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={!!errors.email} data-testid="email" />, "For receipts and password resets")}
+          {askPhone &&
+            field("phone", "Mobile number (optional)", <input id="phone" className="input" type="tel" inputMode="tel" autoComplete="tel" placeholder="07700 900123" value={phone} onChange={(e) => setPhone(e.target.value)} aria-invalid={!!errors.phone} data-testid="phone" />, "We text your confirmation and a reminder")}
+        </>
+      )}
+
+      {field(
+        "password",
+        "Password",
+        <div className="input-with-action">
+          <input id="password" className="input" type={show ? "text" : "password"} autoComplete={signingIn ? "current-password" : "new-password"}
+            value={password} onChange={(e) => setPassword(e.target.value)} aria-invalid={!!errors.password} data-testid="password" />
+          <button type="button" className="input-action" onClick={() => setShow((s) => !s)} aria-pressed={show}>
+            {show ? "Hide" : "Show"}
+          </button>
+        </div>,
+        signingIn ? undefined : "At least 8 characters",
+      )}
+
+      {error && <p className="field-error" role="alert">{error}</p>}
+      <button className="btn btn-primary btn-block" disabled={busy} data-testid="submit-account">
+        {busy ? (signingIn ? "Signing in" : "Creating account") : signingIn ? "Sign in" : "Create account"}
+      </button>
+      {signingIn && (
+        <Link href="/forgot-password" className="caption link-quiet" style={{ textAlign: "center" }}>
+          Forgot your password?
+        </Link>
+      )}
+    </form>
+  );
+}

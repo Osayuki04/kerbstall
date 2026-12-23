@@ -2,9 +2,6 @@
 export const config = {
   apiUrl: process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080",
   webUrl: process.env.NEXT_PUBLIC_WEB_URL ?? "http://localhost:3000",
-  authMode: (process.env.NEXT_PUBLIC_AUTH_MODE ?? "dev") as "dev" | "supabase",
-  supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
-  supabaseAnonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "",
   stripeKey: process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? "",
 };
 

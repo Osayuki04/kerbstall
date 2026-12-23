@@ -1,89 +1,28 @@
 "use client";
 
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { createPlugClient, unwrap, type PlugClient, type Schemas } from "@plug/api-client";
+import { createAuthSession, createPlugClient, unwrap, type AuthSession, type PlugClient, type Schemas, type SignUpInput } from "@plug/api-client";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { config } from "./config";
 
 /**
- * Phone sign-in for guests, business owners and admins.
- * In production this is Supabase phone OTP. Locally (NEXT_PUBLIC_AUTH_MODE=dev) the API's stand-in accepts 000000.
- * The access token lives in memory and localStorage only; it is never put in a URL or logged.
+ * Username and password sign-in for customers, business owners and admins, against the Plug API.
+ * Tokens live in localStorage only; they are never put in a URL or logged.
  */
-const STORAGE_KEY = "plug.session";
+const STORAGE_KEY = "plug.auth";
 
-interface Session {
-  token: string;
-  expiresAt: number;
-}
-
-let supabase: SupabaseClient | null = null;
-function getSupabase(): SupabaseClient {
-  if (!supabase) supabase = createClient(config.supabaseUrl, config.supabaseAnonKey, { auth: { persistSession: true } });
-  return supabase;
-}
-
-function readSession(): Session | null {
-  if (typeof window === "undefined") return null;
-  try {
-    const s = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "null") as Session | null;
-    return s && s.expiresAt > Date.now() + 30_000 ? s : null;
-  } catch {
-    return null;
-  }
-}
-
-function jwtExpiry(token: string): number {
-  try {
-    const payload = JSON.parse(atob(token.split(".")[1]!.replace(/-/g, "+").replace(/_/g, "/")));
-    return (payload.exp as number) * 1000;
-  } catch {
-    return Date.now() + 60 * 60 * 1000;
-  }
-}
-
-async function currentToken(): Promise<string | null> {
-  if (config.authMode === "supabase") {
-    const { data } = await getSupabase().auth.getSession();
-    return data.session?.access_token ?? null;
-  }
-  return readSession()?.token ?? null;
-}
-
-export async function sendCode(phone: string): Promise<void> {
-  if (config.authMode === "supabase") {
-    const { error } = await getSupabase().auth.signInWithOtp({ phone });
-    if (error) throw new Error(error.message);
-    return;
-  }
-  const res = await fetch(`${config.apiUrl}/v1/dev/auth/otp`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ phone }),
+let session: AuthSession | null = null;
+export function authSession(): AuthSession {
+  session ??= createAuthSession({
+    baseUrl: config.apiUrl,
+    store: {
+      get: () => (typeof window === "undefined" ? null : window.localStorage.getItem(STORAGE_KEY)),
+      set: (v) => window.localStorage.setItem(STORAGE_KEY, v),
+      remove: () => window.localStorage.removeItem(STORAGE_KEY),
+    },
+    lock: <T,>(fn: () => Promise<T>): Promise<T> =>
+      typeof navigator !== "undefined" && navigator.locks ? (navigator.locks.request("plug.auth.refresh", fn) as Promise<T>) : fn(),
   });
-  if (!res.ok) throw new Error("We could not send a code to that number");
-}
-
-export async function verifyCode(phone: string, code: string): Promise<void> {
-  if (config.authMode === "supabase") {
-    const { error } = await getSupabase().auth.verifyOtp({ phone, token: code, type: "sms" });
-    if (error) throw new Error("That code is not right");
-    return;
-  }
-  const res = await fetch(`${config.apiUrl}/v1/dev/auth/verify`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ phone, code }),
-  });
-  if (!res.ok) throw new Error("That code is not right");
-  const body = (await res.json()) as { access_token: string };
-  const session: Session = { token: body.access_token, expiresAt: jwtExpiry(body.access_token) };
-  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
-}
-
-async function clearSession(): Promise<void> {
-  if (config.authMode === "supabase") await getSupabase().auth.signOut();
-  window.localStorage.removeItem(STORAGE_KEY);
+  return session;
 }
 
 type Me = Schemas["UserServiceMeView"];
@@ -94,6 +33,8 @@ interface AuthState {
   loading: boolean;
   signedIn: boolean;
   refresh: () => Promise<Me | null>;
+  signIn: (login: string, password: string) => Promise<Me | null>;
+  signUp: (input: SignUpInput) => Promise<Me | null>;
   signOut: () => Promise<void>;
 }
 
@@ -107,17 +48,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () =>
       createPlugClient({
         baseUrl: config.apiUrl,
-        getToken: currentToken,
+        getToken: () => authSession().accessToken(),
         onUnauthorized: () => {
-          setMe(null);
+          void authSession().handleUnauthorized();
         },
       }),
     [],
   );
 
   const refresh = useCallback(async () => {
-    const token = await currentToken();
-    if (!token) {
+    if (!(await authSession().isSignedIn())) {
       setMe(null);
       setLoading(false);
       return null;
@@ -136,15 +76,45 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     void refresh();
+    const off = authSession().onChange((signedIn) => {
+      if (!signedIn) setMe(null);
+    });
+    // Another tab signed in, signed out or refreshed.
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== STORAGE_KEY) return;
+      authSession().reload();
+      if ((e.oldValue === null) !== (e.newValue === null)) void refresh();
+    };
+    window.addEventListener("storage", onStorage);
+    return () => {
+      off();
+      window.removeEventListener("storage", onStorage);
+    };
   }, [refresh]);
 
+  const signIn = useCallback(
+    async (login: string, password: string) => {
+      await authSession().signIn(login, password);
+      return refresh();
+    },
+    [refresh],
+  );
+
+  const signUp = useCallback(
+    async (input: SignUpInput) => {
+      await authSession().signUp(input);
+      return refresh();
+    },
+    [refresh],
+  );
+
   const signOut = useCallback(async () => {
-    await clearSession();
+    await authSession().signOut();
     setMe(null);
   }, []);
 
   return (
-    <AuthContext.Provider value={{ api, me, loading, signedIn: me !== null, refresh, signOut }}>{children}</AuthContext.Provider>
+    <AuthContext.Provider value={{ api, me, loading, signedIn: me !== null, refresh, signIn, signUp, signOut }}>{children}</AuthContext.Provider>
   );
 }
 

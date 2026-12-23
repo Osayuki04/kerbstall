@@ -8,7 +8,7 @@ import { useAuth } from "@/lib/auth";
 import { money, time } from "@/lib/format";
 import { locatePostcode } from "@/lib/geo";
 import { useStoryRef } from "@/lib/useStoryRef";
-import { PhoneSignIn } from "@/components/PhoneSignIn";
+import { AccountForm } from "@/components/AccountForm";
 import { PaymentStep } from "@/components/PaymentStep";
 import { PoweredBy } from "@/components/ui";
 
@@ -119,10 +119,12 @@ export function OrderFlow({ business, drop, items, storyRef, preselect, heading 
         <button className="icon-btn" onClick={() => setStep(afterSignIn === "follow" ? "menu" : "details")} aria-label="Back">
           <ArrowLeft size={20} strokeWidth={1.75} />
         </button>
-        <PhoneSignIn
-          askName
+        <AccountForm
+          askPhone
+          initialMode="sign-up"
+          title="Your details"
           country={business.country}
-          intro={afterSignIn === "follow" ? `Follow ${business.name} to hear when the next menu drops.` : `We will text you when your order is ready. ${business.name} sees your name and number for this order.`}
+          intro={afterSignIn === "follow" ? `Sign in or create a Plug account to follow ${business.name} and hear when the next menu drops.` : `Sign in or create a Plug account to order. ${business.name} sees your name and contact details for this order.`}
           onDone={() => {
             if (afterSignIn === "follow") {
               setStep("menu");

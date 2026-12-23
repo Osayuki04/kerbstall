@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { BadgeCheck, Building2, Flag, LayoutDashboard, LogOut, RotateCcw } from "lucide-react";
 import { useAuth } from "@/lib/auth";
-import { PhoneSignIn } from "@/components/PhoneSignIn";
+import { AccountForm } from "@/components/AccountForm";
 import { Empty, Loading } from "@/components/ui";
 
 const S = { size: 18, strokeWidth: 1.75, "aria-hidden": true } as const;
@@ -18,7 +18,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
     return (
       <main className="page on-bg">
         <div className="pad" style={{ paddingTop: 56 }}>
-          <PhoneSignIn title="Plug admin" intro="Sign in with your admin number." onDone={() => undefined} />
+          <AccountForm title="Plug admin" intro="Sign in with your admin account." onDone={() => undefined} />
         </div>
       </main>
     );
