@@ -59,16 +59,27 @@ clash with other projects using the standard ports.
 Local runs share the staging database. The demo seed is safe to run again, but anything you create while
 testing is visible on staging.
 
-Sign in with any of these numbers. The code is always `000000`.
+Sign in with any of these usernames. The password is always `plugdemo123`.
 
-| Number | Who |
+| Username | Who |
 | --- | --- |
-| +44 7700 900101 | Ivy Hair Studio, a braider (deposits on) |
-| +44 7700 900102 | Sharp Lines Barbers, a barber (no deposits) |
-| +44 7700 900103 | Mama T's Kitchen, a home cook with a live drop (dated the day after the seed runs) |
-| +44 7700 900104 | Crumb & Co, a baker |
-| +44 7700 900201 | A customer |
-| +44 7700 900999 | A Plug admin (`/admin` on the web) |
+| `amara` | Ivy Hair Studio, a braider (deposits on) |
+| `leon` | Sharp Lines Barbers, a barber (no deposits) |
+| `titi` | Mama T's Kitchen, a home cook with a live drop (dated the day after the seed runs) |
+| `sade` | Crumb & Co, a baker |
+| `maya` | A customer |
+| `plugadmin` | A Plug admin (`/admin` on the web) |
+
+The demo businesses, products and menus use real photos from Unsplash, kept in the public `demo` bucket in
+Supabase Storage. `python infra/demo-photos/upload.py` puts them there (it reads `.env.supabase`); the seed points
+at `SEED_PHOTO_BASE`, which defaults to that bucket on `SUPABASE_URL`.
+
+Each business edits its site in the dashboard under Site (or the Site tab in the app): pick a template, a colour,
+and the sections, then Publish. Edits save to a draft and only go live on Publish.
+
+If the staging database is unreachable, run against a local one on a free port:
+`PLUG_PG_PORT=55432 docker compose --profile localdb up -d`, then start the API with `DATABASE_URL`,
+`FLYWAY_URL` set to `jdbc:postgresql://localhost:55432/plug` (user and password `plug`).
 
 Payments open a "Test checkout" page. Texts, WhatsApp messages and push notifications are kept in an outbox you
 can read at `GET /v1/dev/messages`. Email goes to Mailpit at http://localhost:58025. To try real Stripe test
