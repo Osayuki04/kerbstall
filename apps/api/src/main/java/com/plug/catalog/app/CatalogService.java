@@ -173,7 +173,7 @@ public class CatalogService {
         p.businessId = businessId;
         p.currency = b.currency();
         apply(p, in);
-        products.save(p);
+        products.saveAndFlush(p); // inventory writes stock rows with plain SQL in this transaction
         syncVariants(p.id, in.variants());
         events.publishEvent(new Events.ProductCreated(p.id, businessId, in.initialQty(), in.lowAt()));
         return product(p.id);
