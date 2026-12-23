@@ -23,6 +23,9 @@ public final class Events {
     public record BusinessChanged(UUID businessId) {}
     public record BusinessCreated(UUID businessId, UUID ownerId, String type) {}
     public record EmailCodeRequested(String email, String code, String businessName) {}
+    public record PhoneCodeRequested(String phone, String code, String businessName) {
+        @Override public String toString() { return "PhoneCodeRequested[" + businessName + "]"; }
+    }
     public record StaffInvited(UUID staffId, UUID businessId, String businessName, String phone, String email, String link) {}
     public record PlanChanged(UUID businessId, String plan) {}
 

@@ -146,6 +146,19 @@ public class BusinessController {
 
     public record CodeRequest(@NotBlank @Pattern(regexp = "[0-9]{6}") String code) {}
 
+    @PostMapping("/v1/business/{businessId}/verification/phone/start")
+    @PreAuthorize("@access.can(#businessId, 'owner')")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    @io.swagger.v3.oas.annotations.Operation(summary = "Text a 6-digit code to the business phone")
+    public void phoneStart(@PathVariable UUID businessId) { goLive.startPhoneCheck(businessId); }
+
+    @PostMapping("/v1/business/{businessId}/verification/phone/confirm")
+    @PreAuthorize("@access.can(#businessId, 'owner')")
+    public Map<String, Object> phoneConfirm(@PathVariable UUID businessId, @Valid @RequestBody CodeRequest r) {
+        goLive.confirmPhone(businessId, r.code());
+        return Map.of("summary", goLive.summary(businessId));
+    }
+
     @PostMapping("/v1/business/{businessId}/verification/email/confirm")
     @PreAuthorize("@access.can(#businessId, 'owner')")
     public Map<String, Object> emailConfirm(@PathVariable UUID businessId, @Valid @RequestBody CodeRequest r) {

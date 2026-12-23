@@ -406,6 +406,13 @@ public class MessagingEventHandlers {
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void on(Events.PhoneCodeRequested e) {
+        safely("phone code", () -> notifier.enqueue(Notifier.toContact(e.phone(), null).template("phone_code")
+            .param("code", e.code()).param("business", e.businessName()).channels("sms")));
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void on(Events.PasswordResetRequested e) {
         safely("password reset", () -> notifier.enqueue(Notifier.toContact(null, e.email()).template("password_reset")
             .param("name", e.firstName()).param("username", e.username() == null ? "" : e.username())

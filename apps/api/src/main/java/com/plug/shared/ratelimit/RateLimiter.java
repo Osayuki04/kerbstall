@@ -28,6 +28,9 @@ public class RateLimiter {
     public static final Limit SIGN_IN = new Limit("sign-in", 10, Duration.ofMinutes(10), true);
     public static final Limit PASSWORD_RESET = new Limit("password-reset", 5, Duration.ofMinutes(10), true);
     public static final Limit REFRESH = new Limit("refresh", 60, Duration.ofMinutes(10), true);
+    /** Sending a text or email code costs money; guessing one must stay slow. */
+    public static final Limit CODE = new Limit("code", 5, Duration.ofMinutes(10));
+    public static final Limit CODE_CHECK = new Limit("code-check", 10, Duration.ofMinutes(10));
     public static final Limit SEARCH = new Limit("search", 60, Duration.ofMinutes(1));
     public static final Limit CHECKOUT = new Limit("checkout", 20, Duration.ofMinutes(1));
     public static final Limit ASSISTANT = new Limit("assistant", 10, Duration.ofMinutes(1));

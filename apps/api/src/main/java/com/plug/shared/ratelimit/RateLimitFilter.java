@@ -31,6 +31,8 @@ public class RateLimitFilter extends OncePerRequestFilter {
                 || M.match("/v1/me/password", path))) return RateLimiter.SIGN_IN;
         if ("POST".equals(method) && (M.match("/v1/auth/password/**", path))) return RateLimiter.PASSWORD_RESET;
         if ("POST".equals(method) && M.match("/v1/auth/refresh", path)) return RateLimiter.REFRESH;
+        if ("POST".equals(method) && M.match("/v1/business/*/verification/*/start", path)) return RateLimiter.CODE;
+        if ("POST".equals(method) && M.match("/v1/business/*/verification/*/confirm", path)) return RateLimiter.CODE_CHECK;
         if ("GET".equals(method) && (M.match("/v1/public/search", path) || M.match("/v1/public/home", path))) return RateLimiter.SEARCH;
         if ("POST".equals(method) && (M.match("/v1/bookings", path) || M.match("/v1/orders", path)
                 || M.match("/v1/guest/checkout", path) || M.match("/v1/guest/bookings", path)

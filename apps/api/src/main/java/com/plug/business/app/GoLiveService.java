@@ -133,6 +133,27 @@ public class GoLiveService {
         verifications.approveAutomatically(b.ownerId, businessId, "email", "plug");
     }
 
+    // ---- phone check: a text with a code to the business number ----
+
+    public void startPhoneCheck(UUID businessId) {
+        Business b = load(businessId);
+        if (b.phone == null || b.phone.isBlank()) throw ApiException.badRequest("phone-required", "Add your business phone number first");
+        String code = String.format("%06d", RANDOM.nextInt(1_000_000));
+        redis.opsForValue().set("phonecode:" + businessId, b.phone + "|" + code, codeTtl());
+        events.publishEvent(new Events.PhoneCodeRequested(b.phone, code, b.name));
+    }
+
+    @Transactional
+    public void confirmPhone(UUID businessId, String code) {
+        Business b = load(businessId);
+        String stored = redis.opsForValue().get("phonecode:" + businessId);
+        if (stored == null || !stored.equals(b.phone + "|" + code)) {
+            throw ApiException.badRequest("bad-code", "That code is not right or has expired");
+        }
+        redis.delete("phonecode:" + businessId);
+        verifications.approveAutomatically(b.ownerId, businessId, "phone", "plug");
+    }
+
     private Business load(UUID id) { return businesses.findById(id).orElseThrow(() -> ApiException.notFound("Business")); }
 
     Duration codeTtl() { return Duration.ofMinutes(15); }
