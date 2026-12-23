@@ -29,9 +29,9 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
   if (all.length === 0)
     return (
       <Empty
-        title="You do not have a business on Plug yet"
-        body="Set one up in the Plug app: it takes about five minutes. Then come back here to run it from a bigger screen."
-        action={<a className="btn btn-primary" href="https://plug.to/app">Get the app</a>}
+        title="You do not have a business on Kerbstall yet"
+        body="Set one up in the Kerbstall app: it takes about five minutes. Then come back here to run it from a bigger screen."
+        action={<a className="btn btn-primary" href="https://kerbstall.com/app">Get the app</a>}
       />
     );
   const membership = all.find((m) => m.business.id === chosen) ?? all[0]!;

@@ -25,7 +25,7 @@ function ServiceList() {
   });
   return (
     <>
-      <PageTitle title="Services" sub="Add and edit services in the Plug app. Turn them on or off here." />
+      <PageTitle title="Services" sub="Add and edit services in the Kerbstall app. Turn them on or off here." />
       {q.isLoading && <ListSkeleton />}
       {q.isError && <ErrorState retry={() => q.refetch()} />}
       {q.data?.length === 0 && <div className="card"><Empty title="No services yet" /></div>}
@@ -60,7 +60,7 @@ function Products() {
   const q = useQuery({ queryKey: ["products", business.id], queryFn: () => unwrap(api.GET("/v1/business/{businessId}/products", { params: { path: { businessId: business.id! } } })) });
   return (
     <>
-      <PageTitle title="Menu" sub="Dishes and products you sell. Stock and menus live in the Plug app." />
+      <PageTitle title="Menu" sub="Dishes and products you sell. Stock and menus live in the Kerbstall app." />
       {q.isLoading && <ListSkeleton />}
       {q.isError && <ErrorState retry={() => q.refetch()} />}
       {q.data?.length === 0 && <div className="card"><Empty title="Nothing on the menu yet" /></div>}

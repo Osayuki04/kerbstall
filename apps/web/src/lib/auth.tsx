@@ -5,7 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { config } from "./config";
 
 /**
- * Username and password sign-in for customers, business owners and admins, against the Plug API.
+ * Username and password sign-in for customers, business owners and admins, against the Kerbstall API.
  * Tokens live in localStorage only; they are never put in a URL or logged.
  */
 const STORAGE_KEY = "plug.auth";

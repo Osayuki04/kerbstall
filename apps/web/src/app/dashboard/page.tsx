@@ -71,7 +71,7 @@ function FoodToday() {
   if (q.isLoading) return <ListSkeleton />;
   if (q.isError || !q.data) return <ErrorState retry={() => q.refetch()} />;
   const b = q.data;
-  if (!b.drop) return <div className="panel"><Empty title="No menu is live" body="Post this week's menu from the Plug app and share it to your story." /></div>;
+  if (!b.drop) return <div className="panel"><Empty title="No menu is live" body="Post this week's menu from the Kerbstall app and share it to your story." /></div>;
   return (
     <>
       <div className="figures">

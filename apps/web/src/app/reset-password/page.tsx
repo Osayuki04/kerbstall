@@ -63,7 +63,7 @@ function Form() {
     return (
       <>
         <h1 className="title">Password changed</h1>
-        <p className="body muted" data-testid="reset-done">You are signed out on every device. Sign in with your new password, here or in the Plug app.</p>
+        <p className="body muted" data-testid="reset-done">You are signed out on every device. Sign in with your new password, here or in the Kerbstall app.</p>
         <Link className="btn btn-primary btn-block" href="/sign-in">Sign in</Link>
       </>
     );

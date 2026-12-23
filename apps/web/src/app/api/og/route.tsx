@@ -15,7 +15,7 @@ export async function GET(req: NextRequest) {
   const drop = dropId ? await orNull(api.GET("/v1/drops/{dropId}", { params: { path: { dropId } } })) : null;
   const colour = brand(p?.look?.brandColour);
 
-  const title = drop?.title ?? p?.name ?? "Plug";
+  const title = drop?.title ?? p?.name ?? "Kerbstall";
   const line = drop
     ? `Order by ${time(drop.orderCutoff)} · ${drop.items?.reduce((n, i) => n + (i.qtyLeft ?? 0), 0)} left`
     : p?.tagline ?? "Book and order from local businesses";

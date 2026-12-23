@@ -12,7 +12,7 @@ export function Legal({ title, updated, children }: { title: string; updated: st
         <p style={{ color: "var(--ink2)", fontSize: 14, marginBottom: 24 }}>Last updated {updated}</p>
         {children}
         <p style={{ marginTop: 32, fontSize: 14, color: "var(--ink2)" }}>
-          Questions? Email <a href="mailto:help@plug.to">help@plug.to</a>. See also <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy</Link>.
+          Questions? Email <a href="mailto:admin@kerbstall.com">admin@kerbstall.com</a>. See also <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy</Link>.
         </p>
       </article>
     </main>

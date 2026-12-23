@@ -124,7 +124,7 @@ export function OrderFlow({ business, drop, items, storyRef, preselect, heading 
           initialMode="sign-up"
           title="Your details"
           country={business.country}
-          intro={afterSignIn === "follow" ? `Sign in or create a Plug account to follow ${business.name} and hear when the next menu drops.` : `Sign in or create a Plug account to order. ${business.name} sees your name and contact details for this order.`}
+          intro={afterSignIn === "follow" ? `Sign in or create a Kerbstall account to follow ${business.name} and hear when the next menu drops.` : `Sign in or create a Kerbstall account to order. ${business.name} sees your name and contact details for this order.`}
           onDone={() => {
             if (afterSignIn === "follow") {
               setStep("menu");

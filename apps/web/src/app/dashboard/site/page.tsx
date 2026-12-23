@@ -90,7 +90,7 @@ function Domain({ site }: { site: Site }) {
   return (
     <section className="stack gap-12" aria-labelledby="domain">
       <h2 id="domain" className="title">Your own domain</h2>
-      {!site.pro && <p className="note">Custom domains come with Pro. Upgrade in the Plug app under Money.</p>}
+      {!site.pro && <p className="note">Custom domains come with Pro. Upgrade in the Kerbstall app under Money.</p>}
       {d?.domain ? (
         <>
           <div className="row between">
@@ -136,7 +136,7 @@ function Links() {
   return (
     <section className="stack gap-12" aria-labelledby="links">
       <h2 id="links" className="title">Share links</h2>
-      <p className="body muted">Each link counts clicks and the sales it brings in. Make story links from the Plug app.</p>
+      <p className="body muted">Each link counts clicks and the sales it brings in. Make story links from the Kerbstall app.</p>
       {qr.data && (
         <div className="row gap-8" style={{ flexWrap: "wrap" }}>
           <QrCode size={18} strokeWidth={1.75} aria-hidden="true" />

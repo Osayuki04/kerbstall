@@ -1,4 +1,4 @@
-# Plug web (Next.js standalone). Production runs on Vercel; this image is for staging on ECS and local checks.
+# Kerbstall web (Next.js standalone). Production runs on Vercel; this image is for staging on ECS and local checks.
 # Build from the repo root: docker build -f apps/web/Dockerfile -t plug-web .
 
 FROM node:22-alpine AS deps

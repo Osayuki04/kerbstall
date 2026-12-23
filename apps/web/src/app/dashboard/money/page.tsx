@@ -32,7 +32,7 @@ export default function Money() {
           <div className="stat"><p className="small muted">This week</p><p className="value">{money(m.thisWeek, m.currency)}</p><p className="caption faint">Last week {money(m.lastWeek, m.currency)}</p></div>
           <div className="stat"><p className="small muted">Next payout</p><p className="value">{m.nextPayout ? money(m.nextPayout.amount, m.currency) : "None yet"}</p>{m.nextPayout?.arrivalDate && <p className="caption faint">Arrives {new Date(m.nextPayout.arrivalDate).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</p>}</div>
         </div>
-        {m.accounts?.some((a) => !a.payoutsEnabled) && <p className="note">Finish setting up payouts in the Plug app so money can reach your bank.</p>}
+        {m.accounts?.some((a) => !a.payoutsEnabled) && <p className="note">Finish setting up payouts in the Kerbstall app so money can reach your bank.</p>}
         <section className="stack gap-12" aria-labelledby="tx">
           <h2 id="tx" className="title">Payments</h2>
           {tx.isLoading && <ListSkeleton />}

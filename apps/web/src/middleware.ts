@@ -1,12 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 /**
- * Custom domains. A business on Pro can point its own domain at Plug (Cloudflare for SaaS terminates TLS and
- * forwards the original Host). Any host that is not Plug's own is looked up through the API and the request is
+ * Custom domains. A business on Pro can point its own domain at Kerbstall (Cloudflare for SaaS terminates TLS and
+ * forwards the original Host). Any host that is not Kerbstall's own is looked up through the API and the request is
  * rewritten to that business's pages: ivyhairstudio.co.uk/book/123 serves /ivyhair/book/123.
  */
 const PLUG_HOSTS = new Set(
-  (process.env.PLUG_HOSTS ?? "localhost,127.0.0.1,plug.to,www.plug.to").split(",").map((h) => h.trim().toLowerCase()),
+  (process.env.PLUG_HOSTS ?? "localhost,127.0.0.1,kerbstall.com,www.kerbstall.com").split(",").map((h) => h.trim().toLowerCase()),
 );
 const API = process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
 const TTL_MS = 60_000;

@@ -106,7 +106,7 @@ export function SiteRenderer({ profile: p, doc, slug, refParam, showPoweredBy, p
                 <Instagram size={16} strokeWidth={1.6} aria-hidden="true" /> {p.instagram.startsWith("@") ? p.instagram : `@${p.instagram}`}
               </a>
             )}
-            {showPoweredBy !== false && <a href="https://plug.to" target="_blank" rel="noreferrer">Powered by plug</a>}
+            {showPoweredBy !== false && <a href="https://kerbstall.com" target="_blank" rel="noreferrer">Powered by plug</a>}
           </div>
         </div>
       </footer>

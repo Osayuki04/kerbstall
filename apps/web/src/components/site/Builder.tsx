@@ -325,7 +325,7 @@ function FieldEditor({ field: f, block, photos, onChange }: { field: Field; bloc
               ))}
             </div>
           ) : (
-            <p className="caption muted">Add photos in the Plug app under Details to choose one here.</p>
+            <p className="caption muted">Add photos in the Kerbstall app under Details to choose one here.</p>
           )}
         </div>
       );

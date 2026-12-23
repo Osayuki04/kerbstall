@@ -14,7 +14,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     return (
       <main className="page on-bg">
         <div className="pad" style={{ paddingTop: 56 }}>
-          <AccountForm title="Sign in to your business" intro="Use the username and password from the Plug app." onDone={() => undefined} />
+          <AccountForm title="Sign in to your business" intro="Use the username and password from the Kerbstall app." onDone={() => undefined} />
         </div>
       </main>
     );

@@ -95,7 +95,7 @@ export function BookingFlow({ business, service, storyRef }: Props) {
         <button className="icon-btn" onClick={() => setStep("time")} aria-label="Back">
           <ArrowLeft size={20} strokeWidth={1.75} />
         </button>
-        <AccountForm askPhone initialMode="sign-up" country={business.country} title="Your details" intro={`Sign in or create a Plug account to book. ${business.name} sees your name and contact details for this booking.`} onDone={() => setStep("confirm")} />
+        <AccountForm askPhone initialMode="sign-up" country={business.country} title="Your details" intro={`Sign in or create a Kerbstall account to book. ${business.name} sees your name and contact details for this booking.`} onDone={() => setStep("confirm")} />
       </div>
     );
   }

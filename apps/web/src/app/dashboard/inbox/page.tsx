@@ -10,7 +10,7 @@ import { useBusiness } from "@/components/dashboard/BusinessContext";
 import { PageTitle } from "@/components/dashboard/Shell";
 import { Avatar, Empty, ErrorState, ListSkeleton } from "@/components/ui";
 
-const CHANNEL: Record<string, string> = { whatsapp: "WhatsApp", sms: "Text", app: "Plug" };
+const CHANNEL: Record<string, string> = { whatsapp: "WhatsApp", sms: "Text", app: "Kerbstall" };
 
 export default function InboxPage() {
   const { api } = useAuth();
@@ -19,7 +19,7 @@ export default function InboxPage() {
   const list = useQuery({ queryKey: ["inbox", business.id], queryFn: () => unwrap(api.GET("/v1/business/{businessId}/conversations", { params: { path: { businessId: business.id! } } })), refetchInterval: 15_000 });
   return (
     <>
-      <PageTitle title="Inbox" sub="Plug messages, texts and WhatsApp in one place" />
+      <PageTitle title="Inbox" sub="Kerbstall messages, texts and WhatsApp in one place" />
       <div className="grid-2" style={{ gridTemplateColumns: "minmax(260px, 340px) 1fr", alignItems: "start" }}>
         <div className="card list" style={{ padding: 0 }}>
           {list.isLoading && <div style={{ padding: 16 }}><ListSkeleton /></div>}

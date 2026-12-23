@@ -18,11 +18,11 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
     return (
       <main className="page on-bg">
         <div className="pad" style={{ paddingTop: 56 }}>
-          <AccountForm title="Plug admin" intro="Sign in with your admin account." onDone={() => undefined} />
+          <AccountForm title="Kerbstall admin" intro="Sign in with your admin account." onDone={() => undefined} />
         </div>
       </main>
     );
-  if (!me?.roles?.includes("admin")) return <main className="page on-bg"><Empty title="This area is for the Plug team" /></main>;
+  if (!me?.roles?.includes("admin")) return <main className="page on-bg"><Empty title="This area is for the Kerbstall team" /></main>;
   const nav = [
     { href: "/admin", label: "Overview", icon: <LayoutDashboard {...S} /> },
     { href: "/admin/verifications", label: "Verifications", icon: <BadgeCheck {...S} /> },

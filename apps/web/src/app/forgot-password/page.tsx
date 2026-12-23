@@ -33,7 +33,7 @@ export default function ForgotPassword() {
           <>
             <h1 className="title">Check your email</h1>
             <p className="body muted" data-testid="reset-sent">
-              If {email.trim()} has a Plug account, we have sent it a link to set a new password. The link works once, for 30 minutes.
+              If {email.trim()} has a Kerbstall account, we have sent it a link to set a new password. The link works once, for 30 minutes.
             </p>
             <Link className="btn btn-secondary btn-block" href="/sign-in">Back to sign in</Link>
           </>

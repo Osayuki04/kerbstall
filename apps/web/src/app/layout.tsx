@@ -11,7 +11,7 @@ const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", display: "sw
 
 export const metadata: Metadata = {
   metadataBase: new URL(config.webUrl),
-  title: { default: "Plug: book and order from local businesses", template: "%s · Plug" },
+  title: { default: "Kerbstall: book and order from local businesses", template: "%s · Kerbstall" },
   description: "Book braiders, barbers, nail techs and more, and order from home cooks and bakers near you.",
 };
 

@@ -5,7 +5,7 @@ export function SiteHeader({ q }: { q?: string }) {
   return (
     <header className="topbar">
       <div className="wide row gap-16" style={{ width: "100%" }}>
-        <Link href="/" className="logo" aria-label="Plug home">
+        <Link href="/" className="logo" aria-label="Kerbstall home">
           plug
         </Link>
         <form action="/explore" className="row grow" role="search" style={{ maxWidth: 520 }}>

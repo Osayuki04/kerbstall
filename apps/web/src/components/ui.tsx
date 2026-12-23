@@ -73,7 +73,7 @@ export function ErrorState({ message, retry }: { message?: string; retry?: () =>
 export function PoweredBy({ show = true }: { show?: boolean }) {
   if (!show) return null;
   return (
-    <a className="powered" href="https://plug.to" target="_blank" rel="noreferrer">
+    <a className="powered" href="https://kerbstall.com" target="_blank" rel="noreferrer">
       Powered by plug
     </a>
   );

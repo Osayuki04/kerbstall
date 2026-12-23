@@ -63,9 +63,9 @@ export default function Join({ params }: { params: Promise<{ token: string }> })
       <>
         <div className="stack gap-8">
           <p className="caption muted">Team invite</p>
-          <h1 className="title" data-testid="invite-title">Join {i.businessName} on Plug</h1>
+          <h1 className="title" data-testid="invite-title">Join {i.businessName} on Kerbstall</h1>
           <p className="body muted">
-            You're invited as {i.title ? `${i.title}, ` : ""}{ROLE[i.role ?? "staff"] ?? "team member"}. You'll see your bookings and calendar here and in the Plug app.
+            You're invited as {i.title ? `${i.title}, ` : ""}{ROLE[i.role ?? "staff"] ?? "team member"}. You'll see your bookings and calendar here and in the Kerbstall app.
           </p>
         </div>
         {signedIn ? (
