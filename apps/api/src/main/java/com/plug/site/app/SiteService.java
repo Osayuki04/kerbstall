@@ -7,6 +7,8 @@ import com.plug.business.app.BusinessService;
 import com.plug.shared.error.ApiException;
 import com.plug.site.domain.Site;
 import com.plug.site.domain.SiteRepository;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -31,21 +33,18 @@ import org.springframework.transaction.annotation.Transactional;
 public class SiteService {
     private static final Logger log = LoggerFactory.getLogger(SiteService.class);
 
-    /** Brand colours on the free plan. Pro can use any colour. No pinks, per the design system. */
+    /** Brand colours on the free plan, matching brandPalette in @plug/design. Pro can use any colour. */
     public static final Map<String, String> PALETTE = new LinkedHashMap<>();
     static {
-        PALETTE.put("Green", "#4F6D35");
-        PALETTE.put("Forest", "#3A5226");
-        PALETTE.put("Ink", "#1B1D18");
-        PALETTE.put("Clay", "#9A5A3C");
-        PALETTE.put("Ocean", "#2E5E6E");
-        PALETTE.put("Ochre", "#A0782C");
+        PALETTE.put("Black", "#0B0B0B");
+        PALETTE.put("Forest", "#2F4A2A");
+        PALETTE.put("Clay", "#9A4F32");
+        PALETTE.put("Ocean", "#1F4E63");
+        PALETTE.put("Plum", "#5B2A4E");
+        PALETTE.put("Ochre", "#8A6418");
     }
 
-    public static final List<Theme> THEMES = List.of(
-        new Theme("studio", "Studio", "Light and calm, photo first"),
-        new Theme("evening", "Evening", "Dark and moody, for salons and studios"),
-        new Theme("market", "Market", "Warm and bright, for food and shops"));
+    public static final List<Theme> THEMES = SiteDocument.TEMPLATES.stream().map(t -> new Theme(t.key(), t.name(), t.description())).toList();
 
     private static final Pattern HOSTNAME = Pattern.compile("^(?=.{4,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$");
     static final Duration POLL_EVERY = Duration.ofMinutes(2);
@@ -59,24 +58,30 @@ public class SiteService {
 
     public record SiteView(UUID businessId, String slug, String url, String shortUrl, String theme, String brandColour,
                            String brandColourName, boolean showPoweredBy, String headline, List<Section> sections, boolean published,
-                           DomainView domain, boolean pro, List<Theme> themes, Map<String, String> palette) {}
+                           DomainView domain, boolean pro, List<Theme> themes, Map<String, String> palette,
+                           SiteDocument.Doc draft, boolean unpublishedChanges, Instant publishedAt, Instant draftSavedAt,
+                           List<SiteDocument.Template> templates, List<SiteDocument.BlockType> blockTypes) {}
+
+    public record TemplateRequest(String template, boolean reset) {}
 
     public record SiteUpdate(String theme, String brandColour, Boolean showPoweredBy, String headline, List<Section> sections, Boolean published) {}
 
     /** What the web app needs to render plug.to/{slug} or a custom domain. Business details come from the profile endpoint. */
     public record PublicSite(UUID businessId, String slug, String name, String theme, String brandColour, boolean showPoweredBy,
-                             String headline, List<String> sections, String canonicalUrl) {}
+                             String headline, List<String> sections, String canonicalUrl, List<SiteDocument.Block> blocks, Instant publishedAt) {}
 
     private final SiteRepository sites;
     private final BusinessDirectory directory;
     private final BusinessService businesses;
     private final DomainProvider domains;
     private final Clock clock;
+    private final ObjectMapper json;
     private final String web;
     private final Cache<String, Optional<String>> hostCache = Caffeine.newBuilder().expireAfterWrite(Duration.ofSeconds(60)).maximumSize(50_000).build();
 
     public SiteService(SiteRepository sites, BusinessDirectory directory, BusinessService businesses, DomainProvider domains, Clock clock,
-                       @Value("${plug.public-web-url}") String web) {
+                       ObjectMapper json, @Value("${plug.public-web-url}") String web) {
+        this.json = json;
         this.sites = sites;
         this.directory = directory;
         this.businesses = businesses;
@@ -121,50 +126,175 @@ public class SiteService {
                 .map(r -> new DomainProvider.DnsRecord((String) r.get("type"), (String) r.get("name"), (String) r.get("value"), (String) r.get("purpose"))).toList(),
                 s.domainError, s.domainCheckedAt);
         String url = s.domainStatus == Site.DomainStatus.active ? "https://" + s.customDomain : web + "/" + b.slug();
-        return new SiteView(b.id(), b.slug(), url, host() + "/" + b.slug(), b.theme(), colour, colourName, b.showPoweredBy(), s.headline,
-            sections(s), s.published, domain, b.isPro(), THEMES, PALETTE);
+        SiteDocument.Doc live = published(b, s);
+        SiteDocument.Doc draft = draft(b, s);
+        boolean changed = s.draft != null && !s.draft.equals(s.content);
+        return new SiteView(b.id(), b.slug(), url, host() + "/" + b.slug(), live.template(), colour, colourName, b.showPoweredBy(),
+            SiteDocument.headline(live), sections(s), s.published, domain, b.isPro(), THEMES, PALETTE,
+            draft, changed, s.publishedAt, s.draftSavedAt, SiteDocument.TEMPLATES, SiteDocument.BLOCK_TYPES);
+    }
+
+    // ---- the builder ----
+
+    private SiteDocument.Doc toDoc(Map<String, Object> m) { return json.convertValue(m, SiteDocument.Doc.class); }
+
+    private Map<String, Object> toMap(SiteDocument.Doc d) { return json.convertValue(d, new TypeReference<Map<String, Object>>() {}); }
+
+    /** What the public sees: the published document, or one built from the settings made before the builder. */
+    private SiteDocument.Doc published(BusinessDirectory.BusinessInfo b, Site s) {
+        return s.content != null ? toDoc(s.content)
+            : SiteDocument.fromLegacy(b.theme(), b.brandColour().toUpperCase(Locale.ROOT), s.sections, s.headline);
+    }
+
+    private SiteDocument.Doc draft(BusinessDirectory.BusinessInfo b, Site s) {
+        return s.draft != null ? toDoc(s.draft) : published(b, s);
+    }
+
+    private void checkColour(BusinessDirectory.BusinessInfo b, String colour) {
+        if (!PALETTE.containsValue(colour) && !b.isPro()) throw ApiException.forbidden("Custom colours are part of Plug Pro");
+    }
+
+    @Transactional
+    public SiteView saveDraft(UUID businessId, SiteDocument.Doc in) {
+        var b = directory.get(businessId);
+        Site s = load(businessId);
+        SiteDocument.Doc d = SiteDocument.clean(in);
+        checkColour(b, d.brandColour());
+        s.draft = toMap(d);
+        s.draftSavedAt = clock.instant();
+        sites.save(s);
+        return view(b, s);
+    }
+
+    /** Switch template. The blocks and what's in them stay unless reset is asked for, which starts again from the template. */
+    @Transactional
+    public SiteView applyTemplate(UUID businessId, TemplateRequest in) {
+        var b = directory.get(businessId);
+        Site s = load(businessId);
+        SiteDocument.Template t = in == null ? null : SiteDocument.template(in.template());
+        if (t == null) throw ApiException.badRequest("bad-template", "Choose Studio, Editorial, Evening or Market");
+        SiteDocument.Doc current = draft(b, s);
+        SiteDocument.Doc next;
+        if (in.reset()) {
+            next = SiteDocument.fromTemplate(t.key(), current.brandColour(), b.type());
+        } else {
+            List<SiteDocument.Block> blocks = current.blocks().stream().map(bl -> {
+                if (!"hero".equals(bl.type())) return bl;
+                Map<String, Object> props = new LinkedHashMap<>(bl.props() == null ? Map.of() : bl.props());
+                props.put("layout", t.heroLayout());
+                return new SiteDocument.Block(bl.id(), bl.type(), bl.enabled(), props);
+            }).toList();
+            next = new SiteDocument.Doc(t.key(), current.brandColour(), blocks);
+        }
+        s.draft = toMap(SiteDocument.clean(next));
+        s.draftSavedAt = clock.instant();
+        sites.save(s);
+        return view(b, s);
+    }
+
+    /** Put the draft live, on plug.to/{slug} and on a connected domain. */
+    @Transactional
+    public SiteView publish(UUID businessId) {
+        var b = directory.get(businessId);
+        Site s = load(businessId);
+        SiteDocument.Doc d = SiteDocument.clean(draft(b, s));
+        checkColour(b, d.brandColour());
+        goLive(businessId, s, d);
+        return view(directory.get(businessId), s);
+    }
+
+    /** Throw away unpublished changes. */
+    @Transactional
+    public SiteView discard(UUID businessId) {
+        Site s = load(businessId);
+        s.draft = s.content;
+        s.draftSavedAt = null;
+        sites.save(s);
+        return view(directory.get(businessId), s);
+    }
+
+    private void goLive(UUID businessId, Site s, SiteDocument.Doc d) {
+        Map<String, Object> m = toMap(d);
+        s.draft = m;
+        s.content = m;
+        s.published = true;
+        s.publishedAt = clock.instant();
+        // Keep the older columns in step for anything that still reads them.
+        Set<String> seen = new HashSet<>();
+        List<Map<String, Object>> legacy = new ArrayList<>();
+        for (SiteDocument.Block bl : d.blocks()) {
+            if (Site.SECTION_TYPES.contains(bl.type()) && seen.add(bl.type())) {
+                legacy.add(new LinkedHashMap<>(Map.of("type", bl.type(), "enabled", bl.enabled())));
+            }
+        }
+        s.sections = legacy;
+        s.headline = SiteDocument.headline(d);
+        sites.save(s);
+        businesses.update(businessId, new BusinessService.UpdateBusiness(null, null, null, null, null, null, null, null, null, null,
+            null, null, d.brandColour(), d.template(), null, null));
+        evictHosts(s);
     }
 
     private static List<Section> sections(Site s) {
         return s.sections.stream().map(m -> new Section((String) m.get("type"), !Boolean.FALSE.equals(m.get("enabled")))).toList();
     }
 
+    /** The older settings call (mobile before the builder): edits the document and publishes it at once. */
     @Transactional
     public SiteView update(UUID businessId, SiteUpdate u) {
         var b = directory.get(businessId);
         Site s = load(businessId);
+        SiteDocument.Doc d = draft(b, s);
+        String colour = d.brandColour();
         if (u.brandColour() != null) {
-            String c = u.brandColour().toUpperCase(Locale.ROOT);
-            if (!c.matches("^#[0-9A-F]{6}$")) throw ApiException.badRequest("bad-colour", "Use a colour like #4F6D35");
-            if (!PALETTE.containsValue(c) && !b.isPro()) throw ApiException.forbidden("Custom colours are part of Plug Pro");
+            colour = u.brandColour().toUpperCase(Locale.ROOT);
+            if (!colour.matches("^#[0-9A-F]{6}$")) throw ApiException.badRequest("bad-colour", "Use a colour like #0B0B0B");
+            checkColour(b, colour);
         }
-        if (u.theme() != null && THEMES.stream().noneMatch(t -> t.key().equals(u.theme()))) {
-            throw ApiException.badRequest("bad-theme", "Choose Studio, Evening or Market");
+        String template = d.template();
+        if (u.theme() != null) {
+            if (SiteDocument.template(u.theme()) == null) throw ApiException.badRequest("bad-theme", "Choose Studio, Editorial, Evening or Market");
+            template = u.theme();
         }
-        if (u.theme() != null || u.brandColour() != null || u.showPoweredBy() != null) {
-            // BusinessService enforces that only Pro can hide "Powered by plug".
-            businesses.update(businessId, new BusinessService.UpdateBusiness(null, null, null, null, null, null, null, null, null, null,
-                null, null, u.brandColour() == null ? null : u.brandColour().toUpperCase(Locale.ROOT), u.theme(), u.showPoweredBy(), null));
+        List<SiteDocument.Block> blocks = new ArrayList<>(d.blocks());
+        if (u.sections() != null) {
+            Set<String> seen = new HashSet<>();
+            List<SiteDocument.Block> next = new ArrayList<>();
+            for (Section sec : u.sections()) {
+                if (sec.type() == null || !Site.SECTION_TYPES.contains(sec.type())) throw ApiException.badRequest("bad-section", "Unknown section " + sec.type());
+                if (!seen.add(sec.type())) throw ApiException.badRequest("duplicate-section", "Each section can appear once");
+                SiteDocument.Block old = blocks.stream().filter(x -> x.type().equals(sec.type())).findFirst().orElse(null);
+                next.add(new SiteDocument.Block(old == null ? sec.type() : old.id(), sec.type(), sec.enabled(), old == null ? new LinkedHashMap<>() : old.props()));
+            }
+            if (next.isEmpty() || !"hero".equals(next.getFirst().type())) throw ApiException.badRequest("hero-first", "The header always comes first");
+            // Blocks the older screen does not know about (text, questions, calls to action) stay.
+            for (SiteDocument.Block x : blocks) if (!Site.SECTION_TYPES.contains(x.type())) next.add(x);
+            blocks = next;
         }
         if (u.headline() != null) {
             String h = u.headline().strip();
             if (h.length() > 120) throw ApiException.badRequest("headline-too-long", "Keep the headline under 120 characters");
-            s.headline = h.isEmpty() ? null : h;
+            blocks = blocks.stream().map(x -> {
+                if (!"hero".equals(x.type())) return x;
+                Map<String, Object> props = new LinkedHashMap<>(x.props() == null ? Map.of() : x.props());
+                if (h.isEmpty()) props.remove("headline"); else props.put("headline", h);
+                return new SiteDocument.Block(x.id(), x.type(), x.enabled(), props);
+            }).toList();
         }
-        if (u.sections() != null) {
-            Set<String> seen = new HashSet<>();
-            List<Map<String, Object>> out = new ArrayList<>();
-            for (Section sec : u.sections()) {
-                if (sec.type() == null || !Site.SECTION_TYPES.contains(sec.type())) throw ApiException.badRequest("bad-section", "Unknown section " + sec.type());
-                if (!seen.add(sec.type())) throw ApiException.badRequest("duplicate-section", "Each section can appear once");
-                out.add(new LinkedHashMap<>(Map.of("type", sec.type(), "enabled", sec.enabled())));
-            }
-            if (out.isEmpty() || !"hero".equals(out.getFirst().get("type"))) throw ApiException.badRequest("hero-first", "The header always comes first");
-            s.sections = out;
+        if (u.showPoweredBy() != null) {
+            // BusinessService enforces that only Pro can hide "Powered by plug".
+            businesses.update(businessId, new BusinessService.UpdateBusiness(null, null, null, null, null, null, null, null, null, null,
+                null, null, null, null, u.showPoweredBy(), null));
         }
-        if (u.published() != null) s.published = u.published();
-        sites.save(s);
-        evictHosts(s);
+        // Only a change to the look or layout publishes; switching the site on or off leaves a pending draft alone.
+        if (u.theme() != null || u.brandColour() != null || u.sections() != null || u.headline() != null) {
+            goLive(businessId, s, SiteDocument.clean(new SiteDocument.Doc(template, colour, blocks)));
+        }
+        if (u.published() != null) {
+            s.published = u.published();
+            sites.save(s);
+            evictHosts(s);
+        }
         return view(directory.get(businessId), s);
     }
 
@@ -309,7 +439,12 @@ public class SiteService {
         Site s = load(b.id());
         if (!s.published) throw ApiException.notFound("Site");
         String canonical = s.domainStatus == Site.DomainStatus.active && b.isPro() ? "https://" + s.customDomain : web + "/" + b.slug();
-        List<String> enabled = sections(s).stream().filter(Section::enabled).map(Section::type).toList();
-        return new PublicSite(b.id(), b.slug(), b.name(), b.theme(), b.brandColour(), b.showPoweredBy() || !b.isPro(), s.headline, enabled, canonical);
+        SiteDocument.Doc d = published(b, s);
+        List<SiteDocument.Block> blocks = d.blocks().stream().filter(SiteDocument.Block::enabled).toList();
+        List<String> enabled = blocks.stream().map(SiteDocument.Block::type).distinct().toList();
+        // A custom colour stays on the site only while the business is on Pro.
+        String colour = PALETTE.containsValue(d.brandColour()) || b.isPro() ? d.brandColour() : PALETTE.get("Black");
+        return new PublicSite(b.id(), b.slug(), b.name(), d.template(), colour, b.showPoweredBy() || !b.isPro(), SiteDocument.headline(d),
+            enabled, canonical, blocks, s.publishedAt);
     }
 }

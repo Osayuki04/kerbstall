@@ -10,9 +10,12 @@ import com.plug.ordering.app.OrderService;
 import com.plug.shared.error.ApiException;
 import com.plug.shared.events.Events;
 import com.plug.site.app.ClientService;
+import com.plug.site.app.SiteDocument;
 import com.plug.site.app.SiteService;
 import com.plug.site.app.StoryLinkService;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,6 +30,64 @@ class SiteTest extends IntegrationTest {
 
     private String slug(UUID businessId) {
         return fx.jdbc().sql("SELECT slug FROM business WHERE id = ?").param(businessId).query(String.class).single();
+    }
+
+    @Test
+    void theBuilderSavesADraftAndOnlyPublishingChangesTheLiveSite() {
+        var biz = fx.liveBusiness("service");
+        UUID id = biz.businessId();
+        String slug = slug(id);
+
+        // A site made before the builder is turned into blocks, header first.
+        var before = sites.view(id);
+        assertThat(before.draft().blocks().getFirst().type()).isEqualTo("hero");
+        assertThat(before.unpublishedChanges()).isFalse();
+        assertThat(before.templates()).extracting(SiteDocument.Template::key).containsExactly("studio", "editorial", "evening", "market");
+
+        // Start from the Editorial template: a service business gets services but no shop.
+        var fresh = sites.applyTemplate(id, new SiteService.TemplateRequest("editorial", true));
+        assertThat(fresh.draft().template()).isEqualTo("editorial");
+        assertThat(fresh.draft().blocks()).extracting(SiteDocument.Block::type).contains("services").doesNotContain("shop", "drops");
+        assertThat(fresh.unpublishedChanges()).isTrue();
+
+        // Edit the header, add a call to action, hide the gallery.
+        List<SiteDocument.Block> blocks = new ArrayList<>();
+        for (var b : fresh.draft().blocks()) {
+            if (b.type().equals("hero")) blocks.add(new SiteDocument.Block(b.id(), "hero", true, Map.of("headline", "  Braids that last  ", "layout", "minimal", "junk", "x")));
+            else blocks.add(new SiteDocument.Block(b.id(), b.type(), !b.type().equals("gallery"), b.props()));
+        }
+        blocks.add(new SiteDocument.Block("cta-1", "cta", true, Map.of("title", "Book before Christmas", "buttonLabel", "Book now")));
+        var saved = sites.saveDraft(id, new SiteDocument.Doc("editorial", "#2f4a2a", blocks));
+        assertThat(saved.draft().blocks().getFirst().props()).containsEntry("headline", "Braids that last").doesNotContainKey("junk");
+        assertThat(saved.draft().brandColour()).isEqualTo("#2F4A2A");
+
+        // Nothing is live yet.
+        assertThat(sites.publicSite(slug).headline()).isNull();
+        assertThat(sites.publicSite(slug).theme()).isEqualTo("studio");
+
+        var live = sites.publish(id);
+        assertThat(live.unpublishedChanges()).isFalse();
+        assertThat(live.publishedAt()).isNotNull();
+        var pub = sites.publicSite(slug);
+        assertThat(pub.theme()).isEqualTo("editorial");
+        assertThat(pub.brandColour()).isEqualTo("#2F4A2A");
+        assertThat(pub.headline()).isEqualTo("Braids that last");
+        assertThat(pub.blocks()).extracting(SiteDocument.Block::type).contains("cta").doesNotContain("gallery");
+
+        // Discard throws away later edits.
+        sites.saveDraft(id, new SiteDocument.Doc("evening", "#2F4A2A", blocks));
+        assertThat(sites.discard(id).draft().template()).isEqualTo("editorial");
+
+        // The rules: header first, single sections once, colours from the palette without Pro, known templates.
+        assertThatThrownBy(() -> sites.saveDraft(id, new SiteDocument.Doc("editorial", "#2F4A2A", blocks.subList(1, blocks.size()))))
+            .isInstanceOfSatisfying(ApiException.class, e -> assertThat(e.code()).isEqualTo("hero-first"));
+        List<SiteDocument.Block> twice = new ArrayList<>(blocks);
+        twice.add(new SiteDocument.Block("about-2", "about", true, Map.of()));
+        assertThatThrownBy(() -> sites.saveDraft(id, new SiteDocument.Doc("editorial", "#2F4A2A", twice)))
+            .isInstanceOfSatisfying(ApiException.class, e -> assertThat(e.code()).isEqualTo("duplicate-section"));
+        assertThatThrownBy(() -> sites.saveDraft(id, new SiteDocument.Doc("editorial", "#123456", blocks))).isInstanceOf(ApiException.class);
+        assertThatThrownBy(() -> sites.saveDraft(id, new SiteDocument.Doc("brutalist", "#2F4A2A", blocks)))
+            .isInstanceOfSatisfying(ApiException.class, e -> assertThat(e.code()).isEqualTo("bad-template"));
     }
 
     @Test

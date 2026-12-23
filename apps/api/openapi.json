@@ -1194,7 +1194,7 @@
             "type" : "string"
           },
           "theme" : {
-            "pattern" : "studio|evening|market",
+            "pattern" : "studio|evening|market|editorial",
             "type" : "string"
           },
           "timezone" : {
@@ -5164,6 +5164,108 @@
         },
         "required" : [ "domain" ]
       },
+      "SiteDocumentBlock" : {
+        "properties" : {
+          "enabled" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "props" : {
+            "additionalProperties" : {
+              "type" : "object"
+            },
+            "type" : "object"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        }
+      },
+      "SiteDocumentBlockType" : {
+        "properties" : {
+          "description" : {
+            "type" : "string"
+          },
+          "fields" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SiteDocumentField"
+            },
+            "type" : "array"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "repeatable" : {
+            "type" : "boolean"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        }
+      },
+      "SiteDocumentDoc" : {
+        "properties" : {
+          "blocks" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SiteDocumentBlock"
+            },
+            "type" : "array"
+          },
+          "brandColour" : {
+            "type" : "string"
+          },
+          "template" : {
+            "type" : "string"
+          }
+        }
+      },
+      "SiteDocumentField" : {
+        "properties" : {
+          "key" : {
+            "type" : "string"
+          },
+          "kind" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "max" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "options" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        }
+      },
+      "SiteDocumentTemplate" : {
+        "properties" : {
+          "blocks" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "heroLayout" : {
+            "type" : "string"
+          },
+          "key" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        }
+      },
       "SiteServiceDomainView" : {
         "properties" : {
           "checkedAt" : {
@@ -5189,6 +5291,12 @@
       },
       "SiteServicePublicSite" : {
         "properties" : {
+          "blocks" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SiteDocumentBlock"
+            },
+            "type" : "array"
+          },
           "brandColour" : {
             "type" : "string"
           },
@@ -5203,6 +5311,10 @@
             "type" : "string"
           },
           "name" : {
+            "type" : "string"
+          },
+          "publishedAt" : {
+            "format" : "date-time",
             "type" : "string"
           },
           "sections" : {
@@ -5259,6 +5371,12 @@
       },
       "SiteServiceSiteView" : {
         "properties" : {
+          "blockTypes" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SiteDocumentBlockType"
+            },
+            "type" : "array"
+          },
           "brandColour" : {
             "type" : "string"
           },
@@ -5271,6 +5389,13 @@
           },
           "domain" : {
             "$ref" : "#/components/schemas/SiteServiceDomainView"
+          },
+          "draft" : {
+            "$ref" : "#/components/schemas/SiteDocumentDoc"
+          },
+          "draftSavedAt" : {
+            "format" : "date-time",
+            "type" : "string"
           },
           "headline" : {
             "type" : "string"
@@ -5287,6 +5412,10 @@
           "published" : {
             "type" : "boolean"
           },
+          "publishedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
           "sections" : {
             "items" : {
               "$ref" : "#/components/schemas/SiteServiceSection"
@@ -5302,6 +5431,12 @@
           "slug" : {
             "type" : "string"
           },
+          "templates" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SiteDocumentTemplate"
+            },
+            "type" : "array"
+          },
           "theme" : {
             "type" : "string"
           },
@@ -5311,7 +5446,20 @@
             },
             "type" : "array"
           },
+          "unpublishedChanges" : {
+            "type" : "boolean"
+          },
           "url" : {
+            "type" : "string"
+          }
+        }
+      },
+      "SiteServiceTemplateRequest" : {
+        "properties" : {
+          "reset" : {
+            "type" : "boolean"
+          },
+          "template" : {
             "type" : "string"
           }
         }
@@ -8689,7 +8837,7 @@
     },
     "/v1/business/{businessId}/drops/{dropId}/publish" : {
       "post" : {
-        "operationId" : "publish",
+        "operationId" : "publish_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "businessId",
@@ -10830,6 +10978,34 @@
         "tags" : [ "Site" ]
       }
     },
+    "/v1/business/{businessId}/site/discard" : {
+      "post" : {
+        "operationId" : "discard",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "businessId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SiteServiceSiteView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Throw away changes made since the last publish",
+        "tags" : [ "Site" ]
+      }
+    },
     "/v1/business/{businessId}/site/domain" : {
       "delete" : {
         "operationId" : "removeDomain",
@@ -10918,6 +11094,110 @@
           }
         },
         "summary" : "Check the custom domain's DNS now",
+        "tags" : [ "Site" ]
+      }
+    },
+    "/v1/business/{businessId}/site/draft" : {
+      "put" : {
+        "operationId" : "saveDraft",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "businessId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SiteDocumentDoc"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SiteServiceSiteView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Save the site builder's draft: template, colour and blocks. Nothing changes on the live site until publish.",
+        "tags" : [ "Site" ]
+      }
+    },
+    "/v1/business/{businessId}/site/publish" : {
+      "post" : {
+        "operationId" : "publish",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "businessId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SiteServiceSiteView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Publish the draft to the live site",
+        "tags" : [ "Site" ]
+      }
+    },
+    "/v1/business/{businessId}/site/template" : {
+      "post" : {
+        "operationId" : "applyTemplate",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "businessId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SiteServiceTemplateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SiteServiceSiteView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Switch the draft to another template. With reset, start again from the template's sections.",
         "tags" : [ "Site" ]
       }
     },

@@ -1,6 +1,7 @@
 package com.plug.site.api;
 
 import com.plug.site.app.ClientService;
+import com.plug.site.app.SiteDocument;
 import com.plug.site.app.SiteService;
 import com.plug.site.app.StoryLinkService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -19,6 +20,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -55,6 +57,30 @@ public class SiteController {
     public SiteService.SiteView updateSite(@PathVariable UUID businessId, @RequestBody SiteService.SiteUpdate in) {
         return sites.update(businessId, in);
     }
+
+    @PutMapping("/v1/business/{businessId}/site/draft")
+    @PreAuthorize("@access.can(#businessId, 'edit_services')")
+    @Operation(summary = "Save the site builder's draft: template, colour and blocks. Nothing changes on the live site until publish.")
+    public SiteService.SiteView saveDraft(@PathVariable UUID businessId, @RequestBody SiteDocument.Doc in) {
+        return sites.saveDraft(businessId, in);
+    }
+
+    @PostMapping("/v1/business/{businessId}/site/template")
+    @PreAuthorize("@access.can(#businessId, 'edit_services')")
+    @Operation(summary = "Switch the draft to another template. With reset, start again from the template's sections.")
+    public SiteService.SiteView applyTemplate(@PathVariable UUID businessId, @RequestBody SiteService.TemplateRequest in) {
+        return sites.applyTemplate(businessId, in);
+    }
+
+    @PostMapping("/v1/business/{businessId}/site/publish")
+    @PreAuthorize("@access.can(#businessId, 'edit_services')")
+    @Operation(summary = "Publish the draft to the live site")
+    public SiteService.SiteView publish(@PathVariable UUID businessId) { return sites.publish(businessId); }
+
+    @PostMapping("/v1/business/{businessId}/site/discard")
+    @PreAuthorize("@access.can(#businessId, 'edit_services')")
+    @Operation(summary = "Throw away changes made since the last publish")
+    public SiteService.SiteView discard(@PathVariable UUID businessId) { return sites.discard(businessId); }
 
     public record DomainRequest(@NotBlank @Size(max = 253) String domain) {}
 

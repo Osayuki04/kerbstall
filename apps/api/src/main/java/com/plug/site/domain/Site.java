@@ -14,7 +14,7 @@ import java.util.UUID;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-/** A business's booking site (B18, B43): section layout and custom domain. The look lives on the business. */
+/** A business's site (B18, B43): the builder's draft and published document, and the custom domain. */
 @Entity
 @Table(name = "site")
 public class Site {
@@ -34,5 +34,10 @@ public class Site {
     @Column(name = "domain_requested_at") public Instant domainRequestedAt;
     @Column(name = "domain_checked_at") public Instant domainCheckedAt;
     @Column(name = "domain_error") public String domainError;
+    /** The builder's working copy and the published copy (see SiteDocument). Null until first saved. */
+    @JdbcTypeCode(SqlTypes.JSON) public Map<String, Object> draft;
+    @JdbcTypeCode(SqlTypes.JSON) public Map<String, Object> content;
+    @Column(name = "published_at") public Instant publishedAt;
+    @Column(name = "draft_saved_at") public Instant draftSavedAt;
     @Column(name = "updated_at", insertable = false, updatable = false) public Instant updatedAt;
 }

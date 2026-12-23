@@ -26,7 +26,7 @@ public class Business {
     public enum Status { draft, in_review, live, suspended }
     public enum Plan { free, pro }
     public enum TabLayout { auto, services, food }
-    public enum Theme { studio, evening, market }
+    public enum Theme { studio, evening, market, editorial }
 
     @Id @GeneratedValue(strategy = GenerationType.UUID) public UUID id;
     @Column(name = "owner_id") public UUID ownerId;
@@ -49,7 +49,7 @@ public class Business {
     @Column(name = "food_reg_number") public String foodRegNumber;
     @Column(name = "food_reg_council") public String foodRegCouncil;
     @Column(name = "allergen_info_confirmed") public boolean allergenInfoConfirmed;
-    @Column(name = "brand_colour") public String brandColour = "#4F6D35";
+    @Column(name = "brand_colour") public String brandColour = "#0B0B0B";
     @Enumerated(EnumType.STRING) public Theme theme = Theme.studio;
     @Column(name = "show_powered_by") public boolean showPoweredBy = true;
     @Column(name = "cover_url") public String coverUrl;

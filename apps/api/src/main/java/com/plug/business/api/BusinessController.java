@@ -76,7 +76,7 @@ public class BusinessController {
                                 @Size(max = 60) String instagram, String coverUrl, String logoUrl, @Size(max = 30) List<String> photos,
                                 String timezone, @Pattern(regexp = "auto|services|food") String tabLayout,
                                 @Pattern(regexp = "#[0-9A-Fa-f]{6}") String brandColour,
-                                @Pattern(regexp = "studio|evening|market") String theme, Boolean showPoweredBy,
+                                @Pattern(regexp = "studio|evening|market|editorial") String theme, Boolean showPoweredBy,
                                 @Pattern(regexp = "solo|team|multi_location") String setup) {}
 
     @PatchMapping("/v1/business/{businessId}")

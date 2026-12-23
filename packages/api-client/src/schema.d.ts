@@ -1147,7 +1147,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Put the drop live; followers are told */
-        post: operations["publish"];
+        post: operations["publish_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1850,6 +1850,23 @@ export interface paths {
         patch: operations["updateSite"];
         trace?: never;
     };
+    "/v1/business/{businessId}/site/discard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Throw away changes made since the last publish */
+        post: operations["discard"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/business/{businessId}/site/domain": {
         parameters: {
             query?: never;
@@ -1878,6 +1895,57 @@ export interface paths {
         put?: never;
         /** Check the custom domain's DNS now */
         post: operations["checkDomain"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/business/{businessId}/site/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save the site builder's draft: template, colour and blocks. Nothing changes on the live site until publish. */
+        put: operations["saveDraft"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/business/{businessId}/site/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publish the draft to the live site */
+        post: operations["publish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/business/{businessId}/site/template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Switch the draft to another template. With reset, start again from the template's sections. */
+        post: operations["applyTemplate"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5109,6 +5177,41 @@ export interface components {
         SiteControllerDomainRequest: {
             domain: string;
         };
+        SiteDocumentBlock: {
+            enabled?: boolean;
+            id?: string;
+            props?: {
+                [key: string]: Record<string, never>;
+            };
+            type?: string;
+        };
+        SiteDocumentBlockType: {
+            description?: string;
+            fields?: components["schemas"]["SiteDocumentField"][];
+            name?: string;
+            repeatable?: boolean;
+            type?: string;
+        };
+        SiteDocumentDoc: {
+            blocks?: components["schemas"]["SiteDocumentBlock"][];
+            brandColour?: string;
+            template?: string;
+        };
+        SiteDocumentField: {
+            key?: string;
+            kind?: string;
+            label?: string;
+            /** Format: int32 */
+            max?: number;
+            options?: string[];
+        };
+        SiteDocumentTemplate: {
+            blocks?: string[];
+            description?: string;
+            heroLayout?: string;
+            key?: string;
+            name?: string;
+        };
         SiteServiceDomainView: {
             /** Format: date-time */
             checkedAt?: string;
@@ -5118,12 +5221,15 @@ export interface components {
             status?: string;
         };
         SiteServicePublicSite: {
+            blocks?: components["schemas"]["SiteDocumentBlock"][];
             brandColour?: string;
             /** Format: uuid */
             businessId?: string;
             canonicalUrl?: string;
             headline?: string;
             name?: string;
+            /** Format: date-time */
+            publishedAt?: string;
             sections?: string[];
             showPoweredBy?: boolean;
             slug?: string;
@@ -5142,24 +5248,36 @@ export interface components {
             theme?: string;
         };
         SiteServiceSiteView: {
+            blockTypes?: components["schemas"]["SiteDocumentBlockType"][];
             brandColour?: string;
             brandColourName?: string;
             /** Format: uuid */
             businessId?: string;
             domain?: components["schemas"]["SiteServiceDomainView"];
+            draft?: components["schemas"]["SiteDocumentDoc"];
+            /** Format: date-time */
+            draftSavedAt?: string;
             headline?: string;
             palette?: {
                 [key: string]: string;
             };
             pro?: boolean;
             published?: boolean;
+            /** Format: date-time */
+            publishedAt?: string;
             sections?: components["schemas"]["SiteServiceSection"][];
             shortUrl?: string;
             showPoweredBy?: boolean;
             slug?: string;
+            templates?: components["schemas"]["SiteDocumentTemplate"][];
             theme?: string;
             themes?: components["schemas"]["SiteServiceTheme"][];
+            unpublishedChanges?: boolean;
             url?: string;
+        };
+        SiteServiceTemplateRequest: {
+            reset?: boolean;
+            template?: string;
         };
         SiteServiceTheme: {
             description?: string;
@@ -7336,7 +7454,7 @@ export interface operations {
             };
         };
     };
-    publish: {
+    publish_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -8760,6 +8878,28 @@ export interface operations {
             };
         };
     };
+    discard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteServiceSiteView"];
+                };
+            };
+        };
+    };
     connectDomain: {
         parameters: {
             query?: never;
@@ -8818,6 +8958,80 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteServiceSiteView"];
+                };
+            };
+        };
+    };
+    saveDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SiteDocumentDoc"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteServiceSiteView"];
+                };
+            };
+        };
+    };
+    publish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteServiceSiteView"];
+                };
+            };
+        };
+    };
+    applyTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SiteServiceTemplateRequest"];
+            };
+        };
         responses: {
             /** @description OK */
             200: {
