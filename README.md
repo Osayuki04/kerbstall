@@ -1,4 +1,4 @@
-# Plug
+# Kerbstall
 
 Booking, an online shop and a marketplace for small local businesses: braiders, barbers, home cooks, bakers.
 It has one app with a customer mode and a business mode, a web app for booking sites, story links, the

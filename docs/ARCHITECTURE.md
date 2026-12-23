@@ -1,6 +1,6 @@
-# Plug architecture
+# Kerbstall architecture
 
-Plug is one modular Spring Boot service, a React Native (Expo) app with a customer mode and a business mode, and a Next.js web app. Data and file storage live on Supabase; sign-in belongs to the API. Redis holds slot holds, rate-limit buckets and short-lived cache.
+Kerbstall is one modular Spring Boot service, a React Native (Expo) app with a customer mode and a business mode, and a Next.js web app. Data and file storage live on Supabase; sign-in belongs to the API. Redis holds slot holds, rate-limit buckets and short-lived cache.
 
 ## System overview
 
@@ -200,8 +200,8 @@ The provider is chosen from the business's country: GB uses Stripe Connect (Expr
 
 | Path | What |
 |---|---|
-| `plug.to/{slug}` | business booking site in its theme (ISR, ETag from the API) |
-| `plug.to/s/{code}` | story-link landing page with guest checkout (C34) |
+| `kerbstall.com/{slug}` | business booking site in its theme (ISR, ETag from the API) |
+| `kerbstall.com/s/{code}` | story-link landing page with guest checkout (C34) |
 | `/explore` | marketplace, server rendered |
 | `/dashboard/*` | business dashboard |
 | `/admin` | verification queue and moderation |

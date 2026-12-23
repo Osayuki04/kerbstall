@@ -1,7 +1,7 @@
 environment       = "production"
-api_domain        = "api.plug.to"
+api_domain        = "api.kerbstall.com"
 certificate_arn   = "arn:aws:acm:eu-west-2:000000000000:certificate/replace-with-production-certificate"
-public_web_url    = "https://plug.to"
+public_web_url    = "https://kerbstall.com"
 github_repository = "Osayuki04/plug"
 api_cpu           = 1024
 api_memory        = 2048

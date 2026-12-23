@@ -1,5 +1,5 @@
 /**
- * Plug design system: black and white. Shared by the app (React Native) and the web (via tokens.css).
+ * Kerbstall design system: black and white. Shared by the app (React Native) and the web (via tokens.css).
  * Colour comes from photos, from a business's own colour on its own site, and from red for errors.
  * See DESIGN.md at the repo root.
  */

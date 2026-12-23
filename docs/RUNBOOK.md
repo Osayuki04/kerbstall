@@ -1,6 +1,6 @@
-# Plug runbook
+# Kerbstall runbook
 
-How to set up, deploy and look after Plug. The commands assume a POSIX shell (Git Bash works on Windows) with
+How to set up, deploy and look after Kerbstall. The commands assume a POSIX shell (Git Bash works on Windows) with
 the AWS CLI, Terraform 1.10, Node 22 with pnpm 9 and Java 21.
 
 | Piece | Where it runs | Deployed by |
@@ -68,7 +68,7 @@ Sign in with any of these usernames. The password is always `plugdemo123`.
 | `titi` | Mama T's Kitchen, a home cook with a live drop (dated the day after the seed runs) |
 | `sade` | Crumb & Co, a baker |
 | `maya` | A customer |
-| `plugadmin` | A Plug admin (`/admin` on the web) |
+| `plugadmin` | A Kerbstall admin (`/admin` on the web) |
 
 The demo businesses, products and menus use real photos from Unsplash, kept in the public `demo` bucket in
 Supabase Storage. `python infra/demo-photos/upload.py` puts them there (it reads `.env.supabase`); the seed points
@@ -91,7 +91,7 @@ Each app has an `.env.example` listing every value it reads: [API](../apps/api/.
 ### Google and Microsoft sign-in
 
 Supabase Auth runs the Google and Microsoft screens; the API checks the Supabase token against the project's JWKS
-(`SUPABASE_URL`), links it to a Plug account and signs its own tokens, so the rest of the app does not change. A
+(`SUPABASE_URL`), links it to a Kerbstall account and signs its own tokens, so the rest of the app does not change. A
 verified email joins an existing account with that email; an unverified one is refused with `email-taken`.
 
 1. Google Cloud console: create an OAuth client (Web application). Authorised redirect URI:
@@ -124,7 +124,7 @@ aws iam create-open-id-connect-provider --url https://token.actions.githubuserco
 
 ### 2.2 Certificate
 
-Request a certificate in ACM in eu-west-2 for `api.staging.plug.to` or `api.plug.to`. Validate it by DNS: add the
+Request a certificate in ACM in eu-west-2 for `api.staging.kerbstall.com` or `api.kerbstall.com`. Validate it by DNS: add the
 CNAME ACM shows you in Cloudflare, with the proxy off. Put its ARN in `infra/terraform/envs/<env>.tfvars` as
 `certificate_arn`. `github_repository` is already `Osayuki04/plug`; the deploy role trusts only that
 repository, so change it if the code moves.
@@ -148,7 +148,7 @@ first deploy, and that is expected.
 Staging already exists: Supabase project `plug-staging` (ref `cdfxsmrrvizfjkznbwfy`, London). It has PostGIS,
 btree_gist, pg_trgm and pgcrypto in the `extensions` schema, every migration applied, RLS on every table, and the
 `public` and `private` storage buckets. Auth uses phone codes only: email sign-in is off and redirects are allowed
-for `staging.plug.to`, `plug://` and localhost. Its values are in the git-ignored `.env.supabase` at the repo root.
+for `staging.kerbstall.com`, `plug://` and localhost. Its values are in the git-ignored `.env.supabase` at the repo root.
 For a new project, install the extensions into `extensions` before the first migration, so they do not land in
 `public`:
 
@@ -186,9 +186,9 @@ Create the environments `staging` and `production`. Give production required rev
 | `AWS_DEPLOY_ROLE_ARN` | variable | `deploy_role_arn` output |
 | `PRIVATE_SUBNETS` | variable | `private_subnets` output, comma separated |
 | `API_SECURITY_GROUP` | variable | `api_security_group` output |
-| `API_URL` | variable | `https://api.staging.plug.to` or `https://api.plug.to` |
+| `API_URL` | variable | `https://api.staging.kerbstall.com` or `https://api.kerbstall.com` |
 | `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` | variable | From `vercel link` (`.vercel/project.json`) |
-| `WEB_DOMAIN` | variable | `staging.plug.to` or `plug.to` |
+| `WEB_DOMAIN` | variable | `staging.kerbstall.com` or `kerbstall.com` |
 | `VERCEL_TOKEN` | secret | A Vercel token scoped to the team |
 | `EXPO_TOKEN` | secret (repository) | Expo access token for EAS builds |
 | `EAS_ENABLED` | variable (repository) | `true` once the EAS project exists |
@@ -209,7 +209,7 @@ own Git deploys, because the workflow deploys instead. Add the values from
 | `sites` | CNAME to Vercel. This is the fallback origin for businesses' own domains. | On |
 
 Businesses' own domains use Cloudflare for SaaS custom hostnames on the zone in `CLOUDFLARE_ZONE_ID`. The API
-creates and checks them; the fallback origin must be `CLOUDFLARE_FALLBACK_ORIGIN` (`sites.plug.to`).
+creates and checks them; the fallback origin must be `CLOUDFLARE_FALLBACK_ORIGIN` (`sites.kerbstall.com`).
 
 ### 2.8 Provider webhooks
 
@@ -288,7 +288,7 @@ secret does not have, and Terraform does not touch the secret's values after cre
 Keep the old key working until `services-stable` returns, then revoke it at the provider. Some keys need care:
 
 - **Webhook secrets** (`STRIPE_WEBHOOK_SECRET`, `STRIPE_IDENTITY_WEBHOOK_SECRET`, `FLUTTERWAVE_WEBHOOK_HASH`, `WHATSAPP_APP_SECRET`): Stripe lets
-  two secrets overlap for up to 24 hours, so roll the endpoint secret in Stripe, update Plug, then expire the old
+  two secrets overlap for up to 24 hours, so roll the endpoint secret in Stripe, update Kerbstall, then expire the old
   one. Events that fail signature checks during the switch are retried by the provider. If any were lost, replay
   them (section 5).
 - **`DATABASE_PASSWORD`**: create the new password in Supabase first, update `DATABASE_PASSWORD` and
@@ -316,7 +316,7 @@ database was away, keeps the row with `processed_at` empty and the error. The pr
   is written to the admin audit log.
 - **From the API:** `GET /v1/admin/webhooks`, `POST /v1/admin/webhooks/replay` or
   `POST /v1/admin/webhooks/{id}/replay`, with an admin token.
-- **Events that never reached Plug**, for example during an outage before the ALB: ask the provider to resend.
+- **Events that never reached Kerbstall**, for example during an outage before the ALB: ask the provider to resend.
   In the Stripe dashboard, open Developers, Webhooks, the endpoint, then each failed event, and choose Resend.
   Or use `stripe events resend evt_... --webhook-endpoint we_...`. In Paystack, open Settings, API keys and
   webhooks, then "Resend". In Flutterwave, open Settings, Webhooks, then "Retry". Duplicates are ignored.
@@ -350,7 +350,7 @@ Restoring in place overwrites everything written since that point, so first deci
   3. Run the migrate task (section 3) in case the backup predates a migration. Flyway only applies what is
      missing.
   4. Scale back up to `api_min_count`.
-  5. Payments after the restore point exist at the providers but not in Plug. Ask each provider to resend
+  5. Payments after the restore point exist at the providers but not in Kerbstall. Ask each provider to resend
      events since that time (section 5). Bookings and orders come back as their payments are replayed. Check
      the pending payments query in section 5 for anything left over.
 - **Practice:** once a quarter, restore production to a new project, run `./gradlew test` against it with
@@ -382,7 +382,7 @@ Sentry and OpenTelemetry need no fake: with `SENTRY_DSN` empty, Sentry is off.
 
 - **Logs:** CloudWatch log group `/plug/<env>/api`, kept 14 days in staging and 90 in production. Lines are JSON
   with the request's `traceId`. Code that logs a
-  phone number or email masks it first (`shared/security/Pii`), and card details never reach Plug. Run
+  phone number or email masks it first (`shared/security/Pii`), and card details never reach Kerbstall. Run
   `aws logs tail /plug/<env>/api --follow`.
 - **Errors:** Sentry, one project each for the API, web and mobile, tagged with the environment.
 - **Alarms** (SNS topic `plug-<env>-alarms`, which emails `alarm_email`): more than 10 API 5xx responses a minute for

@@ -17,7 +17,7 @@ locals {
 
 resource "aws_secretsmanager_secret" "api" {
   name                    = "plug/${var.environment}/api"
-  description             = "Plug API provider keys (${var.environment})"
+  description             = "Kerbstall API provider keys (${var.environment})"
   recovery_window_in_days = var.environment == "production" ? 30 : 7
 }
 

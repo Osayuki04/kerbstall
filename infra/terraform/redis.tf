@@ -6,7 +6,7 @@ resource "aws_elasticache_subnet_group" "redis" {
 # Rate limits, idempotency keys and short caches. Losing it loses nothing durable.
 resource "aws_elasticache_replication_group" "redis" {
   replication_group_id       = "${local.name}-redis"
-  description                = "Plug ${var.environment} cache"
+  description                = "Kerbstall ${var.environment} cache"
   engine                     = "redis"
   engine_version             = "7.1"
   node_type                  = var.redis_node_type

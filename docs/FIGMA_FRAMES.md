@@ -50,7 +50,7 @@ Where the brief and Figma name a screen differently, both are built (see DECISIO
 
 | Frame | Node | Brief name | Mobile route | Web route |
 |---|---|---|---|---|
-| B01 Plug for business | 4:3 | B01 Welcome | `app/(business-onboarding)/index.tsx` | `/dashboard/start` |
+| B01 Kerbstall for business | 4:3 | B01 Welcome | `app/(business-onboarding)/index.tsx` | `/dashboard/start` |
 | B02 What do you sell | 12:2 | B02 | `app/(business-onboarding)/sell.tsx` | |
 | B03 Business details | 4:118 | B03 | `app/(business-onboarding)/details.tsx` | |
 | B04 Where you work | 4:166 | B04 Location and service area | `app/(business-onboarding)/location.tsx` | |
@@ -72,7 +72,7 @@ Where the brief and Figma name a screen differently, both are built (see DECISIO
 | B20 Money | 5:825 | B20 | `app/(business)/(tabs)/money.tsx` | `/dashboard/money` |
 | B21 Reviews | 5:919 | B21 Transaction / refund + B22 Reviews | `app/(business)/transaction/[id].tsx`, `app/(business)/reviews.tsx` | |
 | B22 Insights | 5:1004 | | `app/(business)/insights.tsx` | `/dashboard/insights` |
-| B23 Plug Pro | 5:1081 | B23 Plan | `app/(business)/plan.tsx` | `/dashboard/plan` |
+| B23 Kerbstall Pro | 5:1081 | B23 Plan | `app/(business)/plan.tsx` | `/dashboard/plan` |
 | B24 Settings | 5:1150 | B24 | `app/(business)/settings.tsx` | `/dashboard/settings` |
 | B25 New drop | 12:178 | B25 | `app/(business)/drops/new.tsx` | `/dashboard/drops` |
 | B26 Collection & delivery | 12:285 | B26 | `app/(business)/drops/fulfilment.tsx` | |

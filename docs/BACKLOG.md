@@ -1,4 +1,4 @@
-# Plug backlog
+# Kerbstall backlog
 
 The code for every screen and endpoint is in the repo and passes its tests locally. Everything below is what
 stands between that and real customers. Each item is ready to paste as a GitHub issue: the heading is the
@@ -51,7 +51,7 @@ Follow `docs/RUNBOOK.md` sections 2.1 to 2.3.
 
 - [ ] Create the S3 state bucket `plug-terraform-state` with versioning on.
 - [ ] Create the GitHub OIDC provider in IAM.
-- [ ] Request an ACM certificate for `api.staging.plug.to` and put its ARN in `infra/terraform/envs/staging.tfvars`.
+- [ ] Request an ACM certificate for `api.staging.kerbstall.com` and put its ARN in `infra/terraform/envs/staging.tfvars`.
 - [ ] Run `terraform apply` with `envs/staging.tfvars`.
 - [ ] Copy the outputs into the GitHub `staging` environment: `AWS_DEPLOY_ROLE_ARN`, `PRIVATE_SUBNETS`, `API_SECURITY_GROUP` and `API_URL`.
 
@@ -65,7 +65,7 @@ Follow `docs/RUNBOOK.md` sections 2.1 to 2.3.
 - [x] Install PostGIS, btree_gist, pg_trgm and pgcrypto in the `extensions` schema.
 - [x] Apply every migration (V1–V21), and turn on RLS for every table, `flyway_schema_history` included.
 - [x] Create the storage buckets: `public` for images and `private` for documents, each with a 10 MB limit and an allowed list of file types.
-- [x] Configure auth: site URL `https://staging.plug.to`, redirects for `plug://` and localhost, email sign-in off, 6-digit SMS code valid for 5 minutes.
+- [x] Configure auth: site URL `https://staging.kerbstall.com`, redirects for `plug://` and localhost, email sign-in off, 6-digit SMS code valid for 5 minutes.
 - [x] Check that the API runs against the project through the transaction pooler and accepts a real ES256 Supabase token.
 - [ ] Turn on phone sign-in once Twilio exists (item 6): Authentication, Providers, Phone, with SMS provider Twilio.
 - [ ] Restrict database access to the NAT IP from the Terraform output (item 2).
@@ -82,9 +82,9 @@ Follow `docs/RUNBOOK.md` sections 2.1 to 2.3.
 - [ ] Add the values from `apps/web/.env.example` for Preview and Production.
 - [ ] Add `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` (variables) and `VERCEL_TOKEN` (secret) to GitHub.
 - [ ] Add the Cloudflare records in RUNBOOK section 2.7: `api.staging`, `staging` and `sites`.
-- [ ] Turn on Cloudflare for SaaS on the zone, with fallback origin `sites.plug.to`.
+- [ ] Turn on Cloudflare for SaaS on the zone, with fallback origin `sites.kerbstall.com`.
 
-**Done when** `https://staging.plug.to` serves the home page, and a test custom domain resolves to a business page.
+**Done when** `https://staging.kerbstall.com` serves the home page, and a test custom domain resolves to a business page.
 
 ## 5. Stripe live account, Connect and Identity
 
@@ -103,7 +103,7 @@ Follow `docs/RUNBOOK.md` sections 2.1 to 2.3.
 `P0` `messaging`
 
 - [ ] Twilio: buy a UK sender, or register an alphanumeric sender ID.
-- [ ] Resend: verify the `plug.to` domain (SPF, DKIM, DMARC) and set `EMAIL_FROM`.
+- [ ] Resend: verify the `kerbstall.com` domain (SPF, DKIM, DMARC) and set `EMAIL_FROM`.
 - [ ] Expo: create the EAS project, upload the APNs key and FCM credentials, and set `EXPO_ACCESS_TOKEN`.
 - [ ] Create Sentry projects for the API, web and mobile, and set the DSNs.
 
@@ -202,7 +202,7 @@ The contract tests run against recorded fixtures.
 - [ ] Add required reviewers to the GitHub `production` environment.
 - [ ] Publish release `v1.0.0` and approve the deploy.
 
-**Done when** `https://plug.to` and `https://api.plug.to` serve production.
+**Done when** `https://kerbstall.com` and `https://api.kerbstall.com` serve production.
 
 ## 16. Database backups and a restore drill
 
@@ -229,7 +229,7 @@ Supabase has one password for the `postgres` user, so rotating it causes about a
 
 - [ ] Activate Paystack and Flutterwave live accounts, and register their webhooks.
 - [ ] Sign the Smile ID contract and put in live keys.
-- [ ] Register the Termii sender ID `Plug` with the networks in Nigeria and Ghana.
+- [ ] Register the Termii sender ID `Kerbstall` with the networks in Nigeria and Ghana.
 - [ ] Set NGN and GHS plan prices and check the fee settings.
 - [ ] Have a local lawyer review the terms for each country.
 

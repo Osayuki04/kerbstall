@@ -22,7 +22,7 @@ locals {
     { name = "PUBLIC_API_URL", value = "https://${var.api_domain}" },
     { name = "PUBLIC_WEB_URL", value = var.public_web_url },
     { name = "SHORT_LINK_BASE", value = "${var.public_web_url}/s" },
-    { name = "CORS_ORIGINS", value = "${var.public_web_url},https://*.plug.to,https://*.vercel.app" },
+    { name = "CORS_ORIGINS", value = "${var.public_web_url},https://*.kerbstall.com,https://*.vercel.app" },
     { name = "REDIS_URL", value = "rediss://${aws_elasticache_replication_group.redis.primary_endpoint_address}:6379" },
     { name = "DB_PREPARE_THRESHOLD", value = "0" },
     { name = "DB_POOL_SIZE", value = "10" },

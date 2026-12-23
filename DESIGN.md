@@ -1,4 +1,4 @@
-# Plug design system
+# Kerbstall design system
 
 Black and white. The interface is ink on paper; colour comes only from people's photos, a business's own site colour,
 and red when something has gone wrong. It should feel like a well-made printed menu or appointment card: precise,

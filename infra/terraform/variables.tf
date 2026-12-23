@@ -18,7 +18,7 @@ variable "vpc_cidr" {
 }
 
 variable "api_domain" {
-  description = "Hostname the API is served on, e.g. api.staging.plug.to. DNS is on Cloudflare: point a CNAME at alb_dns_name."
+  description = "Hostname the API is served on, e.g. api.staging.kerbstall.com. DNS is on Cloudflare: point a CNAME at alb_dns_name."
   type        = string
 }
 

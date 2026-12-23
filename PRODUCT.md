@@ -1,6 +1,6 @@
-# Plug: product truth
+# Kerbstall: product truth
 
-Plug is booking, an online shop and a marketplace for small local businesses: braiders, barbers, nail techs,
+Kerbstall is booking, an online shop and a marketplace for small local businesses: braiders, barbers, nail techs,
 home cooks, bakers. The UK launches first, then Nigeria and Ghana.
 
 ## Who uses it, and where

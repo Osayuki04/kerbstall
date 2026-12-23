@@ -44,9 +44,9 @@ run "staging_plans" {
   command = plan
   variables {
     environment       = "staging"
-    api_domain        = "api.staging.plug.to"
+    api_domain        = "api.staging.kerbstall.com"
     certificate_arn   = "arn:aws:acm:eu-west-2:000000000000:certificate/staging"
-    public_web_url    = "https://staging.plug.to"
+    public_web_url    = "https://staging.kerbstall.com"
     github_repository = "Osayuki04/plug"
   }
   assert {
@@ -67,9 +67,9 @@ run "production_plans" {
   command = plan
   variables {
     environment       = "production"
-    api_domain        = "api.plug.to"
+    api_domain        = "api.kerbstall.com"
     certificate_arn   = "arn:aws:acm:eu-west-2:000000000000:certificate/production"
-    public_web_url    = "https://plug.to"
+    public_web_url    = "https://kerbstall.com"
     github_repository = "Osayuki04/plug"
     api_min_count     = 2
   }

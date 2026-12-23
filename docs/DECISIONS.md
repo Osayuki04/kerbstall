@@ -1,6 +1,6 @@
 # Decisions
 
-Choices made while building Plug where the handoff brief left room. Newest at the bottom of each section.
+Choices made while building Kerbstall where the handoff brief left room. Newest at the bottom of each section.
 
 ## Data model
 
@@ -26,7 +26,7 @@ Choices made while building Plug where the handoff brief left room. Newest at th
 14. **Platform fee** is `plug.payments.platform-fee-bps` per plan (Free 0, Pro 0 by default). When above zero it is collected as a Stripe application fee, a Paystack subaccount split or a Flutterwave split.
 15. **Nigeria and Ghana default to Paystack.** A business can switch to Flutterwave on B37. Stripe is GB only.
 16. **Cancellation policy** is JSON on `business`: `freeCancelHours` (default 24), `keepDepositInside` (keep the deposit when cancelling inside the window) and `noShowKeepsDeposit`. Cancelling outside the window refunds everything paid.
-17. **Pro plan** costs £12 / ₦9,000 / GH₵150 a month (configurable). Pro unlocks custom domains, removing "Powered by Plug", more than one staff member, more than one location, memberships and the assistant's weekly summary. Free businesses can still use the assistant's description writer, 20 calls a day.
+17. **Pro plan** costs £12 / ₦9,000 / GH₵150 a month (configurable). Pro unlocks custom domains, removing "Powered by Kerbstall", more than one staff member, more than one location, memberships and the assistant's weekly summary. Free businesses can still use the assistant's description writer, 20 calls a day.
 
 ## Code
 
@@ -58,7 +58,7 @@ Choices made while building Plug where the handoff brief left room. Newest at th
 34. **`notification_log` is the outbox.** Every message is a row first (unique `dedupe_key` per message and channel, so a reminder can never be sent twice), then sent right after the commit or, when delayed, by the `notification-dispatcher` job every 30 seconds. Failed sends retry with growing gaps, up to 5 attempts.
 35. **Delayed messages are checked again when they are due.** A guard (booking still confirmed, visit completed, not rebooked since) and the business's automation switch are re-read at send time, so turning an automation off or cancelling a booking stops messages already queued.
 36. **Messaging handlers run after the business transaction commits, in their own transaction.** A provider outage or a template bug can never roll back a booking, order or payment. The price is that a crash in the instant after a commit can drop that one notification.
-37. **Plug uses one WhatsApp Business number.** Businesses do not connect their own (Meta's embedded signup is a separate approval). Outgoing messages carry the business's name; replies are routed to the thread that last wrote to that number. Outside the 24-hour window the client gets the approved `plug_whatsapp_reply_notice` template once per window, and the business's text waits in the thread.
+37. **Kerbstall uses one WhatsApp Business number.** Businesses do not connect their own (Meta's embedded signup is a separate approval). Outgoing messages carry the business's name; replies are routed to the thread that last wrote to that number. Outside the 24-hour window the client gets the approved `plug_whatsapp_reply_notice` template once per window, and the business's text waits in the thread.
 38. **WhatsApp templates are named `plug_<template key>`** and must be approved in Meta Business Manager before production (listed in RUNBOOK).
 39. **Locally, email really goes to Mailpit** (http://localhost:58025) and SMS, push and WhatsApp land in an in-memory outbox at `GET /v1/dev/messages`.
 40. **The 2-hour reminder is push only**, with the `appointment` notification category so the lock screen offers "Directions" and "Message" (C31). The 24-hour reminder uses the channels chosen on B36.
@@ -77,7 +77,7 @@ Choices made while building Plug where the handoff brief left room. Newest at th
 
 48. **The look (theme, brand colour, "Powered by plug") stays on `business`**; `site` holds layout, headline and the custom domain. The duplicate `site.theme` column was dropped.
 49. **Brand colours on the free plan come from a six-colour palette** (Green, Forest, Ink, Clay, Ocean, Ochre; no pinks). Pro can pick any colour and hide "Powered by plug".
-50. **Custom domains are Pro only, through Cloudflare for SaaS custom hostnames.** The owner adds a CNAME to `sites.plug.to` plus the TXT records Cloudflare asks for. A job re-checks pending domains every 2 minutes and gives up after 3 days. If the plan lapses, the domain stops serving but stays saved, so upgrading again brings it back. `www.` falls back to the bare domain when only the bare one is connected (the owner adds `www` as its own hostname if they want TLS on it).
+50. **Custom domains are Pro only, through Cloudflare for SaaS custom hostnames.** The owner adds a CNAME to `sites.kerbstall.com` plus the TXT records Cloudflare asks for. A job re-checks pending domains every 2 minutes and gives up after 3 days. If the plan lapses, the domain stops serving but stays saved, so upgrading again brings it back. `www.` falls back to the bare domain when only the bare one is connected (the owner adds `www` as its own hostname if they want TLS on it).
 51. **Share links are reused, not minted per tap.** One link per business, target, template and channel, so clicks and sales are not split across codes. A sale counts once (`story_link_conversion` is keyed by the order or booking), and refunds do not reduce link takings.
 52. **Guest checkout is a phone-OTP Supabase session.** "Guest" means someone with no profile yet, not someone with no account. Every order still has a `customer_id`, so the customer can track it, get texts and later sign in to the same history.
 53. **The QR code and poster PDFs are drawn by the web app** (`/api/poster/{slug}`) from the content `GET /v1/business/{id}/qr` returns. The API does not render images.
@@ -132,7 +132,7 @@ Choices made while building Plug where the handoff brief left room. Newest at th
 ## Business app
 
 89. **B02's setup chips are how the business is run, not its legal form:** solo, team or more than one location (`setup`). It decides whether the team and locations screens matter and what the tabs show.
-90. **Identity checks use the provider's hosted flow** (Stripe Identity in the UK, Smile ID in Nigeria and Ghana). B05 opens it and B06 waits for the provider's webhook, so no photo of an ID passes through Plug. Proof of address and licences are private uploads (`id_document`, `licence`) reviewed by a person, and a company number goes in the document's details.
+90. **Identity checks use the provider's hosted flow** (Stripe Identity in the UK, Smile ID in Nigeria and Ghana). B05 opens it and B06 waits for the provider's webhook, so no photo of an ID passes through Kerbstall. Proof of address and licences are private uploads (`id_document`, `licence`) reviewed by a person, and a company number goes in the document's details.
 91. **UK payouts use Stripe's hosted onboarding** (B08, B37), which returns to `plug://payouts/return`. Nigeria and Ghana pick a bank and enter an account number, which Paystack or Flutterwave verify by name.
 92. **New bookings can wait for the business (B13).** `auto_accept` is on by default, so most businesses never see a request. When it is off, a paid booking still holds the slot but shows "Waiting for the business" to the customer until it is accepted; declining refunds in full. The customer is told either way.
 93. **There is no instant payout button (B20).** None of the three providers offers instant payouts to these account types, so Money shows the next scheduled payout and its date instead.
@@ -145,9 +145,9 @@ Choices made while building Plug where the handoff brief left room. Newest at th
 100. **The avatar on Today opens a "More" hub** for everything that isn't a tab (inbox, assistant, story links, codes, packages, team, locations, payments, settings), filtered by what the person may do.
 101. **Drop slots are made by the app (B25)** from the collection window, slot length (15, 30 or 60 minutes) and orders per slot, so the default 30-minute slots on the API are only a fallback. Once a drop is live its day and slots are fixed, but each slot's cap can still move (`PUT /drops/{id}/slots/{slotId}`), never below the orders already in it.
 102. **Sharing to Snapchat and Instagram (B28) goes through the system share sheet** with the drawn story card. Their own sharing SDKs need app review and keys per platform; the share sheet reaches the same story composer. Each channel still gets its own link, so sales are credited to the channel.
-103. **The inbox filters by channel (B35):** Plug, Booking page and WhatsApp, plus Unread and Archived. Starting a chat from the inbox goes by WhatsApp, because that is the only way to reach someone who isn't on Plug.
+103. **The inbox filters by channel (B35):** Kerbstall, Booking page and WhatsApp, plus Unread and Archived. Starting a chat from the inbox goes by WhatsApp, because that is the only way to reach someone who isn't on Kerbstall.
 104. **B37's country chips are information, not a setting.** A business's country decides its currency and providers at sign-up and cannot change; the other chips show what is used there.
-105. **Memberships need Plug Pro** because they take recurring card payments; packs of sessions do not. A new membership price applies to new members only, since each subscription keeps the price it started on.
+105. **Memberships need Kerbstall Pro** because they take recurring card payments; packs of sessions do not. A new membership price applies to new members only, since each subscription keeps the price it started on.
 106. **Team members can have their own working hours (B41)**, read and set at `/staff/{id}/hours`. With none, they work whenever their location is open.
 
 ## Operations
@@ -159,7 +159,7 @@ Choices made while building Plug where the handoff brief left room. Newest at th
 111. **The API runs on ECS Fargate in eu-west-2 (London) and the web on Vercel.** Fargate keeps one long-running JVM with db-scheduler and steady connection pools. Vercel suits ISR and Next.js middleware for businesses' own domains. Staging and production are separate stacks with the same code, and production deploys the image staging already ran.
 112. **Stuck webhooks are replayed from the admin console** (`/admin/webhooks`, `POST /v1/admin/webhooks/replay`). The dev-only replay endpoint stays for local testing. Every replay is audited, and a failed replay stores its error on the event.
 113. **Maestro runs against a dedicated `e2e` build** (app id `to.plug.app.e2e`, dev sign-in, API at `10.0.2.2:8080`) on an Android emulator in CI. Store builds never contain dev sign-in. The flows sign up, book Ivy Hair Studio's first service and pay through the fake provider's test checkout.
-114. **The terms and privacy pages are a plain-English first draft.** They describe what Plug actually does (payments through Stripe, Paystack and Flutterwave; identity checks; message channels; how long records are kept), but a lawyer must review them before launch in each country.
+114. **The terms and privacy pages are a plain-English first draft.** They describe what Kerbstall actually does (payments through Stripe, Paystack and Flutterwave; identity checks; message channels; how long records are kept), but a lawyer must review them before launch in each country.
 115. **Line endings are LF in git** (`.gitattributes`), so formatting checks give the same result on Windows checkouts and in CI.
 116. **The API accepts ES256 and RS256 Supabase tokens.** New Supabase projects sign access tokens with asymmetric ES256 keys published as a JWKS. Spring's JWKS decoder accepts only RS256 by default, which would have rejected every signed-in request. RS256 stays for the local stand-in.
 117. **Photos are served at full size unless `SUPABASE_IMAGE_TRANSFORMS=true`.** Supabase image resizing is a Pro plan feature, and on the free plan the resize URL returns 403. The switch turns on resized URLs once the project is on Pro.
