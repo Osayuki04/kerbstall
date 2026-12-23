@@ -1,0 +1,43 @@
+/* Plug design tokens for the web. Mirrors src/index.ts; DESIGN.md explains them. */
+:root {
+  --bg: #ffffff;
+  --white: #ffffff;
+  --surface: #f4f4f3;
+  --surface-2: #eaeae8;
+  --ink: #0b0b0b;
+  --ink2: #4f4f4d;
+  --ink3: #6b6b69;
+  --line: #e4e4e2;
+  --line-strong: #cfcfcc;
+  --accent: #0b0b0b;
+  --accent-pressed: #2a2a28;
+  --inverse: #0b0b0b;
+  --inverse-2: #1c1c1b;
+  --on-inverse: #ffffff;
+  --on-inverse-2: #a9a9a6;
+  --danger: #b42318;
+  --danger-tint: #fcedeb;
+  --warning: #7a4a00;
+  --warning-tint: #fbf2e1;
+  /* A business's own colour on its own site; black everywhere else. */
+  --brand: var(--accent);
+
+  --font: var(--font-geist), "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  --button-h: 50px;
+  --button-h-small: 38px;
+  --input-h: 50px;
+  --chip-h: 34px;
+
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --fast: 120ms;
+  --base: 180ms;
+
+  --scrim: linear-gradient(180deg, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.64) 100%);
+  --shadow-overlay: 0 12px 32px -8px rgba(0, 0, 0, 0.18), 0 2px 6px rgba(0, 0, 0, 0.06);
+}
