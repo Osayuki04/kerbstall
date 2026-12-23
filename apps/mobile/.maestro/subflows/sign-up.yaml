@@ -1,4 +1,5 @@
 # A new customer every run: a random username, an email and a password, then straight to home.
+# The keyboard covers the lower fields on small emulators, so it is hidden and the form scrolled before each.
 appId: to.plug.app.e2e
 ---
 - launchApp:
@@ -18,9 +19,19 @@ appId: to.plug.app.e2e
 - inputText: "maestro"
 - inputRandomNumber:
     length: 8
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "email"
+    direction: DOWN
 - tapOn:
     id: "email"
 - inputRandomEmail
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "password"
+    direction: DOWN
 - tapOn:
     id: "password"
 - inputText: "braids-and-fades-42"

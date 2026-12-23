@@ -7,6 +7,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import {
   ActivityIndicator,
   Animated,
+  KeyboardAvoidingView,
   Platform,
   Pressable,
   RefreshControl,
@@ -97,6 +98,8 @@ export function Screen({
   const inner = pad ? { paddingHorizontal: 20, paddingBottom: 40, gap: 18 } : { paddingBottom: 40 };
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: bg }} edges={edges}>
+      {/* Android resizes for the keyboard itself; iOS needs the padding so lower fields and the bottom bar stay visible. */}
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       {scroll ? (
         <ScrollView
           contentContainerStyle={inner}
@@ -111,6 +114,7 @@ export function Screen({
       )}
       {bottom && <BottomBar>{bottom}</BottomBar>}
       {footer}
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
