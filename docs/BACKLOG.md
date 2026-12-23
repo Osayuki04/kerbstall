@@ -8,7 +8,7 @@ title, the line under it holds the labels, and the rest is the body.
 | --- | --- | --- | --- |
 | 1 | Get CI green on GitHub | P0 | ci |
 | 2 | Bootstrap the staging AWS account | P0 | infra |
-| 3 | Create the Supabase projects | P0 | infra |
+| 3 | Create the Supabase projects (staging done) | P0 | infra |
 | 4 | Set up Vercel and Cloudflare DNS | P0 | infra |
 | 5 | Stripe live account, Connect and Identity | P0 | payments |
 | 6 | Messaging providers for the UK | P0 | messaging |
@@ -61,14 +61,18 @@ Follow `docs/RUNBOOK.md` sections 2.1 to 2.3.
 
 `P0` `infra`
 
-- [ ] Create `plug-staging` and `plug-production` in a London or EU region.
-- [ ] Turn on PostGIS.
-- [ ] Turn on phone sign-in, using Twilio for SMS.
-- [ ] Restrict database access to the NAT IP from the Terraform output.
-- [ ] Write `DATABASE_*`, `FLYWAY_*`, `SUPABASE_*` into `plug/staging/api` (RUNBOOK section 4).
-- [ ] Create the storage buckets for public images and private documents.
+- [x] Create `plug-staging` in London (eu-west-2), with the ref `cdfxsmrrvizfjkznbwfy`.
+- [x] Install PostGIS, btree_gist, pg_trgm and pgcrypto in the `extensions` schema.
+- [x] Apply every migration (V1–V21), and turn on RLS for every table, `flyway_schema_history` included.
+- [x] Create the storage buckets: `public` for images and `private` for documents, each with a 10 MB limit and an allowed list of file types.
+- [x] Configure auth: site URL `https://staging.plug.to`, redirects for `plug://` and localhost, email sign-in off, 6-digit SMS code valid for 5 minutes.
+- [x] Check that the API runs against the project through the transaction pooler and accepts a real ES256 Supabase token.
+- [ ] Turn on phone sign-in once Twilio exists (item 6): Authentication, Providers, Phone, with SMS provider Twilio.
+- [ ] Restrict database access to the NAT IP from the Terraform output (item 2).
+- [ ] Write the values from `.env.supabase` into `plug/staging/api` (RUNBOOK section 4).
+- [ ] Create `plug-production` the same way. The free plan allows two active projects, so this needs Pro or pausing another project.
 
-**Done when** the migrate task runs against staging and exits 0.
+**Done when** the migrate task runs from ECS against staging and exits 0, and a phone sign-in works on staging.
 
 ## 4. Set up Vercel and Cloudflare DNS
 

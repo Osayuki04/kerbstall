@@ -102,14 +102,32 @@ first deploy, and that is expected.
 
 ### 2.4 Fill in the keys
 
+Staging already exists: Supabase project `plug-staging` (ref `cdfxsmrrvizfjkznbwfy`, London). It has PostGIS,
+btree_gist, pg_trgm and pgcrypto in the `extensions` schema, every migration applied, RLS on every table, and the
+`public` and `private` storage buckets. Auth uses phone codes only: email sign-in is off and redirects are allowed
+for `staging.plug.to`, `plug://` and localhost. Its values are in the git-ignored `.env.supabase` at the repo root.
+For a new project, install the extensions into `extensions` before the first migration, so they do not land in
+`public`:
+
+```sql
+CREATE EXTENSION IF NOT EXISTS postgis WITH SCHEMA extensions;
+CREATE EXTENSION IF NOT EXISTS btree_gist WITH SCHEMA extensions;
+CREATE EXTENSION IF NOT EXISTS pg_trgm WITH SCHEMA extensions;
+CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA extensions;
+```
+
+
 Terraform creates the secret `plug/<env>/api` with every key set to an empty value. Write the real values
 outside Terraform, so they never reach Terraform state or git. Follow [section 4](#4-rotate-a-key), but fill in
 every key at once. For Supabase:
 
-- `DATABASE_URL` is the transaction pooler, `jdbc:postgresql://<pooler-host>:6543/postgres?sslmode=require`.
-  Keep `DB_PREPARE_THRESHOLD=0`, which is already set in the task definition's `prod` profile.
-- `FLYWAY_URL` is the direct connection on port 5432, because migrations need session features.
-- `SUPABASE_JWKS_URL` is `https://<project>.supabase.co/auth/v1/.well-known/jwks.json`.
+- `DATABASE_URL` is the transaction pooler, `jdbc:postgresql://aws-0-eu-west-2.pooler.supabase.com:6543/postgres?sslmode=require`,
+  with `DATABASE_USER=postgres.<project-ref>`. `DB_PREPARE_THRESHOLD=0` is already set in the task definition.
+- `FLYWAY_URL` is the session pooler, the same host on port 5432, because migrations need session features. The
+  direct host `db.<project-ref>.supabase.co` is IPv6 only, and the VPC has no IPv6.
+- `SUPABASE_JWKS_URL` is `https://<project>.supabase.co/auth/v1/.well-known/jwks.json`, and `SUPABASE_JWT_ISSUER`
+  is `https://<project>.supabase.co/auth/v1`. Projects sign tokens with ES256, which the API accepts.
+- Set `SUPABASE_IMAGE_TRANSFORMS=true` only on the Pro plan. Without it, photos are served at full size.
 - In Supabase, under Database, Network restrictions, allow only `nat_ip` from the Terraform output.
 
 ### 2.5 GitHub environments
