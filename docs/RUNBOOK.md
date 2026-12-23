@@ -126,7 +126,7 @@ aws iam create-open-id-connect-provider --url https://token.actions.githubuserco
 
 Request a certificate in ACM in eu-west-2 for `api.staging.kerbstall.com` or `api.kerbstall.com`. Validate it by DNS: add the
 CNAME ACM shows you in Cloudflare, with the proxy off. Put its ARN in `infra/terraform/envs/<env>.tfvars` as
-`certificate_arn`. `github_repository` is already `Osayuki04/plug`; the deploy role trusts only that
+`certificate_arn`. `github_repository` is already `Osayuki04/kerbstall`; the deploy role trusts only that
 repository, so change it if the code moves.
 
 ### 2.3 Apply Terraform
