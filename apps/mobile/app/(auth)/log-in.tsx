@@ -1,4 +1,4 @@
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Button, Field, Header, LinkText, Screen, T } from "@/components/ui";
 import { api, unwrap } from "@/lib/api";
@@ -6,9 +6,12 @@ import { auth } from "@/lib/session";
 import { registerForPush } from "@/notifications";
 import { useSession } from "@/stores/session";
 
+/** Only paths inside the app that an invite link may send people back to. */
+const safeNext = (n?: string) => (n && /^\/join\/[\w-]+$/.test(n) ? n : null);
 /** C04 Log in with a username (or email) and password. */
 export default function LogIn() {
   const { setMe, setMode } = useSession();
+  const next = safeNext(useLocalSearchParams<{ next?: string }>().next);
   const [login, setLogin] = useState("");
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
@@ -25,7 +28,7 @@ export default function LogIn() {
       setMe(me);
       if (me.defaultMode === "business") setMode("business");
       void registerForPush().catch(() => undefined);
-      router.replace("/");
+      router.replace((next ?? "/") as "/");
     } catch (e) {
       setError((e as Error).message);
     } finally {

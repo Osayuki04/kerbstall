@@ -1,4 +1,4 @@
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { ApiError, passwordProblem, usernameProblem } from "@plug/api-client";
 import { Button, Field, Header, LinkText, Screen, T } from "@/components/ui";
@@ -7,9 +7,12 @@ import { auth } from "@/lib/session";
 import { registerForPush } from "@/notifications";
 import { useSession } from "@/stores/session";
 
+/** Only paths inside the app that an invite link may send people back to. */
+const safeNext = (n?: string) => (n && /^\/join\/[\w-]+$/.test(n) ? n : null);
 /** C03 Your details: name, username, email and password. Business owners go on to set up their business. */
 export default function SignUp() {
   const { mode, setMe } = useSession();
+  const next = safeNext(useLocalSearchParams<{ next?: string }>().next);
   const [name, setName] = useState("");
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
@@ -35,7 +38,8 @@ export default function SignUp() {
       await auth.signUp({ username, email, password, name: name.trim(), defaultMode: mode });
       setMe(await unwrap(api.GET("/v1/me")));
       void registerForPush().catch(() => undefined);
-      router.replace(mode === "business" ? "/(business-onboarding)" : "/(auth)/location");
+      if (next) router.replace(next as "/");
+      else router.replace(mode === "business" ? "/(business-onboarding)" : "/(auth)/location");
     } catch (e) {
       if (e instanceof ApiError && e.code === "username-taken") setErrors({ username: e.message });
       else if (e instanceof ApiError && e.code === "email-taken") setErrors({ email: e.message });
