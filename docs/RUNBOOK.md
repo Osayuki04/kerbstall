@@ -48,7 +48,6 @@ FLYWAY_URL=jdbc:postgresql://aws-0-eu-west-2.pooler.supabase.com:5432/postgres?s
 FLYWAY_USER=postgres.<project-ref>
 FLYWAY_PASSWORD=<database password>
 PORT=8090
-SUPABASE_JWKS_URL=http://localhost:8090/.well-known/jwks.json
 PUBLIC_API_URL=http://<your computer's Wi-Fi address>:8090
 ```
 
@@ -142,10 +141,14 @@ every key at once. For Supabase:
   with `DATABASE_USER=postgres.<project-ref>`. `DB_PREPARE_THRESHOLD=0` is already set in the task definition.
 - `FLYWAY_URL` is the session pooler, the same host on port 5432, because migrations need session features. The
   direct host `db.<project-ref>.supabase.co` is IPv6 only, and the VPC has no IPv6.
-- `SUPABASE_JWKS_URL` is `https://<project>.supabase.co/auth/v1/.well-known/jwks.json`, and `SUPABASE_JWT_ISSUER`
-  is `https://<project>.supabase.co/auth/v1`. Projects sign tokens with ES256, which the API accepts.
 - Set `SUPABASE_IMAGE_TRANSFORMS=true` only on the Pro plan. Without it, photos are served at full size.
 - In Supabase, under Database, Network restrictions, allow only `nat_ip` from the Terraform output.
+
+Sign-in is the API's own (username and password, see [ARCHITECTURE](ARCHITECTURE.md#sign-in)). Each environment
+needs `AUTH_SIGNING_KEY`, a private RSA key as a JWK: run `./gradlew authKey` in `apps/api` and store the output in
+Secrets Manager. The API refuses to start without it outside `local` and `test`. Rotating it signs everyone out
+within 15 minutes (their access tokens stop verifying; their refresh tokens still work, so the apps sign in again
+quietly). Local runs make a key once and keep it in `apps/api/.local/` (git-ignored).
 
 ### 2.5 GitHub environments
 
@@ -168,8 +171,7 @@ Create the environments `staging` and `production`. Give production required rev
 
 Create one Vercel project with the root directory `apps/web` and the framework set to Next.js. Turn off Vercel's
 own Git deploys, because the workflow deploys instead. Add the values from
-[apps/web/.env.example](../apps/web/.env.example) for Preview (staging) and Production, with
-`NEXT_PUBLIC_AUTH_MODE=supabase`.
+[apps/web/.env.example](../apps/web/.env.example) for Preview (staging) and Production.
 
 ### 2.7 DNS in Cloudflare
 
@@ -335,11 +337,10 @@ Redis needs no restore; a new node starts empty and fills again.
 Each provider sits behind an interface with a real and a fake implementation, chosen by Spring profile. The
 `local` and `test` profiles turn on every fake. In an environment whose keys are not issued yet, add only the
 fakes you need to `spring_profiles` in the environment's tfvars, for example `prod,fake-identity`. Never put
-`dev-auth` or `fake-payments` in production: they sign anyone in, and they take no money.
+`fake-payments` in production: it takes no money.
 
 | Profile | Replaces | Keys it stands in for |
 | --- | --- | --- |
-| `dev-auth` | Supabase phone sign-in. The API issues its own tokens and the code is `000000`. | `SUPABASE_URL`, `SUPABASE_JWKS_URL`, `SUPABASE_JWT_ISSUER` |
 | `fake-payments` | Stripe, Paystack, Flutterwave, Stripe Connect and saved cards. Shows a test checkout and sends itself signed webhooks. | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_CONNECT_CLIENT_ID`, `PAYSTACK_SECRET_KEY`, `FLUTTERWAVE_SECRET_KEY`, `FLUTTERWAVE_WEBHOOK_HASH` |
 | `fake-identity` | Stripe Identity and Smile ID. Checks pass at `/v1/dev/identity`. | `SMILE_ID_PARTNER_ID`, `SMILE_ID_API_KEY` |
 | `fake-messaging` | Twilio, Termii, WhatsApp and Expo push. Messages go to an outbox at `/v1/dev/messages`, and email goes to SMTP (Mailpit). | `TWILIO_*`, `TERMII_*`, `WHATSAPP_*`, `RESEND_API_KEY`, `EXPO_ACCESS_TOKEN` |

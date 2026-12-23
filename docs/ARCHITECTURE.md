@@ -1,6 +1,6 @@
 # Plug architecture
 
-Plug is one modular Spring Boot service, a React Native (Expo) app with a customer mode and a business mode, and a Next.js web app. Data, auth and file storage live on Supabase. Redis holds slot holds, rate-limit buckets and short-lived cache.
+Plug is one modular Spring Boot service, a React Native (Expo) app with a customer mode and a business mode, and a Next.js web app. Data and file storage live on Supabase; sign-in belongs to the API. Redis holds slot holds, rate-limit buckets and short-lived cache.
 
 ## System overview
 
@@ -14,16 +14,12 @@ flowchart LR
     ALB[ALB + ACM] --> API[Spring Boot API<br/>ECS Fargate]
   end
   subgraph Supabase
-    AUTH[Supabase Auth]
     PG[(Postgres + PostGIS)]
     ST[Storage]
   end
   R[(Redis)]
   M -- JWT --> ALB
   W -- JWT / anonymous --> ALB
-  M -- OTP / OAuth --> AUTH
-  W -- OTP --> AUTH
-  API -- JWKS --> AUTH
   API --> PG
   API --> R
   API -- signed upload URLs --> ST
@@ -74,6 +70,22 @@ flowchart TB
   ordering -. OrderReady / OrderPaid events .-> messaging
   ordering -. DropPublished event .-> marketplace
 ```
+
+## Sign-in
+
+People sign in with a username (or email) and password. The `identity` module owns it (`AuthService`,
+`/v1/auth/*`):
+
+- Passwords are hashed with bcrypt, cost 12. A wrong username costs the same time as a wrong password, and both get
+  the same answer. Sign-in and reset are rate limited per address.
+- Access tokens are RS256 JWTs (`iss=plug`, `aud=plug-api`, `typ=access`) that live 15 minutes. The key comes from
+  `AUTH_SIGNING_KEY`; the public half is at `/.well-known/jwks.json`.
+- Refresh tokens are 256-bit random strings that live 30 days. Only their SHA-256 is stored
+  (`auth_refresh_token`). Each refresh replaces the token; using a replaced token again revokes that whole sign-in,
+  so a stolen token stops working the moment either party uses it. The shared client
+  (`packages/api-client/src/auth.ts`) refreshes once at a time, across browser tabs too.
+- Forgot password emails a single-use link valid for 30 minutes (`password_reset`, also hashed). Using it, or
+  changing the password, signs out every device.
 
 `shared` (`com.plug.shared`) holds cross-cutting code every module may use: money, errors (RFC 7807), security (`CurrentUser`, `BusinessAccess`), idempotency, rate limiting, cursor pagination and clock.
 

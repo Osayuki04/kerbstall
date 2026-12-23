@@ -28,17 +28,18 @@ pnpm install && pnpm dev              # web on http://localhost:3000 (or the nex
 The database is the Supabase staging project: `apps/api/.env.local` (git-ignored) holds its connection details,
 the API port and more. See [the runbook](docs/RUNBOOK.md#1-run-it-locally) for what goes in it.
 
-Sign in with +44 7700 900101 (a braider), 900102 (a barber), 900103 (a home cook with a live drop),
-900104 (a baker), 900201 (a customer) or 900999 (an admin). The code is always `000000`. See
-[the runbook](docs/RUNBOOK.md#1-run-it-locally) for ports, the message outbox and test payments.
+Sign in with the username `amara` (a braider), `leon` (a barber), `titi` (a home cook with a live drop),
+`sade` (a baker), `maya` (a customer) or `plugadmin` (an admin). Every demo password is `plugdemo123`. Password
+reset emails land in Mailpit at http://localhost:58025. See [the runbook](docs/RUNBOOK.md#1-run-it-locally) for
+ports, the message outbox and test payments.
 
 ## Check it
 
 ```sh
 cd apps/api && ./gradlew spotlessCheck test   # unit, property, concurrency and provider contract tests (Testcontainers)
 pnpm typecheck && pnpm test                   # web, app and api-client
-pnpm --filter @plug/web e2e                   # Playwright: story link, guest checkout, paid order
-maestro test apps/mobile/.maestro             # sign up, book, pay (needs the e2e build, see the runbook)
+pnpm --filter @plug/web e2e                   # Playwright: sign-in, password reset, story link to paid order
+maestro test apps/mobile/.maestro             # sign up, log in, book, pay (needs the e2e build, see the runbook)
 ```
 
 After changing an API endpoint, run `./gradlew exportOpenApi` in `apps/api` and `pnpm api:types` at the root,

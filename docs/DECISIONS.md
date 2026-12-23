@@ -166,3 +166,11 @@ Choices made while building Plug where the handoff brief left room. Newest at th
 118. **Supabase extensions live in the `extensions` schema,** installed before the first migration. The migrations' `CREATE EXTENSION IF NOT EXISTS` then does nothing, and nothing extra lands in `public`, which the Data API exposes.
 119. **Supabase auth is phone-only.** Email sign-in is off because neither app offers it, so it can't be used to create accounts. Signing in by WhatsApp code goes through the same Twilio setting as SMS.
 120. **Local runs use the Supabase staging database.** `./gradlew bootRun` loads `apps/api/.env.local` (git-ignored) under the `local` profile only, so a developer's machine and staging share one database, while tests keep their own throwaway Postgres. Docker now runs only Redis and Mailpit, on ports away from the defaults. A local Postgres is still available with `docker compose --profile localdb up -d`.
+
+## Sign-in moves from Supabase phone codes to API-owned usernames and passwords (2026-12-23)
+
+Phone codes cost money per text, fail on slow networks in Nigeria and Ghana, and tied every account to Supabase
+Auth. The Java API now owns sign-in: bcrypt passwords, RS256 access tokens it signs itself, rotating refresh tokens
+with reuse detection, and password reset by email. Supabase stays the database and file store only. Phone numbers
+remain on the profile for texts, but are no longer checked by a code. Accounts made before this have no password;
+they reset one by email if they have an email, or are re-created.
