@@ -28,7 +28,7 @@ describe("createPlugClient", () => {
     const api = createPlugClient({ baseUrl: "http://api.test", getToken: () => "tok", fetch: fetch as unknown as typeof globalThis.fetch });
     const me = await unwrap(api.GET("/v1/me"));
     expect(me).toEqual({ id: "u1" });
-    expect(seen[0].headers.get("Authorization")).toBe("Bearer tok");
+    expect(seen[0]?.headers.get("Authorization")).toBe("Bearer tok");
   });
 
   it("reports a 401 once and still returns the error", async () => {
