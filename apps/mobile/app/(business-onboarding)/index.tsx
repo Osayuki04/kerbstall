@@ -1,7 +1,8 @@
 import { router } from "expo-router";
 import { View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { BadgePercent, CalendarCheck, MessageSquareText, Store, X } from "lucide-react-native";
+import { Image } from "expo-image";
+import { BadgePercent, CalendarCheck, MessageSquareText, X } from "lucide-react-native";
 import { Button, IconButton, T, colors } from "@/components/ui";
 import { useSession } from "@/stores/session";
 
@@ -16,15 +17,11 @@ export default function StartSelling() {
   const setMode = useSession((s) => s.setMode);
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <View style={{ height: 300, backgroundColor: colors.inverse }}>
+      <View style={{ height: 300, backgroundColor: colors.inverse, overflow: "hidden" }}>
+        <Image source={require("../../assets/onboarding/setup.jpg")} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} contentFit="cover" accessibilityIgnoresInvertColors />
         <SafeAreaView edges={["top"]} style={{ paddingHorizontal: 20, paddingTop: 8, flexDirection: "row", justifyContent: "flex-end" }}>
           <IconButton icon={X} label="Close" onPress={() => { setMode("customer"); router.replace("/(customer)/(tabs)"); }} />
         </SafeAreaView>
-        <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-          <View style={{ width: 112, height: 112, borderRadius: 56, backgroundColor: "rgba(255,255,255,0.08)", alignItems: "center", justifyContent: "center" }}>
-            <Store size={48} color={colors.surface} strokeWidth={1.5} />
-          </View>
-        </View>
       </View>
       <SafeAreaView edges={["bottom"]} style={{ flex: 1, paddingHorizontal: 20, paddingTop: 24, gap: 20 }}>
         <T v="display">Run your bookings in one place</T>

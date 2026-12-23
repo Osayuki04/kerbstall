@@ -2,14 +2,14 @@ import { router } from "expo-router";
 import { useRef, useState } from "react";
 import { Dimensions, FlatList, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { CalendarCheck, Store, UtensilsCrossed } from "lucide-react-native";
+import { Image } from "expo-image";
 import { Button, T, colors } from "@/components/ui";
 
-/** C01 Welcome and C02 carousel: three short reasons, then get started or log in. */
+/** C01 Welcome and C02 carousel: three short reasons over photos (Unsplash, bundled so they show offline), then get started or log in. */
 const SLIDES = [
-  { icon: CalendarCheck, title: "Book trusted local pros in a few taps.", body: "Hair, nails, barbers, trainers and more. See real work, real prices and real availability." },
-  { icon: UtensilsCrossed, title: "Order from home cooks near you.", body: "Weekly menus from people in your area. Pay ahead, collect when it is ready." },
-  { icon: Store, title: "Run your own business on Plug.", body: "Bookings, orders, deposits and reminders in one place. Free to start." },
+  { image: require("../../assets/onboarding/book.jpg"), title: "Book trusted local pros in a few taps.", body: "Hair, nails, barbers, trainers and more. See real work, real prices and real availability." },
+  { image: require("../../assets/onboarding/food.jpg"), title: "Order from home cooks near you.", body: "Weekly menus from people in your area. Pay ahead, collect when it is ready." },
+  { image: require("../../assets/onboarding/business.jpg"), title: "Run your own business on Plug.", body: "Bookings, orders, deposits and reminders in one place. Free to start." },
 ];
 
 export default function Welcome() {
@@ -18,16 +18,12 @@ export default function Welcome() {
   const list = useRef<FlatList>(null);
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <View style={{ flex: 1, backgroundColor: colors.inverse }}>
+      <View style={{ flex: 1, backgroundColor: colors.inverse, overflow: "hidden" }}>
+        <Image source={SLIDES[page]!.image} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} contentFit="cover" transition={300} accessibilityIgnoresInvertColors />
+        <View style={{ position: "absolute", top: 0, left: 0, right: 0, height: 140, backgroundColor: "rgba(0,0,0,0.28)" }} />
         <SafeAreaView edges={["top"]} style={{ paddingHorizontal: 24, paddingTop: 12 }}>
           <T v="title" tone="white" style={{ fontFamily: "Geist_700Bold", letterSpacing: -0.6 }}>plug</T>
         </SafeAreaView>
-        <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-          {(() => {
-            const I = SLIDES[page]!.icon;
-            return <View style={{ width: 120, height: 120, borderRadius: 60, backgroundColor: "rgba(255,255,255,0.08)", alignItems: "center", justifyContent: "center" }}><I size={52} color={colors.surface} strokeWidth={1.5} /></View>;
-          })()}
-        </View>
       </View>
       <FlatList
         ref={list}
