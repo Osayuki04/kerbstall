@@ -47,15 +47,15 @@ public class ChannelSender {
     public String whatsappText(String phone, String text) { return whatsapp.sendText(phone, text); }
 
     static String html(Templates.Rendered t) {
-        String body = HtmlUtils.htmlEscape(t.text()).replaceAll("(https?://\\S+)", "<a href=\"$1\" style=\"color:#4F6D35\">$1</a>");
+        String body = HtmlUtils.htmlEscape(t.text()).replaceAll("(https?://\\S+)", "<a href=\"$1\" style=\"color:#0B0B0B;text-decoration:underline\">$1</a>");
         return """
-            <!doctype html><html><body style="margin:0;background:#F7F5EF;font-family:'DM Sans',Arial,sans-serif;color:#1B1D18">
+            <!doctype html><html><body style="margin:0;background:#F4F4F3;font-family:Geist,'Helvetica Neue',Arial,sans-serif;color:#0B0B0B">
             <div style="max-width:520px;margin:0 auto;padding:32px 24px">
-            <div style="font-weight:700;font-size:20px;letter-spacing:-0.4px;color:#4F6D35;margin-bottom:24px">plug</div>
-            <div style="background:#FFFFFF;border:1px solid #E7E3D8;border-radius:14px;padding:24px">
+            <div style="font-weight:700;font-size:20px;letter-spacing:-0.8px;color:#0B0B0B;margin-bottom:24px">plug</div>
+            <div style="background:#FFFFFF;border:1px solid #E4E4E2;border-radius:14px;padding:24px">
             <div style="font-weight:600;font-size:17px;line-height:22px;margin-bottom:8px">%s</div>
-            <div style="font-size:15px;line-height:22px;color:#1B1D18">%s</div></div>
-            <div style="font-size:12px;line-height:16px;color:#9A9D93;margin-top:16px">You get this because you use Plug. Change what we send in the app under Account, Settings.</div>
+            <div style="font-size:15px;line-height:22px;color:#4F4F4D">%s</div></div>
+            <div style="font-size:12px;line-height:16px;color:#6B6B69;margin-top:16px">You get this because you use Plug. Change what we send in the app under Account, Settings.</div>
             </div></body></html>""".formatted(HtmlUtils.htmlEscape(t.title()), body);
     }
 }

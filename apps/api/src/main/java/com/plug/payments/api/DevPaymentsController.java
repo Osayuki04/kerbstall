@@ -56,9 +56,9 @@ public class DevPaymentsController {
         String safeProvider = provider.replaceAll("[^a-z]", "");
         return """
             <!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Test checkout</title>
-            <style>body{font-family:system-ui;background:#F7F5EF;color:#1B1D18;padding:32px;max-width:420px;margin:auto}
-            button{height:52px;border-radius:12px;border:0;width:100%%;font-size:16px;margin-top:12px}
-            .pay{background:#4F6D35;color:#fff}.fail{background:#fff;border:1px solid #E7E3D8}</style></head><body>
+            <style>body{font-family:system-ui;background:#FFFFFF;color:#0B0B0B;padding:32px;max-width:420px;margin:auto}
+            button{height:52px;border-radius:10px;border:0;width:100%%;font-size:16px;margin-top:12px}
+            .pay{background:#0B0B0B;color:#fff}.fail{background:#fff;border:1px solid #CFCFCC}</style></head><body>
             <h1>Test checkout</h1><p>This is the %s sandbox. No money moves.</p>
             <form method="post" action="/v1/dev/payments/%s/%s/complete?return=%s"><button class="pay" name="outcome" value="succeed" data-testid="test-pay">Pay now</button>
             <button class="fail" name="outcome" value="fail">Decline</button></form></body></html>
