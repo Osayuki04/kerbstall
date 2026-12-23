@@ -18,6 +18,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
 import org.springframework.security.oauth2.core.OAuth2TokenValidator;
+import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtValidators;
@@ -69,11 +70,18 @@ public class SecurityConfig {
     }
 
     @Bean
-    JwtDecoder jwtDecoder(PlugSecurityProperties props) {
-        NimbusJwtDecoder decoder = NimbusJwtDecoder.withJwkSetUri(props.jwksUrl()).build();
+    JwtDecoder jwtDecoder(PlugSecurityProperties props) { return supabaseDecoder(props.jwksUrl(), props.issuer()); }
+
+    /**
+     * Verifies Supabase access tokens against the project's JWKS. Supabase signs with ES256 (asymmetric signing keys);
+     * RS256 stays accepted for the local stand-in and for keys rotated in later.
+     */
+    static JwtDecoder supabaseDecoder(String jwksUrl, String issuer) {
+        NimbusJwtDecoder decoder = NimbusJwtDecoder.withJwkSetUri(jwksUrl)
+            .jwsAlgorithm(SignatureAlgorithm.ES256).jwsAlgorithm(SignatureAlgorithm.RS256).build();
         List<OAuth2TokenValidator<Jwt>> validators = new ArrayList<>();
-        validators.add(props.issuer() == null || props.issuer().isBlank()
-            ? JwtValidators.createDefault() : JwtValidators.createDefaultWithIssuer(props.issuer()));
+        validators.add(issuer == null || issuer.isBlank()
+            ? JwtValidators.createDefault() : JwtValidators.createDefaultWithIssuer(issuer));
         validators.add(jwt -> jwt.getAudience() != null && jwt.getAudience().contains("authenticated")
             ? org.springframework.security.oauth2.core.OAuth2TokenValidatorResult.success()
             : org.springframework.security.oauth2.core.OAuth2TokenValidatorResult.failure(
