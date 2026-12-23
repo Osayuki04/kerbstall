@@ -35,6 +35,7 @@ interface AuthState {
   refresh: () => Promise<Me | null>;
   signIn: (login: string, password: string) => Promise<Me | null>;
   signUp: (input: SignUpInput) => Promise<Me | null>;
+  signInWithSupabase: (token: string) => Promise<Me | null>;
   signOut: () => Promise<void>;
 }
 
@@ -108,13 +109,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [refresh],
   );
 
+  const signInWithSupabase = useCallback(
+    async (token: string) => {
+      await authSession().signInWithSupabase(token);
+      return refresh();
+    },
+    [refresh],
+  );
+
   const signOut = useCallback(async () => {
     await authSession().signOut();
     setMe(null);
   }, []);
 
   return (
-    <AuthContext.Provider value={{ api, me, loading, signedIn: me !== null, refresh, signIn, signUp, signOut }}>{children}</AuthContext.Provider>
+    <AuthContext.Provider value={{ api, me, loading, signedIn: me !== null, refresh, signIn, signUp, signInWithSupabase, signOut }}>{children}</AuthContext.Provider>
   );
 }
 

@@ -2,6 +2,8 @@
 export const config = {
   apiUrl: process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080",
   webUrl: process.env.NEXT_PUBLIC_WEB_URL ?? "http://localhost:3000",
+  /** Supabase Auth runs Google and Microsoft sign-in; empty hides those buttons. */
+  supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
   stripeKey: process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? "",
 };
 

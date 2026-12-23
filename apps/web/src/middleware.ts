@@ -13,7 +13,7 @@ const TTL_MS = 60_000;
 const cache = new Map<string, { slug: string | null; at: number }>();
 
 /** Paths that work the same on every host and are never rewritten. */
-const SHARED = /^\/(_next|api|s|orders|bookings|sign-in|favicon\.ico|robots\.txt|sitemap\.xml)(\/|$)/;
+const SHARED = /^\/(_next|api|s|orders|bookings|sign-in|auth|favicon\.ico|robots\.txt|sitemap\.xml)(\/|$)/;
 
 async function slugFor(host: string): Promise<string | null> {
   const hit = cache.get(host);

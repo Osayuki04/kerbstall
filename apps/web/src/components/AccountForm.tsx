@@ -2,11 +2,15 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { ApiError, passwordProblem, unwrap, usernameProblem } from "@plug/api-client";
+import { ApiError, oauthUrl, passwordProblem, unwrap, usernameProblem, type OAuthProvider } from "@plug/api-client";
+import { config } from "@/lib/config";
 import { useAuth } from "@/lib/auth";
 import { toE164 } from "@/lib/format";
 
 type Mode = "sign-in" | "sign-up";
+
+/** sessionStorage key for the page to return to after Google or Microsoft sign-in. */
+export const OAUTH_NEXT = "plug.oauth.next";
 
 /**
  * Sign in with a username (or email) and password, or create an account. Used by checkout, the dashboard, admin and
@@ -19,6 +23,7 @@ export function AccountForm({
   askPhone = false,
   country = "GB",
   onDone,
+  oauthNext,
 }: {
   title?: string;
   intro?: string;
@@ -26,6 +31,8 @@ export function AccountForm({
   askPhone?: boolean;
   country?: string;
   onDone: () => void;
+  /** Where Google or Microsoft sign-in comes back to. Defaults to this page. */
+  oauthNext?: string;
 }) {
   const { api, signIn, signUp, refresh } = useAuth();
   const [mode, setMode] = useState<Mode>(initialMode);
@@ -98,6 +105,11 @@ export function AccountForm({
     </div>
   );
 
+  function continueWith(provider: OAuthProvider) {
+    sessionStorage.setItem(OAUTH_NEXT, oauthNext ?? window.location.pathname + window.location.search);
+    window.location.assign(oauthUrl(config.supabaseUrl, provider, `${window.location.origin}/auth/callback`));
+  }
+
   const signingIn = mode === "sign-in";
   return (
     <form className="stack gap-16" onSubmit={submit} noValidate data-testid="account-form">
@@ -114,6 +126,20 @@ export function AccountForm({
           Create account
         </button>
       </div>
+
+      {config.supabaseUrl && (
+        <>
+          <div className="stack gap-8">
+            <button type="button" className="btn btn-secondary btn-block" onClick={() => continueWith("google")} data-testid="oauth-google">
+              Continue with Google
+            </button>
+            <button type="button" className="btn btn-secondary btn-block" onClick={() => continueWith("azure")} data-testid="oauth-microsoft">
+              Continue with Microsoft
+            </button>
+          </div>
+          <p className="caption faint" style={{ textAlign: "center" }}>or with a username and password</p>
+        </>
+      )}
 
       {signingIn ? (
         field(

@@ -21,5 +21,5 @@ function Form() {
   const next = useSearchParams().get("next");
   const safe = next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
   const mode = useSearchParams().get("mode") === "sign-up" ? "sign-up" : "sign-in";
-  return <AccountForm initialMode={mode} onDone={() => router.replace(safe)} />;
+  return <AccountForm initialMode={mode} oauthNext={safe} onDone={() => router.replace(safe)} />;
 }
