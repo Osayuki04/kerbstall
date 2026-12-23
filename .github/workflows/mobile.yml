@@ -46,7 +46,10 @@ jobs:
         working-directory: apps/api
         run: |
           nohup ./gradlew bootRun --console=plain > ../../api.log 2>&1 &
-          for _ in $(seq 1 90); do curl -fsS http://localhost:8080/actuator/health/readiness && break; sleep 2; done
+          for _ in $(seq 1 150); do curl -fsS http://localhost:8080/actuator/health/readiness && exit 0; sleep 4; done
+          msg=$(tail -n 40 ../../api.log | sed -e 's/%/%25/g' -e 's/\r//g' | sed ':a;N;$!ba;s/\n/%0A/g')
+          echo "::error title=The API did not start::$msg"
+          exit 1
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
@@ -90,13 +93,21 @@ jobs:
           disable-animations: true
           script: |
             adb install apps/mobile/e2e.apk
-            maestro test apps/mobile/.maestro --format junit --output maestro-report.xml
+            maestro test apps/mobile/.maestro --format junit --output maestro-report.xml > maestro.log 2>&1 || { tail -n 60 maestro.log; exit 1; }
+      - name: Show why the flows failed
+        if: failure()
+        run: |
+          # Annotations can be read without signing in, unlike the raw log and the artifact.
+          { tail -n 50 maestro.log 2>/dev/null; echo "--- API log"; grep -E "ERROR|Exception" api.log | tail -n 10; } > reason.txt
+          msg=$(sed -e 's/%/%25/g' -e 's/\r//g' reason.txt | sed ':a;N;$!ba;s/\n/%0A/g')
+          echo "::error title=Maestro::$msg"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: maestro
           path: |
             maestro-report.xml
+            maestro.log
             api.log
             ~/.maestro/tests
 
