@@ -116,6 +116,9 @@ plug:
     generate-key: false
   security:
     cors-origins: ${CORS_ORIGINS:http://localhost:[*],http://127.0.0.1:[*],https://plug.to,https://*.plug.to}
+  seed:
+    # Where the demo photos live (uploaded by infra/demo-photos/upload.py).
+    photo-base: ${SEED_PHOTO_BASE:${SUPABASE_URL:http://localhost:54321}/storage/v1/object/public/demo}
   supabase:
     url: ${SUPABASE_URL:http://localhost:54321}
     service-role-key: ${SUPABASE_SERVICE_ROLE_KEY:}

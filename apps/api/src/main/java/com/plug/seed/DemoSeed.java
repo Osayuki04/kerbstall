@@ -52,9 +52,12 @@ public class DemoSeed implements ApplicationRunner {
     private final boolean exitAfter;
     private final com.plug.identity.app.AuthService auth;
     private String demoHash;
+    private final String photoBase;
 
     public DemoSeed(com.plug.identity.app.AuthService auth, JdbcClient jdbc, TransactionTemplate tx, SearchService search, org.springframework.context.ConfigurableApplicationContext context,
-                    @org.springframework.beans.factory.annotation.Value("${plug.seed.exit:false}") boolean exitAfter) {
+                    @org.springframework.beans.factory.annotation.Value("${plug.seed.exit:false}") boolean exitAfter,
+                    @org.springframework.beans.factory.annotation.Value("${plug.seed.photo-base:${plug.supabase.url}/storage/v1/object/public/demo}") String photoBase) {
+        this.photoBase = photoBase.replaceAll("/+$", "");
         this.auth = auth;
         this.jdbc = jdbc;
         this.tx = tx;
@@ -68,6 +71,7 @@ public class DemoSeed implements ApplicationRunner {
         tx.executeWithoutResult(s -> {
             seed();
             credentials();
+            photos();
         });
         search.refresh();
         log.info("Demo data ready. Sign in as amara, leon, titi or sade (businesses), maya (customer) or plugadmin, "
@@ -141,6 +145,33 @@ public class DemoSeed implements ApplicationRunner {
             stockedProduct(baker, "Banana bread", "With walnuts. Whole loaf.", 800, 2, List.of("gluten", "nuts", "eggs"));
             product(baker, "item", "Celebration cake (8 inch)", "Vanilla or chocolate sponge, order 3 days ahead.", 4500, false, List.of("gluten", "milk", "eggs"), 9);
         }
+    }
+
+    /**
+     * Real photos (Unsplash, uploaded to Supabase Storage by infra/demo-photos/upload.py) on every demo business,
+     * product and menu. Runs every start, so a database seeded before the photos existed gets them too.
+     */
+    void photos() {
+        for (String slug : List.of("ivyhair", "sharplines", "mamats", "crumbandco")) {
+            int count = slug.equals("mamats") ? 3 : slug.equals("crumbandco") ? 4 : 5;
+            String[] gallery = new String[count];
+            for (int i = 0; i < count; i++) gallery[i] = photo(slug + "/" + (i + 1) + ".jpg");
+            jdbc.sql("UPDATE business SET cover_url = ?, photos = ? WHERE slug = ?").params(photo(slug + "/cover.jpg"), gallery, slug).update();
+        }
+        productPhoto("mamats", "Jollof rice and chicken", "mamats/jollof.jpg");
+        productPhoto("mamats", "Egusi soup and pounded yam", "mamats/egusi.jpg");
+        productPhoto("crumbandco", "Sourdough loaf", "crumbandco/sourdough.jpg");
+        productPhoto("crumbandco", "Cinnamon buns (4)", "crumbandco/buns.jpg");
+        productPhoto("crumbandco", "Celebration cake (8 inch)", "crumbandco/cake.jpg");
+        jdbc.sql("UPDATE food_drop SET cover_url = ? WHERE business_id = (SELECT id FROM business WHERE slug = 'mamats')")
+            .param(photo("mamats/cover.jpg")).update();
+    }
+
+    private String photo(String path) { return photoBase + "/" + path; }
+
+    private void productPhoto(String slug, String name, String path) {
+        jdbc.sql("UPDATE product SET photos = ? WHERE name = ? AND business_id = (SELECT id FROM business WHERE slug = ?)")
+            .params(new String[] {photo(path)}, name, slug).update();
     }
 
     /**
