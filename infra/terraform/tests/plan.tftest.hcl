@@ -47,7 +47,7 @@ run "staging_plans" {
     api_domain        = "api.staging.plug.to"
     certificate_arn   = "arn:aws:acm:eu-west-2:000000000000:certificate/staging"
     public_web_url    = "https://staging.plug.to"
-    github_repository = "plug-app/plug"
+    github_repository = "Osayuki04/plug"
   }
   assert {
     condition     = aws_elasticache_replication_group.redis.num_cache_clusters == 1
@@ -70,7 +70,7 @@ run "production_plans" {
     api_domain        = "api.plug.to"
     certificate_arn   = "arn:aws:acm:eu-west-2:000000000000:certificate/production"
     public_web_url    = "https://plug.to"
-    github_repository = "plug-app/plug"
+    github_repository = "Osayuki04/plug"
     api_min_count     = 2
   }
   assert {
