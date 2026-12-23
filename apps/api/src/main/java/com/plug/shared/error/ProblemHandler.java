@@ -62,9 +62,21 @@ public class ProblemHandler extends ResponseEntityExceptionHandler {
             return ResponseEntity.status(HttpStatus.CONFLICT)
                     .body(problem(HttpStatus.CONFLICT, "slot-taken", "That time has just been taken. Pick another time."));
         }
-        log.warn("Data integrity violation: {}", e.getMostSpecificCause().getClass().getSimpleName());
+        // Names only, never the values: the detail can hold personal data.
+        log.warn("Data integrity violation: {} {}", e.getMostSpecificCause().getClass().getSimpleName(), namesIn(msg));
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(problem(HttpStatus.CONFLICT, "conflict", "This change conflicts with existing data"));
+    }
+
+    private static final java.util.regex.Pattern NAMES =
+            java.util.regex.Pattern.compile("(constraint|column|relation|table) \"([A-Za-z0-9_.]+)\"");
+
+    /** The constraint, column and table names in a database error, without any of its values. */
+    static String namesIn(String message) {
+        var m = NAMES.matcher(message);
+        var out = new StringBuilder();
+        while (m.find()) out.append(m.group(1)).append('=').append(m.group(2)).append(' ');
+        return out.toString().trim();
     }
 
     @ExceptionHandler(OptimisticLockingFailureException.class)
