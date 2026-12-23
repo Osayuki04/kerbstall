@@ -2218,6 +2218,39 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/business/{businessId}/verification/phone/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["phoneConfirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/business/{businessId}/verification/phone/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Text a 6-digit code to the business phone */
+        post: operations["phoneStart"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/businesses/{businessId}/availability": {
         parameters: {
             query?: never;
@@ -3062,6 +3095,23 @@ export interface paths {
         };
         /** Look and layout for plug.to/{slug} or a custom domain (B19) */
         get: operations["publicSite"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/staff-invites/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The business and role an invite is for, and whether it can still be used */
+        get: operations["invite_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5115,6 +5165,16 @@ export interface components {
             description?: string;
             key?: string;
             name?: string;
+        };
+        StaffServiceInvitePreview: {
+            /** Format: uuid */
+            businessId?: string;
+            businessLogoUrl?: string;
+            businessName?: string;
+            displayName?: string;
+            role?: string;
+            status?: string;
+            title?: string;
         };
         StaffServiceStaffView: {
             accessLabel?: string;
@@ -9430,6 +9490,54 @@ export interface operations {
             };
         };
     };
+    phoneConfirm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BusinessControllerCodeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    phoneStart: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     availability: {
         parameters: {
             query: {
@@ -10810,6 +10918,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SiteServicePublicSite"];
+                };
+            };
+        };
+    };
+    invite_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffServiceInvitePreview"];
                 };
             };
         };

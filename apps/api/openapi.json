@@ -5329,6 +5329,32 @@
           }
         }
       },
+      "StaffServiceInvitePreview" : {
+        "properties" : {
+          "businessId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "businessLogoUrl" : {
+            "type" : "string"
+          },
+          "businessName" : {
+            "type" : "string"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "role" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        }
+      },
       "StaffServiceStaffView" : {
         "properties" : {
           "accessLabel" : {
@@ -11871,6 +11897,65 @@
         "tags" : [ "Business" ]
       }
     },
+    "/v1/business/{businessId}/verification/phone/confirm" : {
+      "post" : {
+        "operationId" : "phoneConfirm",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "businessId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BusinessControllerCodeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "additionalProperties" : { },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Business" ]
+      }
+    },
+    "/v1/business/{businessId}/verification/phone/start" : {
+      "post" : {
+        "operationId" : "phoneStart",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "businessId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "202" : {
+            "description" : "Accepted"
+          }
+        },
+        "summary" : "Text a 6-digit code to the business phone",
+        "tags" : [ "Business" ]
+      }
+    },
     "/v1/businesses/{businessId}/availability" : {
       "get" : {
         "operationId" : "availability",
@@ -13690,6 +13775,33 @@
         },
         "summary" : "Look and layout for plug.to/{slug} or a custom domain (B19)",
         "tags" : [ "Site" ]
+      }
+    },
+    "/v1/staff-invites/{token}" : {
+      "get" : {
+        "operationId" : "invite_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StaffServiceInvitePreview"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The business and role an invite is for, and whether it can still be used",
+        "tags" : [ "Team and locations" ]
       }
     },
     "/v1/staff-invites/{token}/accept" : {
