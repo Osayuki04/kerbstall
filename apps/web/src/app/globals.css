@@ -235,7 +235,8 @@ a.list-row:hover, button.list-row:hover { opacity: 0.72; }
 @media (max-width: 900px) {
   .shell { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
   .side { position: sticky; top: 0; z-index: 10; height: auto; flex-direction: row; overflow-x: auto; padding: 8px; gap: 4px; }
-  .side .brand, .side .biz-name { display: none; }
+  .side .brand { display: none; }
+  .side .biz-name { flex: none; align-self: center; padding: 0 10px 0 6px; color: var(--on-inverse); font-weight: 600; white-space: nowrap; }
   .side a { flex: none; }
   .main { padding: 20px 16px 56px; }
   .grid-3, .grid-2, .grid-4, .board { grid-template-columns: 1fr; }
