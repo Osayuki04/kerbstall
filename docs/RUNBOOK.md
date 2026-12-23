@@ -88,6 +88,22 @@ webhooks against your machine, run `docker compose --profile stripe up` with `ST
 Each app has an `.env.example` listing every value it reads: [API](../apps/api/.env.example),
 [web](../apps/web/.env.example), [mobile](../apps/mobile/.env.example).
 
+### Google and Microsoft sign-in
+
+Supabase Auth runs the Google and Microsoft screens; the API checks the Supabase token against the project's JWKS
+(`SUPABASE_URL`), links it to a Plug account and signs its own tokens, so the rest of the app does not change. A
+verified email joins an existing account with that email; an unverified one is refused with `email-taken`.
+
+1. Google Cloud console: create an OAuth client (Web application). Authorised redirect URI:
+   `https://<project>.supabase.co/auth/v1/callback`.
+2. Azure portal, App registrations: new app, "Accounts in any organizational directory and personal Microsoft
+   accounts", Web redirect URI the same Supabase callback. Make a client secret.
+3. Supabase dashboard, Authentication, Sign In / Providers: turn on Google and Azure and paste each client ID and
+   secret. For Azure leave the tenant URL empty (or `https://login.microsoftonline.com/common`).
+4. Authentication, URL Configuration, Redirect URLs: add `http://localhost:3005/auth/callback`, the web origin's
+   `/auth/callback` for each environment, `plug://auth-callback` and, for Expo Go, `exp://**`.
+5. Set `NEXT_PUBLIC_SUPABASE_URL` (web) and `EXPO_PUBLIC_SUPABASE_URL` (mobile). Empty hides the buttons.
+
 ## 2. Set up an environment for the first time
 
 Do these steps once per AWS account. They are in order.
