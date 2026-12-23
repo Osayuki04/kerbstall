@@ -10,7 +10,7 @@ importers:
 
   apps/mobile:
     dependencies:
-      '@expo-google-fonts/dm-sans':
+      '@expo-google-fonts/geist':
         specifier: ^0.4.2
         version: 0.4.2
       '@hookform/resolvers':
@@ -19,9 +19,9 @@ importers:
       '@plug/api-client':
         specifier: workspace:*
         version: link:../../packages/api-client
-      '@plug/ui-tokens':
+      '@plug/design':
         specifier: workspace:*
-        version: link:../../packages/ui-tokens
+        version: link:../../packages/design
       '@react-native-async-storage/async-storage':
         specifier: 2.2.0
         version: 2.2.0(react-native@0.88.2(@babel/core@7.29.21)(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))
@@ -155,9 +155,9 @@ importers:
       '@plug/api-client':
         specifier: workspace:*
         version: link:../../packages/api-client
-      '@plug/ui-tokens':
+      '@plug/design':
         specifier: workspace:*
-        version: link:../../packages/ui-tokens
+        version: link:../../packages/design
       '@stripe/react-stripe-js':
         specifier: ^3.9.0
         version: 3.11.0(@stripe/stripe-js@7.10.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
@@ -224,7 +224,7 @@ importers:
         specifier: ^3.2.4
         version: 3.2.7(@types/node@22.20.8)(lightningcss@1.33.0)(terser@5.51.4)
 
-  packages/ui-tokens:
+  packages/design:
     devDependencies:
       typescript:
         specifier: ^5.9.3
@@ -785,8 +785,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@expo-google-fonts/dm-sans@0.4.2':
-    resolution: {integrity: sha512-e/fLH5aCJzkEenz7axvEn8N7IJAKhUwNjIxS75h9j+Ip1M9S7d22M19gJN3A7QW4egVkBJRyQh1hQFhngQn9yA==}
+  '@expo-google-fonts/geist@0.4.2':
+    resolution: {integrity: sha512-cTsqJRQrvK5EniTVwH7UDK18RFf9Bc6yxciAuM936aViQ+eR6j3mLEI2rQkJXz5JP9kwtn8tHJviDyZ0ulH6oA==}
 
   '@expo/cli@58.1.26':
     resolution: {integrity: sha512-RjJS4DdZyaZUYOuukWvIYM4eJxZoRwjpBk+L7yGex70VBuOeaCMKz4aGaUF5VcNKi9X8ePksRMcMbt7HmolkQg==}
@@ -4611,7 +4611,7 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
-  '@expo-google-fonts/dm-sans@0.4.2': {}
+  '@expo-google-fonts/geist@0.4.2': {}
 
   '@expo/cli@58.1.26(@expo/dom-webview@58.0.2)(@expo/metro-runtime@58.0.19)(expo-constants@58.0.16)(expo-font@58.0.12(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.21)(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(expo-router@58.1.1)(expo@58.1.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.21)(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)(typescript@6.0.3)':
     dependencies:
