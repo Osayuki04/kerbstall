@@ -403,4 +403,12 @@ public class MessagingEventHandlers {
         safely("email code", () -> notifier.enqueue(Notifier.toContact(null, e.email()).template("email_code")
             .param("code", e.code()).param("business", e.businessName()).channels("email")));
     }
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void on(Events.PasswordResetRequested e) {
+        safely("password reset", () -> notifier.enqueue(Notifier.toContact(null, e.email()).template("password_reset")
+            .param("name", e.firstName()).param("username", e.username() == null ? "" : e.username())
+            .param("link", e.link()).param("minutes", e.validMinutes()).channels("email")));
+    }
 }

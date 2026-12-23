@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.AntPathMatcher;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-/** Rate limits OTP, search and checkout. Runs after authentication so signed-in users are limited per account. */
+/** Rate limits sign-in, password reset, search and checkout. Runs after authentication so signed-in users are limited per account. */
 @Component
 public class RateLimitFilter extends OncePerRequestFilter {
     private static final AntPathMatcher M = new AntPathMatcher();
@@ -27,8 +27,10 @@ public class RateLimitFilter extends OncePerRequestFilter {
     }
 
     static RateLimiter.Limit limitFor(String method, String path) {
-        if ("POST".equals(method) && (M.match("/v1/guest/otp", path) || M.match("/v1/dev/auth/otp", path)
-                || M.match("/v1/me/phone/otp", path))) return RateLimiter.OTP;
+        if ("POST".equals(method) && (M.match("/v1/auth/sign-in", path) || M.match("/v1/auth/sign-up", path)
+                || M.match("/v1/me/password", path))) return RateLimiter.SIGN_IN;
+        if ("POST".equals(method) && (M.match("/v1/auth/password/**", path))) return RateLimiter.PASSWORD_RESET;
+        if ("POST".equals(method) && M.match("/v1/auth/refresh", path)) return RateLimiter.REFRESH;
         if ("GET".equals(method) && (M.match("/v1/public/search", path) || M.match("/v1/public/home", path))) return RateLimiter.SEARCH;
         if ("POST".equals(method) && (M.match("/v1/bookings", path) || M.match("/v1/orders", path)
                 || M.match("/v1/guest/checkout", path) || M.match("/v1/guest/bookings", path)
@@ -47,7 +49,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
             chain.doFilter(req, res);
             return;
         }
-        String subject = limit == RateLimiter.OTP ? "ip:" + clientIp(req)
+        String subject = limit.perIp() ? "ip:" + clientIp(req)
             : CurrentUser.optionalId().map(UUID::toString).map(u -> "u:" + u).orElse("ip:" + clientIp(req));
         long wait = limiter.tryConsume(limit, subject);
         if (wait > 0) {
@@ -61,9 +63,9 @@ public class RateLimitFilter extends OncePerRequestFilter {
         chain.doFilter(req, res);
     }
 
-    static String clientIp(HttpServletRequest req) {
-        String fwd = req.getHeader("X-Forwarded-For");
-        if (fwd != null && !fwd.isBlank()) return fwd.split(",")[0].trim();
-        return req.getRemoteAddr();
-    }
+    /**
+     * The caller's address. server.forward-headers-strategy=native lets Tomcat take it from X-Forwarded-For only when
+     * the request came through a trusted proxy (the load balancer), so a client can't pick its own bucket.
+     */
+    static String clientIp(HttpServletRequest req) { return req.getRemoteAddr(); }
 }

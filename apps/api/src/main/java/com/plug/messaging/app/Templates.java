@@ -73,6 +73,10 @@ public final class Templates {
         // Account
         Map.entry("staff_invite", new T("You're invited",
             "{business} added you to their team on Plug. Join here: {link}", "Join {business} on Plug")),
+        Map.entry("password_reset", new T("Reset your password",
+            "Hi {name}, someone asked to reset the password for @{username} on Plug. Set a new one here: {link} "
+                + "The link works once, for {minutes} minutes. If it was not you, ignore this email: your password stays the same.",
+            "Reset your Plug password")),
         Map.entry("email_code", new T("Your code",
             "Your Plug code is {code}. It works for 15 minutes.", "Your Plug code: {code}")),
         Map.entry("whatsapp_reply_notice", new T("{business} replied",

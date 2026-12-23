@@ -17,7 +17,9 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
+import org.springframework.security.oauth2.core.OAuth2Error;
 import org.springframework.security.oauth2.core.OAuth2TokenValidator;
+import org.springframework.security.oauth2.core.OAuth2TokenValidatorResult;
 import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
@@ -30,8 +32,9 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 /**
- * Supabase JWTs are validated as an OAuth2 resource server against Supabase's JWKS.
- * Roles come from the app database (see {@link RoleLookup}), not from the token, so a role change applies at once.
+ * Access tokens are issued by the API itself (see {@code AuthService}) and checked here as an OAuth2 resource server
+ * against the API's own public key. Roles come from the app database (see {@link RoleLookup}), not from the token,
+ * so a role change applies at once.
  */
 @Configuration
 @EnableMethodSecurity
@@ -42,7 +45,7 @@ public class SecurityConfig {
         "/v1/public/**", "/v1/businesses/**", "/v1/drops/**", "/v1/s/**", "/v1/sites/**",
     };
     static final String[] PUBLIC_ANY = {
-        "/v1/webhooks/**", "/v1/guest/**", "/v1/dev/**", "/.well-known/jwks.json",
+        "/v1/webhooks/**", "/v1/guest/**", "/v1/auth/**", "/v1/dev/**", "/.well-known/jwks.json",
         "/actuator/health/**", "/actuator/info", "/actuator/prometheus",
         "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html",
     };
@@ -70,22 +73,19 @@ public class SecurityConfig {
     }
 
     @Bean
-    JwtDecoder jwtDecoder(PlugSecurityProperties props) { return supabaseDecoder(props.jwksUrl(), props.issuer()); }
+    JwtDecoder jwtDecoder(TokenKeys keys, AuthProperties props) { return decoder(keys, props.issuer()); }
 
-    /**
-     * Verifies Supabase access tokens against the project's JWKS. Supabase signs with ES256 (asymmetric signing keys);
-     * RS256 stays accepted for the local stand-in and for keys rotated in later.
-     */
-    static JwtDecoder supabaseDecoder(String jwksUrl, String issuer) {
-        NimbusJwtDecoder decoder = NimbusJwtDecoder.withJwkSetUri(jwksUrl)
-            .jwsAlgorithm(SignatureAlgorithm.ES256).jwsAlgorithm(SignatureAlgorithm.RS256).build();
+    /** RS256 only, from this API's issuer, for this API's audience. */
+    static JwtDecoder decoder(TokenKeys keys, String issuer) {
+        NimbusJwtDecoder decoder = NimbusJwtDecoder.withPublicKey(keys.publicKey()).signatureAlgorithm(SignatureAlgorithm.RS256).build();
         List<OAuth2TokenValidator<Jwt>> validators = new ArrayList<>();
-        validators.add(issuer == null || issuer.isBlank()
-            ? JwtValidators.createDefault() : JwtValidators.createDefaultWithIssuer(issuer));
-        validators.add(jwt -> jwt.getAudience() != null && jwt.getAudience().contains("authenticated")
-            ? org.springframework.security.oauth2.core.OAuth2TokenValidatorResult.success()
-            : org.springframework.security.oauth2.core.OAuth2TokenValidatorResult.failure(
-                new org.springframework.security.oauth2.core.OAuth2Error("invalid_token", "audience must be authenticated", null)));
+        validators.add(JwtValidators.createDefaultWithIssuer(issuer));
+        validators.add(jwt -> jwt.getAudience() != null && jwt.getAudience().contains(AuthProperties.AUDIENCE)
+            ? OAuth2TokenValidatorResult.success()
+            : OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token", "wrong audience", null)));
+        validators.add(jwt -> "access".equals(jwt.getClaimAsString("typ"))
+            ? OAuth2TokenValidatorResult.success()
+            : OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token", "not an access token", null)));
         decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(validators));
         return decoder;
     }

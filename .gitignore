@@ -26,3 +26,4 @@ apps/mobile/android/
 apps/api/bin/
 *.tsbuildinfo
 .maestro/output/
+apps/api/.local/

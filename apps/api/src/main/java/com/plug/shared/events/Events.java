@@ -12,6 +12,11 @@ public final class Events {
 
     // identity
     public record VerificationChanged(UUID businessId, UUID userId, String type, String status) {}
+    /** The link carries a single-use token: send it by email only, never log it. */
+    public record PasswordResetRequested(UUID userId, String email, String firstName, String username, String link,
+                                         int validMinutes) {
+        @Override public String toString() { return "PasswordResetRequested[userId=" + userId + "]"; }
+    }
 
     // business
     public record BusinessWentLive(UUID businessId) {}

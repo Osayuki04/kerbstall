@@ -1,7 +1,8 @@
 package com.plug.seed;
 
 import com.plug.marketplace.app.SearchService;
-import com.plug.shared.security.DevAuth;
+import java.nio.charset.StandardCharsets;
+import java.util.Map;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -22,8 +23,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 /**
  * Local demo data: a braider, a barber, a home cook with a live drop and a baker in Birmingham, plus customers with
  * past visits and reviews. Runs on every start with the {@code seed} profile and only adds what is missing; the
- * home cook's drop is renewed so there is always one taking orders. Sign in with the phone numbers below and code
- * 000000 (dev auth).
+ * home cook's drop is renewed so there is always one taking orders. Sign in with the usernames in {@link #USERNAMES}
+ * and the password {@link #DEMO_PASSWORD}.
  */
 @Component
 @Profile("seed")
@@ -38,14 +39,23 @@ public class DemoSeed implements ApplicationRunner {
     public static final String CUSTOMER = "+447700900201";
     public static final String ADMIN = "+447700900999";
 
+    /** Every demo account signs in with this password. */
+    public static final String DEMO_PASSWORD = "plugdemo123";
+    public static final Map<String, String> USERNAMES = Map.of(
+        IVY_OWNER, "amara", BARBER_OWNER, "leon", MAMA_T_OWNER, "titi", BAKER_OWNER, "sade", CUSTOMER, "maya",
+        "+447700900202", "chloe", "+447700900203", "priya", "+447700900204", "aisha", ADMIN, "plugadmin");
+
     private final JdbcClient jdbc;
     private final TransactionTemplate tx;
     private final SearchService search;
     private final org.springframework.context.ConfigurableApplicationContext context;
     private final boolean exitAfter;
+    private final com.plug.identity.app.AuthService auth;
+    private String demoHash;
 
-    public DemoSeed(JdbcClient jdbc, TransactionTemplate tx, SearchService search, org.springframework.context.ConfigurableApplicationContext context,
+    public DemoSeed(com.plug.identity.app.AuthService auth, JdbcClient jdbc, TransactionTemplate tx, SearchService search, org.springframework.context.ConfigurableApplicationContext context,
                     @org.springframework.beans.factory.annotation.Value("${plug.seed.exit:false}") boolean exitAfter) {
+        this.auth = auth;
         this.jdbc = jdbc;
         this.tx = tx;
         this.search = search;
@@ -55,10 +65,13 @@ public class DemoSeed implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
-        tx.executeWithoutResult(s -> seed());
+        tx.executeWithoutResult(s -> {
+            seed();
+            credentials();
+        });
         search.refresh();
-        log.info("Demo data ready: owners {} {} {} {}, customer {}, admin {} (code 000000)",
-            IVY_OWNER, BARBER_OWNER, MAMA_T_OWNER, BAKER_OWNER, CUSTOMER, ADMIN);
+        log.info("Demo data ready. Sign in as amara, leon, titi or sade (businesses), maya (customer) or plugadmin, "
+            + "password {}", DEMO_PASSWORD);
         if (exitAfter) System.exit(org.springframework.boot.SpringApplication.exit(context, () -> 0)); // ./gradlew seed
     }
 
@@ -130,12 +143,33 @@ public class DemoSeed implements ApplicationRunner {
         }
     }
 
+    /**
+     * Every demo account gets its username, an email and the demo password, also on a database seeded before
+     * sign-in moved to passwords. Accounts that already have a password keep it.
+     */
+    void credentials() {
+        if (demoHash == null) demoHash = auth.hashPassword(DEMO_PASSWORD);
+        USERNAMES.forEach((phone, username) -> jdbc.sql("""
+            UPDATE app_user SET username = ?, email = coalesce(email, ?), password_hash = ?, password_changed_at = now(),
+              email_verified_at = coalesce(email_verified_at, now())
+            WHERE id = ? AND password_hash IS NULL AND (username IS NULL OR username = ?)""")
+            .params(username, username + "@example.com", demoHash, userIdForPhone(phone), username).update());
+    }
+
     // ---- helpers ----
 
+    /** Same id for the same phone on every run, so seeding twice finds the same people. */
+    static UUID userIdForPhone(String phone) {
+        return UUID.nameUUIDFromBytes(("phone:" + phone).getBytes(StandardCharsets.UTF_8));
+    }
+
     private UUID user(String phone, String name, String email) {
-        UUID id = DevAuth.userIdForPhone(phone);
+        UUID id = userIdForPhone(phone);
+        String username = USERNAMES.get(phone);
+        String mail = email != null ? email : username == null ? null : username + "@example.com";
         jdbc.sql("INSERT INTO app_user (id, phone, email, name) VALUES (?, ?, ?, ?) ON CONFLICT (id) DO NOTHING")
-            .params(id, phone, email, name).update();
+            .params(id, phone, mail, name).update();
+
         jdbc.sql("INSERT INTO user_role (user_id, role) VALUES (?, 'customer') ON CONFLICT DO NOTHING").param(id).update();
         return id;
     }

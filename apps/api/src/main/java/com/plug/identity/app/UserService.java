@@ -28,11 +28,11 @@ public class UserService implements RoleLookup {
     public record UserContact(UUID id, String name, String firstName, String phone, String email, String country,
                               String avatarUrl) {}
 
-    public record MeView(UUID id, String name, String phone, String email, String avatarUrl, String country,
+    public record MeView(UUID id, String username, String name, String phone, String email, String avatarUrl, String country,
                          String defaultMode, List<String> interests, Double homeLat, Double homeLng,
                          boolean marketingOptIn, Set<String> roles) {}
 
-    public record ProfileUpdate(String name, String email, String avatarUrl, String country, List<String> interests,
+    public record ProfileUpdate(String name, String email, String phone, String avatarUrl, String country, List<String> interests,
                                 Double homeLat, Double homeLng, Boolean marketingOptIn, String defaultMode) {}
 
     private final UserRepository users;
@@ -75,7 +75,23 @@ public class UserService implements RoleLookup {
     public MeView update(ProfileUpdate p) {
         User u = ensureCurrentUser();
         if (p.name() != null) u.name = p.name().trim();
-        if (p.email() != null) u.email = p.email().isBlank() ? null : p.email().trim().toLowerCase();
+        if (p.email() != null) {
+            String email = p.email().isBlank() ? null : p.email().trim().toLowerCase();
+            if (email == null && u.passwordHash != null) throw ApiException.badRequest("email-required", "Your account needs an email for password resets");
+            if (email != null && users.findByEmailIgnoreCase(email).filter(o -> !o.id.equals(u.id)).isPresent()) {
+                throw ApiException.conflict("email-taken", "Another account uses that email");
+            }
+            if (email != null && !email.equals(u.email)) u.emailVerifiedAt = null;
+            u.email = email;
+        }
+        if (p.phone() != null) {
+            String phone = p.phone().isBlank() ? null : p.phone().replaceAll("[\\s-]", "");
+            if (phone != null && users.findByPhone(phone).filter(o -> !o.id.equals(u.id)).isPresent()) {
+                throw ApiException.conflict("phone-taken", "Another account uses that number");
+            }
+            u.phone = phone;
+            if (phone != null && p.country() == null) u.country = Country.fromPhone(phone).name();
+        }
         if (p.avatarUrl() != null) u.avatarUrl = p.avatarUrl();
         if (p.country() != null) u.country = Country.of(p.country()).name();
         if (p.interests() != null) u.interests = List.copyOf(p.interests());
@@ -168,7 +184,7 @@ public class UserService implements RoleLookup {
     }
 
     MeView view(User u) {
-        return new MeView(u.id, u.name, u.phone, u.email, u.avatarUrl, u.country, u.defaultMode.name(), u.interests,
+        return new MeView(u.id, u.username, u.name, u.phone, u.email, u.avatarUrl, u.country, u.defaultMode.name(), u.interests,
             u.homeLat, u.homeLng, u.marketingOptIn, rolesFor(u.id));
     }
 
@@ -190,6 +206,7 @@ public class UserService implements RoleLookup {
             return users.findById(userId).map(u -> {
                 Map<String, Object> m = new LinkedHashMap<>();
                 m.put("id", u.id);
+                m.put("username", u.username);
                 m.put("name", u.name);
                 m.put("phone", u.phone);
                 m.put("email", u.email);
@@ -206,6 +223,8 @@ public class UserService implements RoleLookup {
         public void erase(UUID userId) {
             users.findById(userId).ifPresent(u -> {
                 u.name = "Deleted user";
+                u.username = null;
+                u.passwordHash = null;
                 u.phone = null;
                 u.email = null;
                 u.avatarUrl = null;
@@ -215,6 +234,8 @@ public class UserService implements RoleLookup {
                 u.deletedAt = Instant.now();
             });
             jdbc.sql("DELETE FROM device_token WHERE user_id = :u").param("u", userId).update();
+            jdbc.sql("DELETE FROM auth_refresh_token WHERE user_id = :u").param("u", userId).update();
+            jdbc.sql("DELETE FROM password_reset WHERE user_id = :u").param("u", userId).update();
             jdbc.sql("DELETE FROM notification_pref WHERE user_id = :u").param("u", userId).update();
         }
     }

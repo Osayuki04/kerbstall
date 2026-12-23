@@ -239,6 +239,155 @@
           }
         }
       },
+      "AuthControllerAvailability" : {
+        "properties" : {
+          "available" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "AuthControllerChangePasswordRequest" : {
+        "properties" : {
+          "currentPassword" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "newPassword" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "currentPassword", "newPassword" ]
+      },
+      "AuthControllerForgotRequest" : {
+        "properties" : {
+          "email" : {
+            "maxLength" : 254,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "email" ]
+      },
+      "AuthControllerRefreshRequest" : {
+        "properties" : {
+          "refreshToken" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "refreshToken" ]
+      },
+      "AuthControllerResetRequest" : {
+        "properties" : {
+          "password" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "token" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "password", "token" ]
+      },
+      "AuthControllerSignInRequest" : {
+        "properties" : {
+          "login" : {
+            "maxLength" : 254,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "password" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "login", "password" ]
+      },
+      "AuthControllerSignOutRequest" : {
+        "properties" : {
+          "refreshToken" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        }
+      },
+      "AuthControllerSignUpRequest" : {
+        "properties" : {
+          "country" : {
+            "pattern" : "GB|NG|GH",
+            "type" : "string"
+          },
+          "defaultMode" : {
+            "pattern" : "customer|business",
+            "type" : "string"
+          },
+          "email" : {
+            "maxLength" : 254,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "name" : {
+            "maxLength" : 80,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "password" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "username" : {
+            "maxLength" : 31,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "email", "password", "username" ]
+      },
+      "AuthControllerUsernameRequest" : {
+        "properties" : {
+          "username" : {
+            "maxLength" : 31,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "username" ]
+      },
+      "AuthServiceTokens" : {
+        "properties" : {
+          "accessToken" : {
+            "type" : "string"
+          },
+          "expiresIn" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "refreshExpiresIn" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "refreshToken" : {
+            "type" : "string"
+          },
+          "tokenType" : {
+            "type" : "string"
+          },
+          "userId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }
+      },
       "AutomationServiceAutomationUpdate" : {
         "properties" : {
           "channels" : {
@@ -3075,6 +3224,10 @@
             "maxLength" : 80,
             "minLength" : 0,
             "type" : "string"
+          },
+          "phone" : {
+            "pattern" : "^$|\\+[1-9][0-9]{7,14}",
+            "type" : "string"
           }
         }
       },
@@ -5681,6 +5834,9 @@
             },
             "type" : "array",
             "uniqueItems" : true
+          },
+          "username" : {
+            "type" : "string"
           }
         }
       },
@@ -6187,6 +6343,212 @@
         },
         "summary" : "Replay one stuck webhook",
         "tags" : [ "Admin" ]
+      }
+    },
+    "/v1/auth/password/forgot" : {
+      "post" : {
+        "operationId" : "forgot",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AuthControllerForgotRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "202" : {
+            "description" : "Accepted"
+          }
+        },
+        "summary" : "Email a password reset link. Answers the same whether or not the email has an account.",
+        "tags" : [ "Auth" ]
+      }
+    },
+    "/v1/auth/password/reset" : {
+      "post" : {
+        "operationId" : "reset",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AuthControllerResetRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Set a new password with the token from the reset email. Signs out every device.",
+        "tags" : [ "Auth" ]
+      }
+    },
+    "/v1/auth/refresh" : {
+      "post" : {
+        "operationId" : "refresh",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "User-Agent",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AuthControllerRefreshRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AuthServiceTokens"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Swap a refresh token for a new access and refresh token",
+        "tags" : [ "Auth" ]
+      }
+    },
+    "/v1/auth/sign-in" : {
+      "post" : {
+        "operationId" : "signIn",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "User-Agent",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AuthControllerSignInRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AuthServiceTokens"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Sign in with a username (or email) and password",
+        "tags" : [ "Auth" ]
+      }
+    },
+    "/v1/auth/sign-out" : {
+      "post" : {
+        "operationId" : "signOut",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AuthControllerSignOutRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "End this sign-in: the refresh token stops working",
+        "tags" : [ "Auth" ]
+      }
+    },
+    "/v1/auth/sign-up" : {
+      "post" : {
+        "operationId" : "signUp",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "User-Agent",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AuthControllerSignUpRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AuthServiceTokens"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Create an account and sign in",
+        "tags" : [ "Auth" ]
+      }
+    },
+    "/v1/auth/username-available" : {
+      "get" : {
+        "operationId" : "usernameAvailable",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "username",
+          "required" : true,
+          "schema" : {
+            "maxLength" : 31,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AuthControllerAvailability"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Whether a username is free to take",
+        "tags" : [ "Auth" ]
       }
     },
     "/v1/bookings" : {
@@ -12026,7 +12388,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Current user; creates the account on first call",
+        "summary" : "The signed-in user",
         "tags" : [ "Me" ]
       },
       "patch" : {
@@ -12053,7 +12415,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Update name, email, avatar, location, interests or default mode",
+        "summary" : "Update name, email, phone, avatar, location, interests or default mode",
         "tags" : [ "Me" ]
       }
     },
@@ -12351,6 +12713,43 @@
         "tags" : [ "Promotions" ]
       }
     },
+    "/v1/me/password" : {
+      "post" : {
+        "operationId" : "changePassword",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "User-Agent",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AuthControllerChangePasswordRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AuthServiceTokens"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Change your password. Other devices are signed out; this one gets new tokens.",
+        "tags" : [ "Auth" ]
+      }
+    },
     "/v1/me/payment-methods" : {
       "get" : {
         "operationId" : "cards",
@@ -12542,6 +12941,40 @@
           }
         },
         "tags" : [ "Promotions" ]
+      }
+    },
+    "/v1/me/sign-out-everywhere" : {
+      "post" : {
+        "operationId" : "signOutEverywhere",
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Sign out every device",
+        "tags" : [ "Auth" ]
+      }
+    },
+    "/v1/me/username" : {
+      "post" : {
+        "operationId" : "setUsername",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AuthControllerUsernameRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Change your username",
+        "tags" : [ "Auth" ]
       }
     },
     "/v1/membership-plans/{planId}/subscribe" : {
@@ -13358,6 +13791,9 @@
   }, {
     "description" : "Discount codes, packages and memberships (B38–B40, C32, C33)",
     "name" : "Promotions"
+  }, {
+    "description" : "Username and password sign-in, refresh tokens and password reset",
+    "name" : "Auth"
   }, {
     "description" : "Booking site, custom domains, story links, QR posters and the client book (B15, B18, B19, B28, B29, B34, B43)",
     "name" : "Site"

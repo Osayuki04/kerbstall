@@ -20,9 +20,14 @@ import org.springframework.stereotype.Component;
 @Component
 public class RateLimiter {
 
-    public record Limit(String name, long capacity, Duration period) {}
+    /** @param perIp count by address even when signed in (sign-in and reset, where the caller is not yet known) */
+    public record Limit(String name, long capacity, Duration period, boolean perIp) {
+        Limit(String name, long capacity, Duration period) { this(name, capacity, period, false); }
+    }
 
-    public static final Limit OTP = new Limit("otp", 5, Duration.ofMinutes(10));
+    public static final Limit SIGN_IN = new Limit("sign-in", 10, Duration.ofMinutes(10), true);
+    public static final Limit PASSWORD_RESET = new Limit("password-reset", 5, Duration.ofMinutes(10), true);
+    public static final Limit REFRESH = new Limit("refresh", 60, Duration.ofMinutes(10), true);
     public static final Limit SEARCH = new Limit("search", 60, Duration.ofMinutes(1));
     public static final Limit CHECKOUT = new Limit("checkout", 20, Duration.ofMinutes(1));
     public static final Limit ASSISTANT = new Limit("assistant", 10, Duration.ofMinutes(1));

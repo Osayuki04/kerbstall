@@ -35,11 +35,12 @@ public class MeController {
     }
 
     @GetMapping
-    @Operation(summary = "Current user; creates the account on first call")
+    @Operation(summary = "The signed-in user")
     public UserService.MeView me() { return users.me(); }
 
     public record ProfilePatch(@Size(max = 80) String name,
                                @jakarta.validation.constraints.Email String email,
+                               @Pattern(regexp = "^$|\\+[1-9][0-9]{7,14}", message = "Use the international format, like +447700900123") String phone,
                                String avatarUrl,
                                @Pattern(regexp = "GB|NG|GH") String country,
                                @Size(max = 12) List<@Size(max = 40) String> interests,
@@ -47,9 +48,9 @@ public class MeController {
                                @Pattern(regexp = "customer|business") String defaultMode) {}
 
     @PatchMapping
-    @Operation(summary = "Update name, email, avatar, location, interests or default mode")
+    @Operation(summary = "Update name, email, phone, avatar, location, interests or default mode")
     public UserService.MeView update(@Valid @RequestBody ProfilePatch p) {
-        return users.update(new UserService.ProfileUpdate(p.name(), p.email(), p.avatarUrl(), p.country(), p.interests(),
+        return users.update(new UserService.ProfileUpdate(p.name(), p.email(), p.phone(), p.avatarUrl(), p.country(), p.interests(),
             p.homeLat(), p.homeLng(), p.marketingOptIn(), p.defaultMode()));
     }
 

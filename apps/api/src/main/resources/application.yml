@@ -3,9 +3,9 @@ spring:
     name: plug-api
   profiles:
     group:
-      # Local development: every third party is faked and auth is issued by the API itself.
-      local: dev-auth,fake-payments,fake-messaging,fake-identity,fake-domains,fake-ai,fake-storage,seed
-      test: dev-auth,fake-payments,fake-messaging,fake-identity,fake-domains,fake-ai,fake-storage
+      # Local development: every third party is faked.
+      local: fake-payments,fake-messaging,fake-identity,fake-domains,fake-ai,fake-storage,seed
+      test: fake-payments,fake-messaging,fake-identity,fake-domains,fake-ai,fake-storage
   datasource:
     url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/plug}
     username: ${DATABASE_USER:plug}
@@ -106,9 +106,15 @@ plug:
   public-api-url: ${PUBLIC_API_URL:http://localhost:8080}
   public-web-url: ${PUBLIC_WEB_URL:http://localhost:3000}
   short-link-base: ${SHORT_LINK_BASE:http://localhost:3000/s}
+  auth:
+    # Private RSA JWK for access tokens. Required in staging and production: ./gradlew authKey prints a new one.
+    signing-key: ${AUTH_SIGNING_KEY:}
+    issuer: ${AUTH_ISSUER:plug}
+    access-ttl: ${AUTH_ACCESS_TTL:PT15M}
+    refresh-ttl: ${AUTH_REFRESH_TTL:P30D}
+    reset-ttl: PT30M
+    generate-key: false
   security:
-    jwks-url: ${SUPABASE_JWKS_URL:http://localhost:8080/.well-known/jwks.json}
-    issuer: ${SUPABASE_JWT_ISSUER:}
     cors-origins: ${CORS_ORIGINS:http://localhost:[*],http://127.0.0.1:[*],https://plug.to,https://*.plug.to}
   supabase:
     url: ${SUPABASE_URL:http://localhost:54321}
@@ -197,3 +203,17 @@ spring:
     activate:
       on-profile: local
     import: optional:file:.env.local[.properties]
+plug:
+  auth:
+    # Without AUTH_SIGNING_KEY a local run makes a key once and keeps it here (git-ignored).
+    generate-key: true
+    key-file: .local/auth-signing-key.json
+
+---
+spring:
+  config:
+    activate:
+      on-profile: test
+plug:
+  auth:
+    generate-key: true

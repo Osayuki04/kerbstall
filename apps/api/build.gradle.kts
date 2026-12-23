@@ -91,6 +91,15 @@ tasks.register<JavaExec>("seed") {
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
 }
 
+// ./gradlew authKey : prints a new private key for AUTH_SIGNING_KEY (staging and production).
+tasks.register<JavaExec>("authKey") {
+    group = "application"
+    description = "Print a new RS256 signing key (JWK) for AUTH_SIGNING_KEY"
+    classpath = sourceSets["main"].runtimeClasspath
+    mainClass = "com.plug.shared.security.NewSigningKey"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+
 // Writes build/openapi.json from a running test context (used by the TS client generator and the CI OpenAPI diff).
 tasks.register<Test>("exportOpenApi") {
     group = "documentation"

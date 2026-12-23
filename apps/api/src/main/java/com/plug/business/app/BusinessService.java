@@ -108,7 +108,7 @@ public class BusinessService {
         staff.save(owner);
 
         users.addRole(me.id(), "business_owner");
-        users.update(new UserService.ProfileUpdate(null, null, null, null, null, null, null, null, "business"));
+        users.update(new UserService.ProfileUpdate(null, null, null, null, null, null, null, null, null, "business"));
         // Signing in with phone OTP already proved the phone number.
         if (me.phone() != null) verifications.approveAutomatically(me.id(), b.id, "phone", "supabase");
         events.publishEvent(new Events.BusinessCreated(b.id, me.id(), b.type.name()));

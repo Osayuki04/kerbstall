@@ -17,6 +17,10 @@ public class User {
     public enum Mode { customer, business }
 
     @Id public UUID id;
+    public String username;
+    @Column(name = "password_hash") public String passwordHash;
+    @Column(name = "password_changed_at") public Instant passwordChangedAt;
+    @Column(name = "email_verified_at") public Instant emailVerifiedAt;
     public String phone;
     public String email;
     public String name;
