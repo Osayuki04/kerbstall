@@ -51,6 +51,7 @@ const config: ExpoConfig = {
     ["expo-location", { locationWhenInUsePermission: "Plug uses your location to show businesses and food near you." }],
     ["expo-image-picker", { photosPermission: "Plug lets you add photos of your work, menu and business." }],
     ["@stripe/stripe-react-native", { merchantIdentifier: "merchant.to.plug", enableGooglePay: true }],
+    "./plugins/with-release-lint-off",
     [
       "expo-font",
       {
