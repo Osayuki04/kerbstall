@@ -1,12 +1,13 @@
-# Local development stack. Start with: docker compose up -d
-# The API itself runs with ./gradlew bootRun (profile "local"), web and mobile with pnpm dev.
-# Host ports can be moved if something else already uses them, e.g. PLUG_PG_PORT=55432 PLUG_REDIS_PORT=56379
-# (then set DATABASE_URL and REDIS_URL for the API to match).
+# Local services: Redis and Mailpit. Start with: docker compose up -d
+# The database is the Supabase staging project (apps/api/.env.local). For a database on this machine instead,
+# run: docker compose --profile localdb up -d, and leave DATABASE_URL out of apps/api/.env.local.
+# Ports are moved off the defaults (6379, 1025, 8025) so they don't clash with other projects.
 name: plug
 
 services:
   postgres:
     image: postgis/postgis:16-3.4
+    profiles: ["localdb"]
     environment:
       POSTGRES_DB: plug
       POSTGRES_USER: plug
@@ -22,7 +23,7 @@ services:
 
   redis:
     image: redis:7.4-alpine
-    ports: ["${PLUG_REDIS_PORT:-6379}:6379"]
+    ports: ["${PLUG_REDIS_PORT:-56379}:6379"]
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -31,8 +32,8 @@ services:
   mailpit:
     image: axllent/mailpit:latest
     ports:
-      - "${PLUG_SMTP_PORT:-1025}:1025"   # SMTP
-      - "${PLUG_MAILPIT_PORT:-8025}:8025"   # web UI: http://localhost:8025
+      - "${PLUG_SMTP_PORT:-51025}:1025"   # SMTP
+      - "${PLUG_MAILPIT_PORT:-58025}:8025"   # web UI: http://localhost:58025
 
   stripe-cli:
     image: stripe/stripe-cli:latest

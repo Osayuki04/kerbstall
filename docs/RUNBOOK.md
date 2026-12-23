@@ -31,17 +31,34 @@ release deploys the same commit to production, once the production environment's
 No provider keys are needed for any of this.
 
 ```sh
-docker compose up -d                 # Postgres with PostGIS, Redis and Mailpit
-cd apps/api && ./gradlew bootRun     # API on :8080: profile "local", every provider faked, demo data seeded
-pnpm install && pnpm dev             # web on :3000 and the Expo dev server
+docker compose up -d                 # Redis and Mailpit
+cd apps/api && ./gradlew bootRun     # API: profile "local", every provider faked, demo data seeded
+pnpm install && pnpm dev             # web on :3000 (or the next free port) and the Expo dev server
 ```
 
-If ports 5432 or 6379 are already in use, move the containers and tell the API where they are:
+The database is the Supabase staging project. `./gradlew bootRun` reads `apps/api/.env.local`, which is
+git-ignored, and takes its database settings from there. Create that file from the root `.env.supabase`:
 
-```sh
-PLUG_PG_PORT=55432 PLUG_REDIS_PORT=56379 PLUG_SMTP_PORT=51025 docker compose up -d
-DATABASE_URL=jdbc:postgresql://localhost:55432/plug REDIS_URL=redis://localhost:56379 SMTP_PORT=51025 ./gradlew bootRun
+```properties
+DATABASE_URL=jdbc:postgresql://aws-0-eu-west-2.pooler.supabase.com:6543/postgres?sslmode=require
+DATABASE_USER=postgres.<project-ref>
+DATABASE_PASSWORD=<database password>
+DB_PREPARE_THRESHOLD=0
+FLYWAY_URL=jdbc:postgresql://aws-0-eu-west-2.pooler.supabase.com:5432/postgres?sslmode=require
+FLYWAY_USER=postgres.<project-ref>
+FLYWAY_PASSWORD=<database password>
+PORT=8090
+SUPABASE_JWKS_URL=http://localhost:8090/.well-known/jwks.json
+PUBLIC_API_URL=http://<your computer's Wi-Fi address>:8090
 ```
+
+Without `DATABASE_URL` in that file, the API uses a database on this machine instead: start it with
+`docker compose --profile localdb up -d`. Only the `local` profile reads `.env.local`, so the tests (profile
+`test`) always use their own throwaway database. Redis is on port 56379 and Mailpit on 51025/58025, so they don't
+clash with other projects using the standard ports.
+
+Local runs share the staging database. The demo seed is safe to run again, but anything you create while
+testing is visible on staging.
 
 Sign in with any of these numbers. The code is always `000000`.
 
@@ -49,13 +66,13 @@ Sign in with any of these numbers. The code is always `000000`.
 | --- | --- |
 | +44 7700 900101 | Ivy Hair Studio, a braider (deposits on) |
 | +44 7700 900102 | Sharp Lines Barbers, a barber (no deposits) |
-| +44 7700 900103 | Mama T's Kitchen, a home cook with a live drop today |
+| +44 7700 900103 | Mama T's Kitchen, a home cook with a live drop (dated the day after the seed runs) |
 | +44 7700 900104 | Crumb & Co, a baker |
 | +44 7700 900201 | A customer |
 | +44 7700 900999 | A Plug admin (`/admin` on the web) |
 
 Payments open a "Test checkout" page. Texts, WhatsApp messages and push notifications are kept in an outbox you
-can read at `GET /v1/dev/messages`. Email goes to Mailpit at http://localhost:8025. To try real Stripe test
+can read at `GET /v1/dev/messages`. Email goes to Mailpit at http://localhost:58025. To try real Stripe test
 webhooks against your machine, run `docker compose --profile stripe up` with `STRIPE_SECRET_KEY` set.
 
 Each app has an `.env.example` listing every value it reads: [API](../apps/api/.env.example),

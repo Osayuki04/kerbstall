@@ -60,7 +60,7 @@ Choices made while building Plug where the handoff brief left room. Newest at th
 36. **Messaging handlers run after the business transaction commits, in their own transaction.** A provider outage or a template bug can never roll back a booking, order or payment. The price is that a crash in the instant after a commit can drop that one notification.
 37. **Plug uses one WhatsApp Business number.** Businesses do not connect their own (Meta's embedded signup is a separate approval). Outgoing messages carry the business's name; replies are routed to the thread that last wrote to that number. Outside the 24-hour window the client gets the approved `plug_whatsapp_reply_notice` template once per window, and the business's text waits in the thread.
 38. **WhatsApp templates are named `plug_<template key>`** and must be approved in Meta Business Manager before production (listed in RUNBOOK).
-39. **Locally, email really goes to Mailpit** (http://localhost:8025) and SMS, push and WhatsApp land in an in-memory outbox at `GET /v1/dev/messages`.
+39. **Locally, email really goes to Mailpit** (http://localhost:58025) and SMS, push and WhatsApp land in an in-memory outbox at `GET /v1/dev/messages`.
 40. **The 2-hour reminder is push only**, with the `appointment` notification category so the lock screen offers "Directions" and "Message" (C31). The 24-hour reminder uses the channels chosen on B36.
 
 ## Marketplace
@@ -165,3 +165,4 @@ Choices made while building Plug where the handoff brief left room. Newest at th
 117. **Photos are served at full size unless `SUPABASE_IMAGE_TRANSFORMS=true`.** Supabase image resizing is a Pro plan feature, and on the free plan the resize URL returns 403. The switch turns on resized URLs once the project is on Pro.
 118. **Supabase extensions live in the `extensions` schema,** installed before the first migration. The migrations' `CREATE EXTENSION IF NOT EXISTS` then does nothing, and nothing extra lands in `public`, which the Data API exposes.
 119. **Supabase auth is phone-only.** Email sign-in is off because neither app offers it, so it can't be used to create accounts. Signing in by WhatsApp code goes through the same Twilio setting as SMS.
+120. **Local runs use the Supabase staging database.** `./gradlew bootRun` loads `apps/api/.env.local` (git-ignored) under the `local` profile only, so a developer's machine and staging share one database, while tests keep their own throwaway Postgres. Docker now runs only Redis and Mailpit, on ports away from the defaults. A local Postgres is still available with `docker compose --profile localdb up -d`.

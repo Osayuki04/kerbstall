@@ -33,14 +33,14 @@ spring:
     password: ${FLYWAY_PASSWORD:${spring.datasource.password}}
   data:
     redis:
-      url: ${REDIS_URL:redis://localhost:6379}
+      url: ${REDIS_URL:redis://localhost:56379}
   jackson:
     default-property-inclusion: non_null
     serialization:
       write-dates-as-timestamps: false
   mail:
     host: ${SMTP_HOST:localhost}
-    port: ${SMTP_PORT:1025}
+    port: ${SMTP_PORT:51025}
   threads:
     virtual:
       enabled: true
@@ -188,3 +188,12 @@ logging:
   level:
     root: INFO
     org.hibernate.SQL: WARN
+
+---
+# Local runs (./gradlew bootRun) read apps/api/.env.local when it exists: the Supabase database, the port and
+# the address the phone uses. Only the "local" profile loads it, so tests never touch that database.
+spring:
+  config:
+    activate:
+      on-profile: local
+    import: optional:file:.env.local[.properties]

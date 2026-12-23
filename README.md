@@ -20,10 +20,13 @@ You need Docker, Java 21, Node 22 and pnpm 9. No provider keys are needed: the l
 party and seeds four businesses.
 
 ```sh
-docker compose up -d
-cd apps/api && ./gradlew bootRun      # http://localhost:8080, API docs at /swagger-ui.html
-pnpm install && pnpm dev              # web on http://localhost:3000, Expo dev server for the app
+docker compose up -d                  # Redis and Mailpit
+cd apps/api && ./gradlew bootRun      # the API, API docs at /swagger-ui.html
+pnpm install && pnpm dev              # web on http://localhost:3000 (or the next free port), Expo for the app
 ```
+
+The database is the Supabase staging project: `apps/api/.env.local` (git-ignored) holds its connection details,
+the API port and more. See [the runbook](docs/RUNBOOK.md#1-run-it-locally) for what goes in it.
 
 Sign in with +44 7700 900101 (a braider), 900102 (a barber), 900103 (a home cook with a live drop),
 900104 (a baker), 900201 (a customer) or 900999 (an admin). The code is always `000000`. See
