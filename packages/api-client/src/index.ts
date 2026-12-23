@@ -65,11 +65,13 @@ export function createPlugClient(options: PlugClientOptions) {
       if (request.method === "POST" && !request.headers.has("Idempotency-Key") && IDEMPOTENT.some((r) => r.test(path))) {
         request.headers.set("Idempotency-Key", newIdempotencyKey());
       }
-      return request;
+      // Headers are set in place. Returning nothing means "unchanged": returning the object makes openapi-fetch
+      // check it with instanceof, which fails on React Native, whose fetch objects are not the global classes.
+      return undefined;
     },
     async onResponse({ response }) {
       if (response.status === 401) options.onUnauthorized?.();
-      return response;
+      return undefined;
     },
   };
   client.use(middleware);
