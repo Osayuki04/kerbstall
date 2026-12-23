@@ -5,7 +5,7 @@ import { CalendarCheck, Store } from "lucide-react-native";
 import { Button, Header, Screen, T, colors } from "@/components/ui";
 import { useSession, type Mode } from "@/stores/session";
 
-/** C02 Create account: are you here to book, or to run a business? Either way the next step is your number. */
+/** C02 Create account: are you here to book, or to run a business? Either way the next step is your details. */
 export default function CreateAccount() {
   const setMode = useSession((s) => s.setMode);
   const [mode, set] = useState<Mode>("customer");
@@ -14,7 +14,7 @@ export default function CreateAccount() {
     { key: "business" as const, icon: Store, title: "I run a business", body: "Take bookings and orders, deposits and reminders." },
   ];
   return (
-    <Screen bottom={<Button testID="continue" title="Continue" onPress={() => { setMode(mode); router.push({ pathname: "/(auth)/phone", params: { next: "create" } }); }} />}>
+    <Screen bottom={<Button testID="continue" title="Continue" onPress={() => { setMode(mode); router.push("/(auth)/sign-up"); }} />}>
       <Header />
       <T v="display">Create your account</T>
       <T tone="ink2">One account works for both. You can switch any time from Account.</T>

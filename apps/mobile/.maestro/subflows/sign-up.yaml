@@ -1,4 +1,4 @@
-# A new customer every run: a random UK mobile number, the local code 000000, a name, then straight to home.
+# A new customer every run: a random username, an email and a password, then straight to home.
 appId: to.plug.app.e2e
 ---
 - launchApp:
@@ -11,23 +11,22 @@ appId: to.plug.app.e2e
 - tapOn:
     id: "continue"
 - tapOn:
-    id: "phone"
-- inputText: "077009"
-- inputRandomNumber:
-    length: 5
-- tapOn:
-    id: "send-code"
-- tapOn:
-    id: "otp"
-- inputText: "000000"
-- tapOn:
-    id: "verify"
-- tapOn:
     id: "name"
 - inputText: "Maestro Tester"
+- tapOn:
+    id: "username"
+- inputText: "maestro"
+- inputRandomNumber:
+    length: 8
+- tapOn:
+    id: "email"
+- inputRandomEmail
+- tapOn:
+    id: "password"
+- inputText: "braids-and-fades-42"
 - hideKeyboard
 - tapOn:
-    id: "save-profile"
+    id: "create"
 - tapOn: "Not now"
 - tapOn:
     id: "finish-interests"

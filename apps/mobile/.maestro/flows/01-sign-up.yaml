@@ -1,5 +1,5 @@
 appId: to.plug.app.e2e
-name: Sign up with a phone number
+name: Sign up with a username and password
 ---
 - runFlow: ../subflows/sign-up.yaml
 - tapOn:

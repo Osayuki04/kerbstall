@@ -5,7 +5,7 @@ import { router } from "expo-router";
 import * as Sharing from "expo-sharing";
 import * as WebBrowser from "expo-web-browser";
 import { Alert } from "react-native";
-import { Download, FileText, Globe, Shield, Trash2 } from "lucide-react-native";
+import { Download, FileText, Globe, KeyRound, Shield, Trash2 } from "lucide-react-native";
 import { Header, List, Row, Screen, Section, T, Toggle, colors } from "@/components/ui";
 import { api, unwrap } from "@/lib/api";
 import { config } from "@/lib/config";
@@ -56,6 +56,7 @@ export default function Settings() {
       <Header title="Settings" />
       <List>
         <Row left={I(Globe)} title="Country" right={COUNTRIES[me?.country ?? "GB"] ?? me?.country} onPress={pickCountry} chevron />
+        <Row left={I(KeyRound)} title="Password" sub={me?.username ? `@${me.username}` : undefined} onPress={() => router.push("/change-password")} chevron />
       </List>
       <Toggle label="Offers from Plug" sub="Now and then, never more than once a week" value={!!me?.marketingOptIn} onChange={(v) => patch.mutate({ marketingOptIn: v })} disabled={patch.isPending} />
       <Section title="Your data">

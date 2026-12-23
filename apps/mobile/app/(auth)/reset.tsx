@@ -1,35 +1,44 @@
-import { router, useLocalSearchParams } from "expo-router";
+import { router } from "expo-router";
 import { useState } from "react";
-import * as Linking from "expo-linking";
-import { MessageCircle, Phone, Smartphone } from "lucide-react-native";
-import { Header, List, Row, Screen, T, colors, Note } from "@/components/ui";
-import { sendCode } from "@/lib/session";
+import { Button, Field, Header, Note, Screen, T } from "@/components/ui";
+import { auth } from "@/lib/session";
 
-/**
- * C05 "Reset password". Plug has no passwords: you sign in with a code to your phone.
- * This screen helps when the code does not arrive: resend by text or WhatsApp, or get help if the number changed.
- */
+/** C05 Forgot password: we email a reset link. The answer is the same whether or not the email has an account. */
 export default function Reset() {
-  const { phone, next } = useLocalSearchParams<{ phone?: string; next?: string }>();
-  const [sent, setSent] = useState<string | null>(null);
+  const [email, setEmail] = useState("");
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
-  async function resend(channel: "sms" | "whatsapp") {
-    if (!phone) return router.replace("/(auth)/phone");
-    await sendCode(phone, channel);
-    setSent(channel === "sms" ? "We sent a new code by text." : "We sent a code on WhatsApp.");
-    setTimeout(() => router.replace({ pathname: "/(auth)/code", params: { phone, next } }), 900);
+  async function send() {
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) return setError("Enter the email on your account");
+    setBusy(true);
+    setError(null);
+    try {
+      await auth.forgotPassword(email);
+      setSent(true);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
   }
 
+  if (sent)
+    return (
+      <Screen bottom={<Button title="Back to log in" kind="secondary" onPress={() => router.replace("/(auth)/log-in")} />}>
+        <Header title="Check your email" />
+        <T tone="ink2" testID="reset-sent">If {email.trim()} has a Plug account, we have sent it a link to set a new password.</T>
+        <Note>The link works once, for 30 minutes. Open it on this phone to set the password in the app.</Note>
+      </Screen>
+    );
+
   return (
-    <Screen>
-      <Header title="Trouble signing in" />
-      <T tone="ink2">Plug does not use passwords. We text a code to your phone each time you sign in.</T>
-      <List>
-        <Row left={<Smartphone size={20} color={colors.ink} strokeWidth={1.75} />} title="Send a new code by text" sub={phone} onPress={() => resend("sms")} chevron />
-        <Row left={<MessageCircle size={20} color={colors.ink} strokeWidth={1.75} />} title="Send it on WhatsApp" sub="Useful when texts are slow" onPress={() => resend("whatsapp")} chevron />
-        <Row left={<Phone size={20} color={colors.ink} strokeWidth={1.75} />} title="I changed my number" sub="We will check it is you and move your account" onPress={() => Linking.openURL("mailto:help@plug.to?subject=Changed%20number")} chevron />
-      </List>
-      {sent && <Note>{sent}</Note>}
+    <Screen bottom={<Button testID="send-reset" title="Send reset link" onPress={send} loading={busy} />}>
+      <Header title="Reset your password" />
+      <T tone="ink2">Enter the email on your account and we will send you a link.</T>
+      <Field testID="email" label="Email" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none"
+        autoComplete="email" textContentType="emailAddress" error={error} autoFocus />
     </Screen>
   );
 }

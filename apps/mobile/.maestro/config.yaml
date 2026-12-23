@@ -1,5 +1,5 @@
 # Maestro flows for the customer path: sign up, book, pay. They run against the local stack:
-# docker compose up -d, ./gradlew bootRun (seeded, fake providers, code 000000) and the "e2e" build of the app
+# docker compose up -d, ./gradlew bootRun (seeded, fake providers; demo password plugdemo123) and the "e2e" build of the app
 # (eas build --profile e2e --local), which talks to the API at 10.0.2.2:8080 from the Android emulator.
 flows:
   - "flows/*.yaml"

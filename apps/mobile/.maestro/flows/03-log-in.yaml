@@ -1,0 +1,22 @@
+appId: to.plug.app.e2e
+name: Log in as the seeded customer, then log out
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+- tapOn: "I already have an account"
+- tapOn:
+    id: "login"
+- inputText: "maya"
+- tapOn:
+    id: "password"
+- inputText: "plugdemo123"
+- hideKeyboard
+- tapOn:
+    id: "log-in"
+- assertVisible:
+    id: "tab-explore"
+- tapOn:
+    id: "tab-account"
+- assertVisible: "Maya Johnson"

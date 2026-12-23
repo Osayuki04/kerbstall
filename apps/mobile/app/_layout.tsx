@@ -11,7 +11,7 @@ import { ApiError } from "@plug/api-client";
 import { colors } from "@plug/ui-tokens";
 import { api, unwrap } from "@/lib/api";
 import { config } from "@/lib/config";
-import { getToken } from "@/lib/session";
+import { auth } from "@/lib/session";
 import { listenForTaps, registerForPush, setUpCategories } from "@/notifications";
 import { useSession } from "@/stores/session";
 
@@ -40,7 +40,7 @@ export default function RootLayout() {
   useEffect(() => {
     (async () => {
       await hydrate();
-      if (await getToken()) {
+      if (await auth.isSignedIn()) {
         try {
           setMe(await unwrap(api.GET("/v1/me")));
           void registerForPush().catch(() => undefined);

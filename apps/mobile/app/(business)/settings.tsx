@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { Alert, View } from "react-native";
-import { Building2, Clock, Crown, Landmark, LogOut, Repeat, ShieldCheck, Users } from "lucide-react-native";
+import { Building2, Clock, Crown, KeyRound, Landmark, LogOut, Repeat, ShieldCheck, Users } from "lucide-react-native";
 import { Avatar, Badge, Button, Header, List, Row, Screen, Section, T, Toggle, colors } from "@/components/ui";
 import { api, unwrap } from "@/lib/api";
 import { PROVIDER_LABEL, useAccounts, useBiz, useMine } from "@/lib/biz";
@@ -60,6 +60,7 @@ export default function Settings() {
           ...mine.data!.filter((m) => m.business.id !== business?.id).map((m) => ({ text: m.business.name ?? "", onPress: () => { setBusiness(m.business.id!); router.replace("/(business)/(tabs)"); } })),
           { text: "Cancel", style: "cancel" as const },
         ])} chevron />}
+        <Row left={I(KeyRound)} title="Password" onPress={() => router.push("/change-password")} chevron />
         <Row left={I(Repeat)} title="Switch to booking as a customer" onPress={() => { setMode("customer"); router.replace("/(customer)/(tabs)"); }} chevron />
       </List>
       <Button kind="secondary" title="Log out" icon={LogOut} onPress={() => Alert.alert("Log out?", undefined, [{ text: "Cancel", style: "cancel" }, { text: "Log out", style: "destructive", onPress: async () => { await clearSession(); setMe(null); router.replace("/(auth)/welcome"); } }])} />

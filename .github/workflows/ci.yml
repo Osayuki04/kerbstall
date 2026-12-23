@@ -63,7 +63,7 @@ jobs:
           NEXT_PUBLIC_WEB_URL: http://localhost:3000
 
   e2e:
-    name: Story link to paid order (Playwright)
+    name: Sign-in, password reset and story link to paid order (Playwright)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     needs: [api, js]
@@ -79,6 +79,9 @@ jobs:
       redis:
         image: redis:7.4-alpine
         ports: ["56379:6379"] # the API's local default port
+      mailpit:
+        image: axllent/mailpit:latest
+        ports: ["51025:1025", "58025:8025"] # SMTP and the API the password reset test reads
     steps:
       - uses: actions/checkout@v4
       - name: Database extensions

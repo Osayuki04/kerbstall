@@ -62,7 +62,6 @@ jobs:
           APP_ENV: e2e
           EXPO_PUBLIC_API_URL: http://10.0.2.2:8080
           EXPO_PUBLIC_WEB_URL: http://10.0.2.2:3000
-          EXPO_PUBLIC_AUTH_MODE: dev
         run: |
           set -o pipefail
           npx expo prebuild --platform android --no-install --clean 2>&1 | tee "$GITHUB_WORKSPACE/build.log"
