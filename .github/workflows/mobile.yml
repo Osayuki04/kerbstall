@@ -69,7 +69,8 @@ jobs:
         if: failure()
         run: |
           # Annotations can be read without signing in, unlike the raw log.
-          { grep -A30 "What went wrong" build.log || tail -n 60 build.log; } | head -n 80 > reason.txt
+          # Compiler and R8 errors first (they name the class or file), then Gradle's summary.
+          { grep -E "^ERROR|Missing class|^e: |error:" build.log | head -n 30; grep -A12 "What went wrong" build.log || tail -n 60 build.log; } | head -n 60 > reason.txt
           msg=$(sed -e 's/%/%25/g' -e 's/\r//g' reason.txt | sed ':a;N;$!ba;s/\n/%0A/g')
           echo "::error title=Android build::$msg"
       - name: Install Maestro
