@@ -68,9 +68,9 @@ export default function Review() {
           const Icon = ok ? CheckCircle2 : waiting ? Clock : bad ? XCircle : Circle;
           return (
             <Row key={r.type} testID={`check-${r.type}`}
-              left={<Icon size={20} color={ok ? colors.green : bad ? colors.danger : colors.ink3} strokeWidth={1.75} />}
+              left={<Icon size={20} color={ok ? colors.accent : bad ? colors.danger : colors.ink3} strokeWidth={1.75} />}
               title={LABEL[r.type] ?? r.type}
-              right={<T v="small" tone={ok ? "green" : bad ? "danger" : "ink2"}>{ok ? "Done" : waiting ? "Checking" : bad ? "Fix" : "Add"}</T>}
+              right={<T v="small" tone={ok ? "accent" : bad ? "danger" : "ink2"}>{ok ? "Done" : waiting ? "Checking" : bad ? "Fix" : "Add"}</T>}
               onPress={ok || waiting ? undefined : () => fix(r.type)}
               chevron={!ok && !waiting}
             />

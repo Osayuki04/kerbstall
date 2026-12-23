@@ -69,7 +69,7 @@ export default function Bundles() {
                   return (
                     <Pressable key={b.id} accessibilityRole="button" accessibilityLabel={`${b.name}, ${money(b.price, currency)}`} onPress={() => setEditBundle(b)}
                       style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, borderTopWidth: i ? 1 : 0, borderTopColor: colors.line, opacity: b.active === false ? 0.5 : 1 }}>
-                      {first?.photo ? <Image source={first.photo} style={{ width: 44, height: 44, borderRadius: 10 }} accessibilityIgnoresInvertColors /> : <View style={{ width: 44, height: 44, borderRadius: 10, backgroundColor: colors.cream }} />}
+                      {first?.photo ? <Image source={first.photo} style={{ width: 44, height: 44, borderRadius: 10 }} accessibilityIgnoresInvertColors /> : <View style={{ width: 44, height: 44, borderRadius: 10, backgroundColor: colors.surface }} />}
                       <View style={{ flex: 1 }}>
                         <T v="bodyStrong">{b.name}</T>
                         <T v="caption" tone="ink2">{[b.description, b.saving ? `save ${money(b.saving, currency)}` : null, b.active === false ? "off" : null].filter(Boolean).join(" · ")}</T>

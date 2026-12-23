@@ -50,13 +50,13 @@ export default function Locations() {
                 <Pressable key={l.id} accessibilityRole="button" accessibilityLabel={`${l.name}, ${l.addressLine ?? ""}`} onPress={() => setEditing(l.id!)}
                   style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, borderTopWidth: i ? 1 : 0, borderTopColor: colors.line }}>
                   {l.photoUrl ? <Image source={l.photoUrl} style={{ width: 56, height: 56, borderRadius: 10 }} accessibilityIgnoresInvertColors />
-                    : <View style={{ width: 56, height: 56, borderRadius: 10, backgroundColor: colors.cream, alignItems: "center", justifyContent: "center" }}><MapPin size={20} color={colors.ink2} strokeWidth={1.75} /></View>}
+                    : <View style={{ width: 56, height: 56, borderRadius: 10, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center" }}><MapPin size={20} color={colors.ink2} strokeWidth={1.75} /></View>}
                   <View style={{ flex: 1, gap: 3 }}>
                     <T v="bodyStrong">{l.name}</T>
                     <T v="caption" tone="ink2" lines={1}>{[l.addressLine, `${l.staffCount ?? 0} staff`].filter(Boolean).join(" · ")}</T>
                     <View style={{ flexDirection: "row", gap: 6 }}>
                       {l.main && <Badge label="Main" />}
-                      <Badge kind="cream" label={l.statusLabel ?? (l.openNow ? "Open" : "Closed")} />
+                      <Badge kind="neutral" label={l.statusLabel ?? (l.openNow ? "Open" : "Closed")} />
                     </View>
                   </View>
                 </Pressable>
@@ -74,7 +74,7 @@ export default function Locations() {
                           <T v="bodyStrong">{s.title}</T>
                           <T v="caption" tone="ink2">{on ? s.on : s.off}</T>
                         </View>
-                        <Switch accessibilityLabel={`Share ${s.title} across locations`} value={on} onValueChange={(v) => share.mutate({ ...o.sharing, [s.key]: v })} trackColor={{ true: colors.green, false: colors.line }} thumbColor={colors.white} />
+                        <Switch accessibilityLabel={`Share ${s.title} across locations`} value={on} onValueChange={(v) => share.mutate({ ...o.sharing, [s.key]: v })} trackColor={{ true: colors.accent, false: colors.line }} thumbColor={colors.white} />
                       </View>
                     );
                   })}
@@ -148,7 +148,7 @@ function LocationSheet({ value, country, onClose, onSaved }: { value: string | "
           <IconButton icon={X} label="Close" onPress={onClose} />
         </View>
         <Pressable accessibilityRole="button" accessibilityLabel="Add a photo of this place" onPress={async () => { try { const f = await pickAndUpload("business_photo"); if (f) setPhoto(f.url); } catch (e) { showError(e); } }}
-          style={{ height: 120, borderRadius: 14, backgroundColor: colors.cream, overflow: "hidden", alignItems: "center", justifyContent: "center" }}>
+          style={{ height: 120, borderRadius: 14, backgroundColor: colors.surface, overflow: "hidden", alignItems: "center", justifyContent: "center" }}>
           {photo ? <Image source={photo} style={{ position: "absolute", width: "100%", height: "100%" }} contentFit="cover" accessibilityIgnoresInvertColors /> : null}
           <View style={{ backgroundColor: colors.white, borderRadius: 16, padding: 6 }}><Camera size={18} color={colors.ink} strokeWidth={1.75} /></View>
         </Pressable>

@@ -36,7 +36,7 @@ export default function Details() {
       </Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel="Change logo" onPress={upload("logoUrl")} style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
         <Avatar name={f.name} src={f.logoUrl || null} size={56} />
-        <T v="small" tone="green">Change logo</T>
+        <T v="small" tone="accent">Change logo</T>
       </Pressable>
       <Field label="Business name" value={f.name} onChangeText={set("name")} />
       <Field label="Booking link" value={f.slug} onChangeText={set("slug")} autoCapitalize="none" hint={`${webHost()}/${f.slug}. Changing it breaks links you've already shared.`} />

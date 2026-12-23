@@ -5,7 +5,7 @@ import { Pressable, ScrollView, Share, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { BadgeCheck, ChevronLeft, Clock, Flag, Heart, MapPin, MessageCircle, Share2, Star } from "lucide-react-native";
 import { duration, money, when } from "@plug/api-client";
-import { Async, Avatar, Badge, BottomBar, Button, Chip, Chips, IconButton, List, Note, Photo, Row, Section, Skeleton, T, colors } from "@/components/ui";
+import { Async, Avatar, Badge, BottomBar, Button, IconButton, List, Note, Photo, Row, Section, Segmented, Skeleton, T, colors } from "@/components/ui";
 import { api, unwrap } from "@/lib/api";
 import { config } from "@/lib/config";
 import { useBookingDraft } from "@/stores/booking";
@@ -55,7 +55,7 @@ export default function BusinessProfile() {
           <>
             <ScrollView contentContainerStyle={{ paddingBottom: 24 }}>
               <View>
-                <Photo uri={p.coverUrl ?? p.photos?.[0]} height={260} />
+                <Photo uri={p.coverUrl ?? p.photos?.[0]} height={340} />
                 <SafeAreaView edges={["top"]} style={{ position: "absolute", left: 16, right: 16, flexDirection: "row", justifyContent: "space-between" }}>
                   <IconButton icon={ChevronLeft} label="Back" onPress={() => router.back()} />
                   <View style={{ flexDirection: "row", gap: 8 }}>
@@ -64,35 +64,27 @@ export default function BusinessProfile() {
                       accessibilityRole="button"
                       accessibilityLabel={p.favourite ? "Remove from saved" : "Save"}
                       onPress={() => fav.mutate(!p.favourite)}
-                      style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.white, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: colors.line }}
+                      style={({ pressed }) => ({ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.white, alignItems: "center", justifyContent: "center", opacity: pressed ? 0.6 : 1 })}
                     >
-                      <Heart size={20} color={p.favourite ? colors.green : colors.ink} fill={p.favourite ? colors.green : "transparent"} strokeWidth={1.75} />
+                      <Heart size={19} color={colors.ink} fill={p.favourite ? colors.ink : "transparent"} strokeWidth={1.6} />
                     </Pressable>
                   </View>
                 </SafeAreaView>
               </View>
 
-              <View style={{ padding: 20, gap: 16 }}>
-                <View style={{ flexDirection: "row", gap: 14, alignItems: "center" }}>
-                  <Avatar name={p.name} src={p.logoUrl} size={64} />
-                  <View style={{ flex: 1, gap: 4 }}>
-                    <T v="title">{p.name}</T>
-                    <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                      {p.ratingCount ? (
-                        <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }} accessibilityLabel={`Rated ${p.rating?.toFixed(1)} from ${p.ratingCount} reviews`}>
-                          <Star size={14} color={colors.ink} fill={colors.ink} strokeWidth={1.75} />
-                          <T v="small">{p.rating?.toFixed(1)} ({p.ratingCount})</T>
-                        </View>
-                      ) : (
-                        <T v="small" tone="ink2">New on Plug</T>
-                      )}
-                      {p.verified && (
-                        <View style={{ flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: colors.tint, borderRadius: 6, paddingHorizontal: 8, height: 22 }}>
-                          <BadgeCheck size={13} color={colors.greenDark} strokeWidth={1.75} />
-                          <T v="caption" style={{ color: colors.greenDark }}>Verified</T>
-                        </View>
-                      )}
-                    </View>
+              <View style={{ padding: 20, paddingTop: 22, gap: 18 }}>
+                <View style={{ gap: 12 }}>
+                  <View style={{ flexDirection: "row", gap: 14, alignItems: "flex-start" }}>
+                    <T v="hero" style={{ flex: 1 }}>{p.name}</T>
+                    {p.logoUrl ? <Avatar name={p.name} src={p.logoUrl} size={52} /> : null}
+                  </View>
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                    {p.ratingCount ? (
+                      <Pill label={`${p.rating?.toFixed(1)}  ·  ${p.ratingCount} reviews`} icon={<Star size={12} color={colors.ink} fill={colors.ink} strokeWidth={0} />} a11y={`Rated ${p.rating?.toFixed(1)} from ${p.ratingCount} reviews`} />
+                    ) : (
+                      <Pill label="New on Plug" />
+                    )}
+                    {p.verified && <Pill label="Verified" icon={<BadgeCheck size={13} color={colors.ink} strokeWidth={1.8} />} />}
                   </View>
                 </View>
                 {p.tagline && <T tone="ink2">{p.tagline}</T>}
@@ -109,15 +101,15 @@ export default function BusinessProfile() {
 
                 {p.photos && p.photos.length > 1 && (
                   <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-                    {p.photos.map((u) => <Photo key={u} uri={u} height={110} radius={12} style={{ width: 110 }} />)}
+                    {p.photos.map((u) => <Photo key={u} uri={u} height={150} radius={10} style={{ width: 120 }} />)}
                   </ScrollView>
                 )}
 
-                <Chips>
-                  <Chip label="Services" on={tab === "services"} onPress={() => setTab("services")} />
-                  <Chip label={`Reviews${p.ratingCount ? ` (${p.ratingCount})` : ""}`} on={tab === "reviews"} onPress={() => setTab("reviews")} />
-                  <Chip label="About" on={tab === "about"} onPress={() => setTab("about")} />
-                </Chips>
+                <Segmented<Tab>
+                  value={tab}
+                  onChange={setTab}
+                  options={[{ key: "services", label: "Services" }, { key: "reviews", label: `Reviews${p.ratingCount ? ` ${p.ratingCount}` : ""}` }, { key: "about", label: "About" }]}
+                />
 
                 {tab === "services" && (
                   <View style={{ gap: 16 }}>
@@ -131,7 +123,7 @@ export default function BusinessProfile() {
                               testID="service-row"
                               title={s.name}
                               sub={`${duration(s.durationMin ?? 0)}${s.deposit ? ` · ${money(s.deposit, s.currency)} deposit` : ""}`}
-                              right={<T v="heading">{s.priceFrom ? "from " : ""}{money(s.price ?? 0, s.currency)}</T>}
+                              right={<T v="heading" num>{s.priceFrom ? "from " : ""}{money(s.price ?? 0, s.currency)}</T>}
                               onPress={preview ? undefined : () => {
                                 draft.reset();
                                 draft.set({ businessId: p.id, businessName: p.name, businessSlug: p.slug, serviceId: s.id, serviceName: s.name, durationMin: s.durationMin, price: s.price, currency: s.currency, photo: s.photo ?? p.coverUrl });
@@ -150,7 +142,7 @@ export default function BusinessProfile() {
                               key={k.id}
                               title={k.name}
                               sub={`${k.sessions} sessions · ${money(k.perSession ?? 0, k.currency)} each`}
-                              right={<T v="heading">{money(k.price ?? 0, k.currency)}</T>}
+                              right={<T v="heading" num>{money(k.price ?? 0, k.currency)}</T>}
                               onPress={() => router.push({ pathname: "/(customer)/packages", params: { slug: p.slug! } })}
                             />
                           ))}
@@ -161,20 +153,25 @@ export default function BusinessProfile() {
                 )}
 
                 {tab === "reviews" && (
-                  <View style={{ gap: 10 }}>
+                  <View>
                     {!p.reviews?.reviews?.length && <T tone="ink2">No reviews yet.</T>}
-                    {p.reviews?.reviews?.map((r) => (
-                      <View key={r.id} style={{ backgroundColor: colors.white, borderRadius: 16, borderWidth: 1, borderColor: colors.line, padding: 14, gap: 8 }}>
+                    {p.reviews?.reviews?.map((r, i) => (
+                      <View key={r.id} style={{ paddingVertical: 16, gap: 8, borderTopWidth: i ? 1 : 0, borderTopColor: colors.line }}>
                         <View style={{ flexDirection: "row", gap: 10, alignItems: "center" }}>
                           <Avatar name={r.author} size={32} />
-                          <T v="small" style={{ flex: 1 }}>{r.author}</T>
+                          <T v="smallStrong" style={{ flex: 1 }}>{r.author}</T>
                           <View style={{ flexDirection: "row", gap: 2 }} accessibilityLabel={`${r.rating} out of 5`}>
-                            {[1, 2, 3, 4, 5].map((n) => <Star key={n} size={12} color={n <= (r.rating ?? 0) ? colors.ink : colors.line} fill={n <= (r.rating ?? 0) ? colors.ink : "transparent"} strokeWidth={1.75} />)}
+                            {[1, 2, 3, 4, 5].map((n) => <Star key={n} size={12} color={n <= (r.rating ?? 0) ? colors.ink : colors.lineStrong} fill={n <= (r.rating ?? 0) ? colors.ink : "transparent"} strokeWidth={n <= (r.rating ?? 0) ? 0 : 1.4} />)}
                           </View>
                         </View>
                         {r.about && <T v="caption" tone="ink3">{r.about}</T>}
                         {r.body && <T>{r.body}</T>}
-                        {r.reply && <T v="small" tone="ink2" style={{ borderLeftWidth: 2, borderLeftColor: colors.line, paddingLeft: 10 }}>{p.name}: {r.reply}</T>}
+                        {r.reply && (
+                          <View style={{ backgroundColor: colors.surface, borderRadius: 10, padding: 12, gap: 2 }}>
+                            <T v="smallStrong">{p.name}</T>
+                            <T v="small" tone="ink2">{r.reply}</T>
+                          </View>
+                        )}
                       </View>
                     ))}
                   </View>
@@ -196,7 +193,7 @@ export default function BusinessProfile() {
                         {p.policies.cashAccepted ? " Cash accepted." : ""}
                       </Note>
                     )}
-                    {p.instagram && <Badge label={`@${p.instagram}`} kind="cream" />}
+                    {p.instagram && <Badge label={`@${p.instagram}`} kind="neutral" />}
                     <Button title="Report this business" kind="secondary" small icon={Flag} onPress={() => router.push({ pathname: "/(customer)/report", params: { targetType: "business", targetId: p.id! } })} />
                   </View>
                 )}
@@ -207,11 +204,14 @@ export default function BusinessProfile() {
                 <T v="small" tone="ink2" center accessibilityRole="alert">Preview. This is what clients see. Booking and messages are off here.</T>
               </BottomBar>
             ) : <BottomBar>
-              <View style={{ flexDirection: "row", gap: 12 }}>
-                <Button title="Message" kind="secondary" style={{ flex: 1 }} onPress={() => message.mutate()} loading={message.isPending} />
-                <Button testID="book-cta" title="Book" style={{ flex: 2 }} onPress={() => setTab("services")} disabled={!p.services?.length} />
+              <View style={{ flexDirection: "row", gap: 10, alignItems: "center" }}>
+                <View style={{ flex: 1 }}>
+                  <T v="caption" tone="ink2">{p.nextAvailable ? "Next free" : "Book online"}</T>
+                  <T v="bodyStrong" num lines={1}>{p.nextAvailable ? when(p.nextAvailable) : "Pick a service"}</T>
+                </View>
+                <IconButton icon={MessageCircle} label="Message" onPress={() => message.mutate()} size={50} />
+                <Button testID="book-cta" title="Book" style={{ paddingHorizontal: 30 }} onPress={() => setTab("services")} disabled={!p.services?.length} />
               </View>
-              {p.nextAvailable && <T v="caption" tone="ink3" center>Next free: {when(p.nextAvailable)}</T>}
             </BottomBar>}
           </>
         )}
@@ -222,9 +222,18 @@ export default function BusinessProfile() {
 
 function Line({ icon: I, children, green }: { icon: typeof MapPin; children: React.ReactNode; green?: boolean }) {
   return (
-    <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
-      <I size={16} color={colors.ink2} strokeWidth={1.75} />
-      <T v="small" tone={green ? "green" : "ink2"} style={{ flex: 1 }}>{children}</T>
+    <View style={{ flexDirection: "row", gap: 10, alignItems: "center" }}>
+      <I size={16} color={colors.ink} strokeWidth={1.6} />
+      <T v={green ? "smallStrong" : "small"} tone={green ? "ink" : "ink2"} style={{ flex: 1 }}>{children}</T>
+    </View>
+  );
+}
+
+function Pill({ label, icon, a11y }: { label: string; icon?: React.ReactNode; a11y?: string }) {
+  return (
+    <View accessibilityLabel={a11y ?? label} style={{ flexDirection: "row", alignItems: "center", gap: 5, height: 28, paddingHorizontal: 11, borderRadius: 14, borderWidth: 1, borderColor: colors.line }}>
+      {icon}
+      <T v="caption" num>{label}</T>
     </View>
   );
 }

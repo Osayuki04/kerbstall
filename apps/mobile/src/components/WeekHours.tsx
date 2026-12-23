@@ -21,7 +21,7 @@ export function WeekHours({ value, onChange }: { value: Day[]; onChange: (v: Day
               {d.open ? `${clock(d.start)} – ${clock(d.end)}` : "Closed"}
             </T>
             {d.open && <Button small kind="secondary" title={editing === i ? "Done" : "Change"} onPress={() => setEditing(editing === i ? null : i)} />}
-            <Switch accessibilityLabel={`Open on ${DAYS[i]}`} value={d.open} onValueChange={(v) => set(i, { open: v })} trackColor={{ true: colors.green, false: colors.line }} thumbColor={colors.white} />
+            <Switch accessibilityLabel={`Open on ${DAYS[i]}`} value={d.open} onValueChange={(v) => set(i, { open: v })} trackColor={{ true: colors.accent, false: colors.line }} thumbColor={colors.white} />
           </View>
           {editing === i && d.open && (
             <View style={{ gap: 6 }}>

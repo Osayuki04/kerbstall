@@ -1,4 +1,4 @@
-import { DMSans_400Regular, DMSans_500Medium, DMSans_600SemiBold, DMSans_700Bold, useFonts } from "@expo-google-fonts/dm-sans";
+import { Geist_400Regular, Geist_500Medium, Geist_600SemiBold, Geist_700Bold, useFonts } from "@expo-google-fonts/geist";
 import { StripeProvider } from "@stripe/stripe-react-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
@@ -8,7 +8,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { ApiError } from "@plug/api-client";
-import { colors } from "@plug/ui-tokens";
+import { colors } from "@plug/design";
 import { api, unwrap } from "@/lib/api";
 import { config } from "@/lib/config";
 import { auth } from "@/lib/session";
@@ -33,7 +33,7 @@ function Payments({ children }: { children: ReactNode }) {
 }
 
 export default function RootLayout() {
-  const [fonts] = useFonts({ DMSans_400Regular, DMSans_500Medium, DMSans_600SemiBold, DMSans_700Bold });
+  const [fonts] = useFonts({ Geist_400Regular, Geist_500Medium, Geist_600SemiBold, Geist_700Bold });
   const [booted, setBooted] = useState(false);
   const { hydrate, setMe } = useSession();
 

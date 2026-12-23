@@ -4,7 +4,7 @@ import { useState } from "react";
 import { View } from "react-native";
 import { Info, Lock, Wallet } from "lucide-react-native";
 import { ApiError, money, when } from "@plug/api-client";
-import { Button, Card, Divider, ErrorView, Field, Header, Note, Photo, Screen, Skeleton, SumRow, T, Toggle, colors } from "@/components/ui";
+import { Button, Card, ErrorView, Field, Header, Note, Photo, Screen, Skeleton, SumRow, T, Ticket, Toggle, colors } from "@/components/ui";
 import { api, unwrap } from "@/lib/api";
 import { pay, returnUrl } from "@/lib/pay";
 import { useStripeSafe } from "@/lib/useStripeSafe";
@@ -59,30 +59,32 @@ export default function Checkout() {
   const q = quote.data;
   const later = (q?.total ?? 0) - (q?.dueNow ?? 0);
   const isDeposit = !!q?.deposit && q.dueNow === q.deposit && later > 0;
-  const label = q?.dueNow ? `Pay ${money(q.dueNow, q.currency)}${isDeposit ? " deposit" : ""}` : "Confirm booking";
+  const action = q?.dueNow ? "Pay" : "Confirm";
   const codeRejected = quote.isError && !!applied;
 
   return (
     <Screen
-      bottom={
-        <>
-          <Button testID="pay" title={label} onPress={() => book.mutate()} loading={book.isPending} disabled={!q || codeRejected || !d.start} />
-          <View style={{ flexDirection: "row", gap: 6, justifyContent: "center", alignItems: "center" }}>
-            <Lock size={13} color={colors.ink3} strokeWidth={1.75} />
-            <T v="caption" tone="ink3">Secure payment. Your time is held while you pay.</T>
-          </View>
-        </>
+      footer={
+        <Ticket
+          testID="pay"
+          label={q?.dueNow ? (isDeposit ? "Deposit now" : "Total now") : "Nothing to pay now"}
+          total={q ? money(q.dueNow ?? 0, q.currency) : "…"}
+          action={action}
+          onPress={() => book.mutate()}
+          loading={book.isPending}
+          disabled={!q || codeRejected || !d.start}
+        />
       }
     >
-      <Header title="Confirm booking" />
-      <Card style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>
-        <Photo uri={d.photo} height={64} radius={12} style={{ width: 64 }} />
+      <Header title="Review and book" />
+      <View style={{ flexDirection: "row", gap: 14, alignItems: "center" }}>
+        <Photo uri={d.photo} height={76} radius={10} style={{ width: 76 }} />
         <View style={{ flex: 1, gap: 2 }}>
           <T v="heading">{d.serviceName}</T>
           <T v="small" tone="ink2">{d.businessName}</T>
-          <T v="small" tone="green">{when(d.start, d.timezone)}</T>
+          <T v="smallStrong" num>{when(d.start, d.timezone)}</T>
         </View>
-      </Card>
+      </View>
 
       {quote.isLoading ? (
         <View style={{ gap: 8 }}><Skeleton h={18} /><Skeleton h={18} /><Skeleton h={22} /></View>
@@ -93,7 +95,6 @@ export default function Checkout() {
           <SumRow label={d.serviceName ?? "Service"} value={money(service?.price ?? q.price, q.currency)} />
           {addons.map((a) => <SumRow key={a.id} label={a.name ?? ""} value={money(a.price, q.currency)} />)}
           {q.discount ? <SumRow label={q.discountLabel ?? "Discount"} value={`-${money(q.discount, q.currency)}`} /> : null}
-          <Divider space={8} />
           <SumRow strong label={isDeposit ? "Deposit to pay now" : "Pay now"} value={money(q.dueNow, q.currency)} />
           {later > 0 && <SumRow label="Pay at the appointment" value={money(later, q.currency)} />}
         </View>
@@ -111,14 +112,14 @@ export default function Checkout() {
             if (applied) { setApplied(undefined); setCode(""); }
             else setApplied(code.trim());
           }}
-          style={{ height: 52, marginBottom: codeRejected ? 22 : 0 }}
+          style={{ height: 50, marginBottom: codeRejected ? 22 : 0 }}
         />
       </View>
 
       {policies?.cashAccepted && <Toggle label="Pay in person" sub="Pay the business on the day instead" value={payInPerson} onChange={setPayInPerson} />}
       {!payInPerson && (
         <Card style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-          <Wallet size={20} color={colors.ink} strokeWidth={1.75} />
+          <Wallet size={20} color={colors.ink} strokeWidth={1.6} />
           <View style={{ flex: 1 }}>
             <T v="bodyStrong">Card, Apple Pay, Google Pay or bank</T>
             <T v="caption" tone="ink2">You choose on the next screen</T>
@@ -129,6 +130,10 @@ export default function Checkout() {
       <Note icon={Info}>
         {policies?.freeCancelHours ? `Free cancellation until ${policies.freeCancelHours} hours before. After that the deposit is not refunded.` : "Deposits are not refunded."}
       </Note>
+      <View style={{ flexDirection: "row", gap: 6, alignItems: "center" }}>
+        <Lock size={13} color={colors.ink2} strokeWidth={1.6} />
+        <T v="caption" tone="ink2">Secure payment. Your time is held while you pay.</T>
+      </View>
       {error && <T v="small" tone="danger" accessibilityRole="alert">{error}</T>}
     </Screen>
   );

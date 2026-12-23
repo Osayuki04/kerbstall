@@ -33,15 +33,15 @@ export default function Plan() {
     ...(plans.data?.features ?? []).map((f) => [f, false, true] as [string, boolean, boolean]),
     ...(plans.data?.feeBps ? [["Plug fee on payments", pct(plans.data.feeBps.free), pct(plans.data.feeBps.pro)] as [string, string, string]] : []),
   ];
-  const cell = (v: boolean | string) => (typeof v === "string" ? <T v="small">{v}</T> : v ? <Check size={16} color={colors.green} strokeWidth={2} accessibilityLabel="Included" /> : <Minus size={16} color={colors.ink3} strokeWidth={2} accessibilityLabel="Not included" />);
+  const cell = (v: boolean | string) => (typeof v === "string" ? <T v="small">{v}</T> : v ? <Check size={16} color={colors.accent} strokeWidth={2} accessibilityLabel="Included" /> : <Minus size={16} color={colors.ink3} strokeWidth={2} accessibilityLabel="Not included" />);
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <View style={{ height: 200, backgroundColor: colors.dark }}>
+      <View style={{ height: 200, backgroundColor: colors.inverse }}>
         <SafeAreaView edges={["top"]} style={{ paddingHorizontal: 20, paddingTop: 8 }}>
           <IconButton icon={X} label="Close" onPress={() => router.back()} />
         </SafeAreaView>
-        <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}><Crown size={44} color={colors.tint} strokeWidth={1.5} /></View>
+        <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}><Crown size={44} color={colors.surface} strokeWidth={1.5} /></View>
       </View>
       <Screen edges={[]} bottom={isPro ? <T tone="ink2" center>You're on Plug Pro. Manage or cancel it in Settings.</T> : role === "owner" ? (
         <View style={{ gap: 6 }}>
@@ -50,7 +50,7 @@ export default function Plan() {
         </View>
       ) : <T tone="ink2" center>Ask the owner to upgrade.</T>}>
         <View style={{ gap: 8, paddingTop: 16 }}>
-          <Badge label="Pro" kind="dark" />
+          <Badge label="Pro" kind="solid" />
           <T v="title" style={{ fontSize: 26, lineHeight: 32 }}>Do more with Plug Pro</T>
           <T tone="ink2">Your own domain, a team, more locations and memberships, with a weekly round-up of how you're doing.</T>
         </View>
@@ -62,7 +62,7 @@ export default function Plan() {
           <View style={{ flexDirection: "row", paddingVertical: 10 }}>
             <T v="caption" tone="ink2" style={{ flex: 1 }}>Feature</T>
             <T v="caption" tone="ink2" style={{ width: 56, textAlign: "center" }}>Free</T>
-            <T v="caption" style={{ width: 56, textAlign: "center", fontFamily: "DMSans_600SemiBold" }}>Pro</T>
+            <T v="caption" style={{ width: 56, textAlign: "center", fontFamily: "Geist_600SemiBold" }}>Pro</T>
           </View>
           {rows.map(([name, free, pro]) => (
             <View key={name} style={{ flexDirection: "row", alignItems: "center", paddingVertical: 12, borderTopWidth: 1, borderTopColor: colors.line }}>

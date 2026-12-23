@@ -31,7 +31,7 @@ export async function pay(payment: Payment, stripe?: StripeLike): Promise<PayRes
     returnURL: returnUrl(),
     applePay: { merchantCountryCode: "GB" },
     googlePay: { merchantCountryCode: "GB", testEnv: __DEV__ },
-    appearance: { colors: { primary: "#4F6D35" }, shapes: { borderRadius: 12 } },
+    appearance: { colors: { primary: "#0B0B0B" }, shapes: { borderRadius: 10 } },
   });
   if (init.error) return "failed";
   const res = await stripe.presentPaymentSheet();

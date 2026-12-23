@@ -32,12 +32,12 @@ export default function Stock() {
               <List>
                 {d.map((s) => (
                   <Row key={`${s.productId}-${s.variantId ?? ""}`} testID={`stock-${s.productId}`}
-                    left={s.photo ? <Image source={{ uri: s.photo }} style={{ width: 44, height: 44, borderRadius: 10, backgroundColor: colors.cream }} accessibilityIgnoresInvertColors /> : <View style={{ width: 44, height: 44, borderRadius: 10, backgroundColor: colors.cream }} />}
+                    left={s.photo ? <Image source={{ uri: s.photo }} style={{ width: 44, height: 44, borderRadius: 10, backgroundColor: colors.surface }} accessibilityIgnoresInvertColors /> : <View style={{ width: 44, height: 44, borderRadius: 10, backgroundColor: colors.surface }} />}
                     title={`${s.name}${s.variantName ? ` · ${s.variantName}` : ""}`}
                     sub={`${money(s.price, s.currency ?? currency)} · sold ${s.soldLast7Days ?? 0} this week`}
                     right={<View style={{ alignItems: "flex-end", gap: 4 }}>
                       <T v="heading" tone={s.soldOut ? "ink3" : "ink"}>{s.qty ?? 0}</T>
-                      {s.soldOut ? <Badge kind="dark" label="Sold out" /> : s.low ? <Badge kind="cream" label="Low" /> : null}
+                      {s.soldOut ? <Badge kind="solid" label="Sold out" /> : s.low ? <Badge kind="neutral" label="Low" /> : null}
                     </View>}
                     onPress={() => router.push({ pathname: "/(business)/product/[id]", params: { id: s.productId! } })}
                   />

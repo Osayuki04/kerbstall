@@ -48,7 +48,7 @@ export default function ServiceDetails() {
                           right={
                             <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }} accessibilityRole="checkbox" accessibilityState={{ checked: on }}>
                               <T v="bodyStrong">+{money(a.price, service.currency)}</T>
-                              <View style={{ width: 24, height: 24, borderRadius: 6, borderWidth: 1.5, borderColor: on ? colors.green : colors.line, backgroundColor: on ? colors.green : colors.white, alignItems: "center", justifyContent: "center" }}>
+                              <View style={{ width: 24, height: 24, borderRadius: 6, borderWidth: 1.5, borderColor: on ? colors.accent : colors.line, backgroundColor: on ? colors.accent : colors.white, alignItems: "center", justifyContent: "center" }}>
                                 {on && <Check size={16} color={colors.white} strokeWidth={2} />}
                               </View>
                             </View>

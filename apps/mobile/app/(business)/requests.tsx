@@ -57,8 +57,8 @@ export default function Requests() {
                   {b.notes && <T v="small" tone="ink2">"{b.notes}"</T>}
                   <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
                     {waitingPay ? <Badge kind="warn" label="Waiting for payment" />
-                      : b.amountPaid ? <Badge label={`${money(b.amountPaid, b.currency)} paid`} /> : b.payInPerson ? <Badge kind="cream" label="Pays in person" /> : null}
-                    {b.source === "marketplace" && <Badge kind="cream" label="From Plug search" />}
+                      : b.amountPaid ? <Badge label={`${money(b.amountPaid, b.currency)} paid`} /> : b.payInPerson ? <Badge kind="neutral" label="Pays in person" /> : null}
+                    {b.source === "marketplace" && <Badge kind="neutral" label="From Plug search" />}
                   </View>
                   {tab === "new" && !waitingPay && b.status === "confirmed" && !b.acceptedAt && (
                     <View style={{ flexDirection: "row", gap: 10 }}>

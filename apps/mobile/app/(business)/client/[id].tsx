@@ -60,7 +60,7 @@ export default function Client() {
               <View style={{ flex: 1, gap: 4 }}>
                 <T v="title">{c.name}</T>
                 <T v="small" tone="ink2">{[c.since, c.phone].filter(Boolean).join(" · ")}</T>
-                {(c.tags?.length ?? 0) > 0 && <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>{c.tags!.map((t) => <Badge key={t} label={t} kind={WARN.has(t) ? "warn" : c.autoTags?.includes(t) ? "green" : "cream"} />)}</View>}
+                {(c.tags?.length ?? 0) > 0 && <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>{c.tags!.map((t) => <Badge key={t} label={t} kind={WARN.has(t) ? "warn" : c.autoTags?.includes(t) ? "positive" : "neutral"} />)}</View>}
               </View>
             </View>
             <View style={{ flexDirection: "row", gap: 10 }}>
@@ -73,7 +73,7 @@ export default function Client() {
               {!c.canMessage && c.phone && <Button kind="secondary" style={{ flex: 1 }} icon={Phone} title="Call" onPress={() => void Linking.openURL(`tel:${c.phone}`)} />}
               <Button style={{ flex: 1 }} title={food ? "New order" : "Book again"} onPress={() => router.push({ pathname: "/(business)/add-booking", params: { clientId: c.id! } })} />
             </View>
-            {c.nextVisit && <T v="small" tone="green">Next: {c.nextVisit}</T>}
+            {c.nextVisit && <T v="small" tone="accent">Next: {c.nextVisit}</T>}
 
             <Card tint>
               <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
@@ -90,7 +90,7 @@ export default function Client() {
                     <Pressable key={`${h.type}-${h.id}`} accessibilityRole="button" accessibilityLabel={`${h.title}, ${h.when}, ${h.status}, ${h.amountLabel}`}
                       onPress={() => h.type === "order" ? router.push({ pathname: "/(business)/order/[id]", params: { id: h.id! } }) : router.push({ pathname: "/(business)/appointment/[id]", params: { id: h.id! } })}
                       style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, borderTopWidth: i ? 1 : 0, borderTopColor: colors.line }}>
-                      <View style={{ width: 44, height: 44, borderRadius: 10, backgroundColor: colors.cream, alignItems: "center", justifyContent: "center" }}>
+                      <View style={{ width: 44, height: 44, borderRadius: 10, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center" }}>
                         {h.type === "order" ? <ShoppingBag size={20} color={colors.ink2} strokeWidth={1.75} /> : <CalendarCheck size={20} color={colors.ink2} strokeWidth={1.75} />}
                       </View>
                       <View style={{ flex: 1 }}>

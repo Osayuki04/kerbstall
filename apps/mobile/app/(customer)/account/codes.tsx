@@ -32,7 +32,7 @@ export default function Codes() {
       <Header title="Offers and codes" />
       <View style={{ gap: 6 }}>
         <T v="small" tone="ink2">Enter a code</T>
-        <View style={{ flexDirection: "row", alignItems: "center", height: 52, borderRadius: 12, borderWidth: focus ? 1.5 : 1, borderColor: err ? colors.danger : focus ? colors.green : colors.line, backgroundColor: colors.white, paddingLeft: 16 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", height: 52, borderRadius: 12, borderWidth: focus ? 1.5 : 1, borderColor: err ? colors.danger : focus ? colors.accent : colors.line, backgroundColor: colors.white, paddingLeft: 16 }}>
           <TextInput
             testID="code"
             accessibilityLabel="Code"
@@ -45,18 +45,18 @@ export default function Codes() {
             maxLength={20}
             returnKeyType="done"
             onSubmitEditing={() => code.trim() && add.mutate()}
-            style={{ flex: 1, height: 52, fontFamily: "DMSans_500Medium", fontSize: 15, color: colors.ink }}
+            style={{ flex: 1, height: 52, fontFamily: "Geist_500Medium", fontSize: 15, color: colors.ink }}
           />
           <Pressable accessibilityRole="button" disabled={!code.trim() || add.isPending} onPress={() => add.mutate()} style={{ paddingHorizontal: 16, height: 52, justifyContent: "center" }}>
-            <T v="bodyStrong" tone={code.trim() ? "green" : "ink3"}>{add.isPending ? "Checking" : "Apply"}</T>
+            <T v="bodyStrong" tone={code.trim() ? "accent" : "ink3"}>{add.isPending ? "Checking" : "Apply"}</T>
           </Pressable>
         </View>
         {err && <T v="small" tone="danger" accessibilityRole="alert">{err}</T>}
       </View>
       {added && (
-        <View accessibilityRole="alert" style={{ flexDirection: "row", gap: 10, alignItems: "center", backgroundColor: colors.tint, borderRadius: 12, padding: 12 }}>
-          <Check size={18} color={colors.green} strokeWidth={2} />
-          <T v="small" style={{ flex: 1, color: colors.greenDark }}>{added.code?.code} saved: {added.description} at {added.businessName}. It is applied at checkout.</T>
+        <View accessibilityRole="alert" style={{ flexDirection: "row", gap: 10, alignItems: "center", backgroundColor: colors.surface, borderRadius: 12, padding: 12 }}>
+          <Check size={18} color={colors.accent} strokeWidth={2} />
+          <T v="small" style={{ flex: 1, color: colors.ink }}>{added.code?.code} saved: {added.description} at {added.businessName}. It is applied at checkout.</T>
         </View>
       )}
 
@@ -87,7 +87,7 @@ function CodeRow({ s, onUse }: { s: Saved; onUse: () => void }) {
       left={<Avatar name={s.businessName} size={44} />}
       title={`${s.code?.code} · ${s.description}`}
       sub={`${s.businessName}${ends}`}
-      right={<T v="bodyStrong" tone="green">Use</T>}
+      right={<T v="bodyStrong" tone="accent">Use</T>}
       onPress={onUse}
     />
   );

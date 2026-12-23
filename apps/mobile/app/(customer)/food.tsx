@@ -95,7 +95,7 @@ export default function Food() {
                   hitSlop={8}
                   style={{ position: "absolute", right: 12, top: 12, width: 36, height: 36, borderRadius: 18, backgroundColor: colors.white, alignItems: "center", justifyContent: "center" }}
                 >
-                  <Heart size={18} color={c.favourite ? colors.green : colors.ink} fill={c.favourite ? colors.green : "transparent"} strokeWidth={1.75} />
+                  <Heart size={18} color={c.favourite ? colors.accent : colors.ink} fill={c.favourite ? colors.accent : "transparent"} strokeWidth={1.75} />
                 </Pressable>
               </View>
               <View style={{ flexDirection: "row", alignItems: "center" }}>
@@ -109,7 +109,7 @@ export default function Food() {
                 ) : null}
               </View>
               <T v="small" tone="ink2">{[c.tagline, c.distanceLabel].filter(Boolean).join(" · ")}</T>
-              <T v="small" tone="green">{c.label}{c.delivery ? " · delivery available" : ""}</T>
+              <T v="small" tone="accent">{c.label}{c.delivery ? " · delivery available" : ""}</T>
             </Pressable>
           )}
         />

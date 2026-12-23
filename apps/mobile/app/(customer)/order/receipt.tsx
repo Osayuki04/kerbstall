@@ -37,11 +37,11 @@ export default function Receipt() {
             <>
               <Header title="Receipt" right={<IconButton icon={ShareIcon} label="Share receipt" onPress={() => pdf.mutate(o)} />} />
               <View style={{ alignItems: "center", gap: 4 }}>
-                <T v="title" tone="green" style={{ fontFamily: "DMSans_700Bold" }}>plug</T>
+                <T v="title" tone="accent" style={{ fontFamily: "Geist_700Bold" }}>plug</T>
                 <T v="heading" center>Receipt from {o.business?.name}</T>
                 <T v="caption" tone="ink3">Order {o.code} · {stamp(o.paidAt ?? o.createdAt)}</T>
               </View>
-              <View style={{ backgroundColor: colors.cream, borderRadius: 16, padding: 16 }}>
+              <View style={{ backgroundColor: colors.surface, borderRadius: 16, padding: 16 }}>
                 {o.lines?.map((l, i) => (
                   <View key={i}>
                     <SumRow label={`${l.qty} × ${l.name}`} value={money(l.total, o.currency)} />
@@ -86,10 +86,10 @@ function receiptHtml(o: Order): string {
     .map((l) => row(`${l.qty} × ${l.name}${l.addons?.length ? ` (${l.addons.join(", ")})` : ""}`, money(l.total, o.currency)))
     .join("");
   return `<!doctype html><html><head><meta charset="utf-8"><style>
-    body{font-family:-apple-system,Helvetica,Arial,sans-serif;color:#1B1D18;padding:28px;font-size:12px}
-    h1{color:#4F6D35;font-size:22px;margin:0 0 6px} h2{font-size:15px;margin:0 0 2px} .muted{color:#62665D}
-    table{width:100%;border-collapse:collapse;margin-top:18px;background:#F1ECDF;border-radius:10px}
-    td{padding:7px 12px} .r{text-align:right} tr.strong td{font-weight:700;border-top:1px solid #E7E3D8}
+    body{font-family:-apple-system,Helvetica,Arial,sans-serif;color:#0B0B0B;padding:28px;font-size:12px}
+    h1{color:#0B0B0B;letter-spacing:-0.5px;font-size:22px;margin:0 0 6px} h2{font-size:15px;margin:0 0 2px} .muted{color:#4F4F4D}
+    table{width:100%;border-collapse:collapse;margin-top:18px;background:#F4F4F3;border-radius:10px}
+    td{padding:7px 12px} .r{text-align:right} tr.strong td{font-weight:700;border-top:1px solid #E4E4E2}
   </style></head><body>
     <h1>plug</h1><h2>Receipt from ${esc(o.business?.name)}</h2>
     <div class="muted">Order ${esc(o.code)} · ${esc(stamp(o.paidAt ?? o.createdAt))}</div>

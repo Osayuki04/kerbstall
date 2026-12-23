@@ -11,7 +11,7 @@ const config: ExpoConfig = {
   orientation: "portrait",
   icon: "./assets/images/icon.png",
   userInterfaceStyle: "light",
-  backgroundColor: "#F7F5EF",
+  backgroundColor: "#FFFFFF",
   ios: {
     bundleIdentifier: `to.plug.app${suffix}`,
     supportsTablet: false,
@@ -26,7 +26,7 @@ const config: ExpoConfig = {
   android: {
     package: `to.plug.app${suffix}`,
     adaptiveIcon: {
-      backgroundColor: "#F7F5EF",
+      backgroundColor: "#FFFFFF",
       foregroundImage: "./assets/images/android-icon-foreground.png",
       backgroundImage: "./assets/images/android-icon-background.png",
       monochromeImage: "./assets/images/android-icon-monochrome.png",
@@ -46,8 +46,8 @@ const config: ExpoConfig = {
     "expo-router",
     "expo-secure-store",
     "expo-sharing",
-    ["expo-splash-screen", { backgroundColor: "#F7F5EF", image: "./assets/images/splash-icon.png", imageWidth: 76 }],
-    ["expo-notifications", { color: "#4F6D35" }],
+    ["expo-splash-screen", { backgroundColor: "#FFFFFF", image: "./assets/images/splash-icon.png", imageWidth: 76 }],
+    ["expo-notifications", { color: "#0B0B0B" }],
     ["expo-location", { locationWhenInUsePermission: "Plug uses your location to show businesses and food near you." }],
     ["expo-image-picker", { photosPermission: "Plug lets you add photos of your work, menu and business." }],
     ["@stripe/stripe-react-native", { merchantIdentifier: "merchant.to.plug", enableGooglePay: true }],
@@ -57,10 +57,10 @@ const config: ExpoConfig = {
       "expo-font",
       {
         fonts: [
-          "@expo-google-fonts/dm-sans/400Regular/DMSans_400Regular.ttf",
-          "@expo-google-fonts/dm-sans/500Medium/DMSans_500Medium.ttf",
-          "@expo-google-fonts/dm-sans/600SemiBold/DMSans_600SemiBold.ttf",
-          "@expo-google-fonts/dm-sans/700Bold/DMSans_700Bold.ttf",
+          "@expo-google-fonts/geist/400Regular/Geist_400Regular.ttf",
+          "@expo-google-fonts/geist/500Medium/Geist_500Medium.ttf",
+          "@expo-google-fonts/geist/600SemiBold/Geist_600SemiBold.ttf",
+          "@expo-google-fonts/geist/700Bold/Geist_700Bold.ttf",
         ],
       },
     ],

@@ -40,7 +40,7 @@ export default function Notifications() {
       <View style={{ paddingHorizontal: 20 }}>
         <Header
           title="Notifications"
-          right={unread > 0 ? <Pressable accessibilityRole="button" onPress={() => read.mutate(undefined)} hitSlop={8}><T v="small" tone="green">Mark all read</T></Pressable> : undefined}
+          right={unread > 0 ? <Pressable accessibilityRole="button" onPress={() => read.mutate(undefined)} hitSlop={8}><T v="small" tone="accent">Mark all read</T></Pressable> : undefined}
         />
       </View>
       {q.isLoading ? (
@@ -63,10 +63,10 @@ export default function Notifications() {
                 accessibilityRole="button"
                 accessibilityLabel={`${n.read ? "" : "New. "}${n.title}. ${n.body ?? ""}`}
                 onPress={() => open(n)}
-                style={{ flexDirection: "row", gap: 12, padding: 14, borderRadius: 14, backgroundColor: n.read ? colors.white : colors.tint, borderWidth: 1, borderColor: n.read ? colors.line : colors.tint }}
+                style={{ flexDirection: "row", gap: 12, padding: 14, borderRadius: 14, backgroundColor: n.read ? colors.white : colors.surface, borderWidth: 1, borderColor: n.read ? colors.line : colors.surface }}
               >
                 <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: n.read ? colors.bg : colors.white, alignItems: "center", justifyContent: "center" }}>
-                  <I size={20} color={colors.green} strokeWidth={1.75} />
+                  <I size={20} color={colors.accent} strokeWidth={1.75} />
                 </View>
                 <View style={{ flex: 1, gap: 2 }}>
                   <T v="bodyStrong">{n.title}</T>

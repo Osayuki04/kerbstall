@@ -17,8 +17,8 @@ export default function Live() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg, paddingHorizontal: 20, gap: 20 }}>
       <View style={{ alignItems: "center", gap: 10, paddingTop: 32 }}>
-        <View style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: colors.tint, alignItems: "center", justifyContent: "center" }}>
-          <PartyPopper size={32} color={colors.green} strokeWidth={1.75} />
+        <View style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center" }}>
+          <PartyPopper size={32} color={colors.accent} strokeWidth={1.75} />
         </View>
         <T v="display" center>You're live</T>
         <T tone="ink2" center>{business?.name} can now take {business?.type === "food" ? "orders" : "bookings"}. Share your link to get your first one.</T>

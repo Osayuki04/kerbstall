@@ -18,9 +18,9 @@ export function Bubble({ m, showTime }: { m: Message; showTime: boolean }) {
         <T v="small" tone="ink2" center>{m.body}</T>
       ) : (
         <View style={{ alignSelf: m.mine ? "flex-end" : "flex-start", maxWidth: "80%", gap: 4 }}>
-          {files.map((f) => f.url && <Image key={f.url} source={{ uri: f.url }} accessibilityLabel="Photo" style={{ width: 200, height: 200, borderRadius: 14, backgroundColor: colors.cream }} />)}
+          {files.map((f) => f.url && <Image key={f.url} source={{ uri: f.url }} accessibilityLabel="Photo" style={{ width: 200, height: 200, borderRadius: 14, backgroundColor: colors.surface }} />)}
           {m.body && (
-            <View style={{ backgroundColor: m.mine ? colors.green : colors.white, borderWidth: m.mine ? 0 : 1, borderColor: colors.line, borderRadius: 16, borderBottomRightRadius: m.mine ? 4 : 16, borderBottomLeftRadius: m.mine ? 16 : 4, paddingHorizontal: 14, paddingVertical: 10 }}>
+            <View style={{ backgroundColor: m.mine ? colors.accent : colors.white, borderWidth: m.mine ? 0 : 1, borderColor: colors.line, borderRadius: 16, borderBottomRightRadius: m.mine ? 4 : 16, borderBottomLeftRadius: m.mine ? 16 : 4, paddingHorizontal: 14, paddingVertical: 10 }}>
               <T tone={m.mine ? "white" : "ink"}>{m.body}</T>
             </View>
           )}

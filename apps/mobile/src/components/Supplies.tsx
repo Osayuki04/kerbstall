@@ -25,12 +25,12 @@ export function Supplies({ adding, onAdded }: { adding: boolean; onAdded: () => 
           <List>
             {d.map((s) => (
               <Row key={s.id} testID={`supply-${s.id}`}
-                left={<Dot color={s.low ? colors.ink : colors.green} />}
+                left={<Dot color={s.low ? colors.ink : colors.accent} />}
                 title={s.name ?? ""}
                 sub={s.usedIn?.length ? `Uses in ${s.usedIn.join(", ")}` : s.costPerUnit ? `${money(s.costPerUnit)} per ${s.unit}` : undefined}
                 right={<View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
                   <T v="bodyStrong">{fmt(s.qtyOnHand)}{s.unit && s.unit !== "each" ? ` ${s.unit}` : ""}</T>
-                  {s.low && <Button small kind="dark" title="Reorder" onPress={() => setEditing(s)} />}
+                  {s.low && <Button small kind="primary" title="Reorder" onPress={() => setEditing(s)} />}
                 </View>}
                 onPress={() => setEditing(s)}
               />

@@ -36,7 +36,7 @@ export default function Transaction() {
             <>
               <View style={{ alignItems: "center", gap: 6, paddingVertical: 8 }}>
                 <T v="display">{money(pay?.amount, pay?.currency)}</T>
-                <Badge label={pay?.refundedAmount ? (left === 0 ? "Refunded" : "Part refunded") : pay?.status ?? ""} kind={pay?.status === "succeeded" && !pay.refundedAmount ? "green" : "cream"} />
+                <Badge label={pay?.refundedAmount ? (left === 0 ? "Refunded" : "Part refunded") : pay?.status ?? ""} kind={pay?.status === "succeeded" && !pay.refundedAmount ? "positive" : "neutral"} />
               </View>
               <Card>
                 <SumRow label="Date" value={when(pay?.createdAt, timezone)} />

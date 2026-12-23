@@ -35,8 +35,8 @@ export default function Confirmed() {
       }
     >
       <View style={{ alignItems: "center", gap: 12, paddingTop: 48 }}>
-        <View style={{ width: 88, height: 88, borderRadius: 44, backgroundColor: waiting || failed ? colors.cream : colors.tint, alignItems: "center", justifyContent: "center" }}>
-          <Icon size={40} color={waiting || failed ? colors.ink2 : colors.green} strokeWidth={1.75} />
+        <View style={{ width: 88, height: 88, borderRadius: 44, backgroundColor: waiting || failed ? colors.surface : colors.surface, alignItems: "center", justifyContent: "center" }}>
+          <Icon size={40} color={waiting || failed ? colors.ink2 : colors.accent} strokeWidth={1.75} />
         </View>
         <T v="display" center testID={waiting ? "booking-waiting" : failed ? "booking-failed" : "booking-confirmed"}>
           {waiting ? "Finishing payment" : failed ? "Booking not made" : "You're booked"}
@@ -53,7 +53,7 @@ export default function Confirmed() {
         <Card>
           <T v="heading">{b.service?.name}</T>
           <T v="small" tone="ink2">{b.business?.name}{b.staff?.name ? ` · with ${b.staff.name}` : ""}</T>
-          <T v="small" tone="green">{when(b.start, b.business?.timezone)}</T>
+          <T v="small" tone="accent">{when(b.start, b.business?.timezone)}</T>
           <View style={{ marginTop: 8 }}>
             <SumRow label="Paid" value={money(b.amountPaid, b.currency)} />
             {b.balanceDue ? <SumRow label="Pay at the appointment" value={money(b.balanceDue, b.currency)} /> : null}

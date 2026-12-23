@@ -39,8 +39,8 @@ export default function BusinessOrder() {
           return (
             <>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-                <Badge label={STATUS[o.status ?? ""] ?? o.status ?? ""} kind={o.status === "cancelled" || o.status === "refunded" ? "cream" : "green"} />
-                <Badge label={o.paymentStatus === "paid" ? "Paid" : (o.paymentStatus ?? "").replace(/_/g, " ")} kind={o.paymentStatus === "paid" ? "green" : "warn"} />
+                <Badge label={STATUS[o.status ?? ""] ?? o.status ?? ""} kind={o.status === "cancelled" || o.status === "refunded" ? "neutral" : "positive"} />
+                <Badge label={o.paymentStatus === "paid" ? "Paid" : (o.paymentStatus ?? "").replace(/_/g, " ")} kind={o.paymentStatus === "paid" ? "positive" : "warn"} />
               </View>
               <Card>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>

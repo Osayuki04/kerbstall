@@ -27,7 +27,7 @@ export function SlotPicker({ days, tz, day, onDay, value, onPick }: { days: Day[
             accessibilityRole="button"
             accessibilityState={{ selected: on }}
             onPress={() => onPick(s)}
-            style={{ width: "31.5%", height: 44, borderRadius: 10, borderWidth: 1, borderColor: on ? colors.green : colors.line, backgroundColor: on ? colors.green : colors.white, alignItems: "center", justifyContent: "center" }}
+            style={{ width: "31.5%", height: 44, borderRadius: 10, borderWidth: 1, borderColor: on ? colors.accent : colors.line, backgroundColor: on ? colors.accent : colors.white, alignItems: "center", justifyContent: "center" }}
           >
             <T v="bodyStrong" tone={on ? "white" : "ink"}>{time(s.start, tz)}</T>
           </Pressable>

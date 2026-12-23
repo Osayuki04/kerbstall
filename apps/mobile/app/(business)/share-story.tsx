@@ -63,7 +63,7 @@ function DropStory({ dropId }: { dropId: string }) {
         {(c) => (
           <View style={{ gap: 16 }}>
             <View accessible accessibilityLabel={`Story card: ${c.businessName}, ${c.title}. ${c.line}. ${c.linkLabel}`}
-              style={{ alignSelf: "center", width: 240, aspectRatio: 9 / 16, borderRadius: 24, overflow: "hidden", backgroundColor: c.brandColour ?? colors.green }}>
+              style={{ alignSelf: "center", width: 240, aspectRatio: 9 / 16, borderRadius: 24, overflow: "hidden", backgroundColor: c.brandColour ?? colors.accent }}>
               {c.imageUrl && <Image source={c.imageUrl} style={StyleSheet.absoluteFill} contentFit="cover" accessibilityIgnoresInvertColors />}
               <View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(27,29,24,0.28)" }]} />
               <View style={{ padding: 14, gap: 2 }}>
@@ -84,7 +84,7 @@ function DropStory({ dropId }: { dropId: string }) {
               <Chips>{drop.data!.items!.map((i) => <Chip key={i.productId} label={i.name ?? ""} on={productId === i.productId} onPress={() => setProductId(i.productId)} />)}</Chips>
             )}
 
-            <Button kind="dark" title="Share to Snapchat" loading={share.isPending && share.variables === "snapchat"} onPress={() => share.mutate("snapchat")} />
+            <Button kind="primary" title="Share to Snapchat" loading={share.isPending && share.variables === "snapchat"} onPress={() => share.mutate("snapchat")} />
             <Button kind="secondary" title="Share to Instagram" loading={share.isPending && share.variables === "instagram"} onPress={() => share.mutate("instagram")} />
             <View style={{ flexDirection: "row", gap: 12 }}>
               <Button kind="secondary" small style={{ flex: 1 }} title="Save image" loading={share.isPending && share.variables === "link"} onPress={() => share.mutate("link")} />

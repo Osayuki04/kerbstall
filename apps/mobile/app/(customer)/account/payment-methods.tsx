@@ -24,7 +24,7 @@ export default function PaymentMethods() {
         customerEphemeralKeySecret: s.ephemeralKey,
         setupIntentClientSecret: s.setupIntentClientSecret,
         returnURL: returnUrl(),
-        appearance: { colors: { primary: colors.green }, shapes: { borderRadius: 12 } },
+        appearance: { colors: { primary: colors.accent }, shapes: { borderRadius: 12 } },
       });
       if (init.error) throw new Error(init.error.message);
       const r = await stripe.presentPaymentSheet();
@@ -48,7 +48,7 @@ export default function PaymentMethods() {
               <Row
                 key={c.id}
                 left={<CreditCard size={22} color={colors.ink} strokeWidth={1.75} />}
-                title={<View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}><T v="bodyStrong">{cap(c.brand)} ending {c.last4}</T>{c.isDefault && <Badge label="Default" kind="cream" />}</View>}
+                title={<View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}><T v="bodyStrong">{cap(c.brand)} ending {c.last4}</T>{c.isDefault && <Badge label="Default" kind="neutral" />}</View>}
                 sub={`Expires ${String(c.expMonth).padStart(2, "0")}/${String(c.expYear).slice(-2)}`}
                 right={<Trash2 size={20} color={colors.ink2} strokeWidth={1.75} />}
                 onPress={() => Alert.alert("Remove this card?", `${cap(c.brand)} ending ${c.last4}`, [{ text: "Keep", style: "cancel" }, { text: "Remove", style: "destructive", onPress: () => remove.mutate(c.id!) }])}

@@ -9,12 +9,12 @@ import { pay, returnUrl } from "@/lib/pay";
 import { useStripeSafe } from "@/lib/useStripeSafe";
 import { useBookingDraft } from "@/stores/booking";
 
-const STATUS: Record<string, { label: string; kind: "green" | "cream" | "danger" | "warn" | "dark" }> = {
+const STATUS: Record<string, { label: string; kind: "positive" | "neutral" | "danger" | "warn" | "solid" }> = {
   held: { label: "Waiting for payment", kind: "warn" },
   pending_payment: { label: "Waiting for payment", kind: "warn" },
-  confirmed: { label: "Confirmed", kind: "green" },
-  completed: { label: "Done", kind: "cream" },
-  cancelled: { label: "Cancelled", kind: "cream" },
+  confirmed: { label: "Confirmed", kind: "positive" },
+  completed: { label: "Done", kind: "neutral" },
+  cancelled: { label: "Cancelled", kind: "neutral" },
   no_show: { label: "Missed", kind: "danger" },
 };
 
@@ -58,7 +58,7 @@ export default function BookingDetails() {
         {(b) => {
           const tz = b.business?.timezone;
           const waiting = b.status === "confirmed" && !b.acceptedAt;
-          const s = waiting ? { label: "Waiting for the business", kind: "warn" as const } : STATUS[b.status ?? ""] ?? { label: b.status ?? "", kind: "cream" as const };
+          const s = waiting ? { label: "Waiting for the business", kind: "warn" as const } : STATUS[b.status ?? ""] ?? { label: b.status ?? "", kind: "neutral" as const };
           const free = !!b.freeCancelUntil && new Date(b.freeCancelUntil) > new Date();
           const loc = b.location;
           const confirmed = b.status === "confirmed";

@@ -135,7 +135,7 @@ export default function Basket() {
                   accessibilityState={{ selected: on, disabled: s.full }}
                   accessibilityLabel={s.full ? `${t}, full` : t}
                   onPress={() => setSlotId(s.id)}
-                  style={{ width: "23%", height: 44, borderRadius: 10, borderWidth: 1, borderColor: on ? colors.green : colors.line, backgroundColor: on ? colors.green : colors.white, alignItems: "center", justifyContent: "center" }}
+                  style={{ width: "23%", height: 44, borderRadius: 10, borderWidth: 1, borderColor: on ? colors.accent : colors.line, backgroundColor: on ? colors.accent : colors.white, alignItems: "center", justifyContent: "center" }}
                 >
                   <T v="small" tone={on ? "white" : s.full ? "ink3" : "ink"} style={s.full ? { textDecorationLine: "line-through" } : undefined}>{s.full ? "Full" : t}</T>
                 </Pressable>
@@ -169,7 +169,7 @@ export default function Basket() {
             <T v="bodyStrong">Code {applied.code} applied</T>
             {applied.label && <T v="small" tone="ink2">{applied.label}</T>}
           </View>
-          <Pressable accessibilityRole="button" onPress={() => { discount.reset(); setCode(""); }} hitSlop={8}><T v="small" tone="green">Remove</T></Pressable>
+          <Pressable accessibilityRole="button" onPress={() => { discount.reset(); setCode(""); }} hitSlop={8}><T v="small" tone="accent">Remove</T></Pressable>
         </View>
       ) : (
         <View style={{ flexDirection: "row", gap: 8, alignItems: "flex-start" }}>

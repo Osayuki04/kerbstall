@@ -36,7 +36,7 @@ export default function Today() {
         </View>
         <View>
           <IconButton icon={Bell} label="Notifications" onPress={() => router.push("/notifications")} />
-          {!!badges.data?.notifications && <View style={{ position: "absolute", top: 8, right: 9, width: 9, height: 9, borderRadius: 5, backgroundColor: colors.green, borderWidth: 1.5, borderColor: colors.white }} />}
+          {!!badges.data?.notifications && <View style={{ position: "absolute", top: 8, right: 9, width: 9, height: 9, borderRadius: 5, backgroundColor: colors.accent, borderWidth: 1.5, borderColor: colors.white }} />}
         </View>
         <Pressable accessibilityRole="button" accessibilityLabel="More" testID="open-more" onPress={() => router.push("/(business)/more")}>
           <Avatar name={business?.name} src={business?.logoUrl} size={44} />
@@ -97,7 +97,7 @@ function ScheduleRow({ b, tz, next }: { b: Booking; tz: string; next: boolean })
       left={<View style={{ width: 56 }}><T v="bodyStrong">{time(b.start, tz)}</T><T v="caption" tone="ink3">{time(b.end, tz)}</T></View>}
       title={b.customer?.name ?? "Client"}
       sub={[b.service?.name, b.staff?.name].filter(Boolean).join(" · ")}
-      right={label ? <Badge label={label} kind={b.status === "pending_payment" ? "warn" : b.status === "no_show" ? "danger" : "green"} /> : undefined}
+      right={label ? <Badge label={label} kind={b.status === "pending_payment" ? "warn" : b.status === "no_show" ? "danger" : "positive"} /> : undefined}
       onPress={() => router.push({ pathname: "/(business)/appointment/[id]", params: { id: b.id! } })}
       chevron
     />
@@ -137,7 +137,7 @@ function FoodToday() {
             </List>
             {(b?.itemsLeft?.length ?? 0) > 0 && (
               <List>
-                {b!.itemsLeft!.map((i) => <Row key={i.productId} title={i.name ?? ""} right={i.soldOut ? <Badge kind="dark" label="Sold out" /> : `${i.qtyLeft} left`} />)}
+                {b!.itemsLeft!.map((i) => <Row key={i.productId} title={i.name ?? ""} right={i.soldOut ? <Badge kind="solid" label="Sold out" /> : `${i.qtyLeft} left`} />)}
               </List>
             )}
           </Section>

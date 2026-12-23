@@ -74,7 +74,7 @@ export default function Fulfilment() {
                 <Card style={{ paddingVertical: 4 }}>
                   {list.map((s, i) => (
                     <View key={s.id} style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 12, borderTopWidth: i ? 1 : 0, borderTopColor: colors.line }}>
-                      <Dot color={s.full ? colors.ink3 : colors.green} />
+                      <Dot color={s.full ? colors.ink3 : colors.accent} />
                       <View style={{ flex: 1 }}>
                         <T v="bodyStrong">{clock(minutesOf(s.start!, timezone))}</T>
                         <T v="caption" tone="ink2">{s.ordersCount} of {s.maxOrders} orders booked</T>

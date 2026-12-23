@@ -70,7 +70,7 @@ export default function Shop() {
                     <IconButton icon={Share2} label="Share" onPress={() => void Share.share({ message: `${p.name} on Plug: ${config.webUrl}/${p.slug}${drop ? `/drops/${drop.id}` : "/shop"}` })} />
                     <Pressable accessibilityRole="button" accessibilityLabel={p.favourite ? "Remove from saved" : "Save"} onPress={() => needAccount(() => toggle.mutate("favourite"))}
                       style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.white, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: colors.line }}>
-                      <Heart size={20} color={p.favourite ? colors.green : colors.ink} fill={p.favourite ? colors.green : "transparent"} strokeWidth={1.75} />
+                      <Heart size={20} color={p.favourite ? colors.accent : colors.ink} fill={p.favourite ? colors.accent : "transparent"} strokeWidth={1.75} />
                     </Pressable>
                   </View>
                 </SafeAreaView>
@@ -79,7 +79,7 @@ export default function Shop() {
                 <View style={{ flexDirection: "row", alignItems: "center" }}>
                   <T v="title" style={{ flex: 1 }}>{p.name}</T>
                   <Pressable accessibilityRole="button" onPress={() => needAccount(() => toggle.mutate("following"))} hitSlop={8}>
-                    <T v="bodyStrong" tone="green">{p.following ? "Following" : "Follow"}</T>
+                    <T v="bodyStrong" tone="accent">{p.following ? "Following" : "Follow"}</T>
                   </Pressable>
                 </View>
                 <View style={{ flexDirection: "row", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
@@ -101,9 +101,9 @@ export default function Shop() {
                   </Chips>
                 )}
                 {drop && (
-                  <View style={{ flexDirection: "row", gap: 10, alignItems: "center", backgroundColor: closed ? colors.cream : colors.tint, borderRadius: 12, padding: 12 }}>
-                    <Clock size={18} color={closed ? colors.ink2 : colors.greenDark} strokeWidth={1.75} />
-                    <T v="small" style={{ flex: 1, color: closed ? colors.ink2 : colors.greenDark }}>
+                  <View style={{ flexDirection: "row", gap: 10, alignItems: "center", backgroundColor: closed ? colors.surface : colors.surface, borderRadius: 12, padding: 12 }}>
+                    <Clock size={18} color={closed ? colors.ink2 : colors.ink} strokeWidth={1.75} />
+                    <T v="small" style={{ flex: 1, color: closed ? colors.ink2 : colors.ink }}>
                       {closed ? `${drop.title}: orders have closed` : `${drop.title} · ${dropWindow(drop)}`}
                     </T>
                   </View>
@@ -132,12 +132,12 @@ export default function Shop() {
                             {it.description && <T v="small" tone="ink2" lines={2}>{it.description}</T>}
                             <View style={{ flexDirection: "row", gap: 8, alignItems: "center", marginTop: 2 }}>
                               <T v="bodyStrong">{money(it.price, p.currency)}</T>
-                              {it.soldOut ? <T v="small" tone="ink3">Sold out</T> : it.left != null ? <T v="small" tone="green">{it.left} left</T> : null}
+                              {it.soldOut ? <T v="small" tone="ink3">Sold out</T> : it.left != null ? <T v="small" tone="accent">{it.left} left</T> : null}
                             </View>
                           </View>
                           {!out && (
                             <Pressable testID="quick-add" accessibilityRole="button" accessibilityLabel={`Add ${it.name}`} onPress={() => quickAdd(it)} hitSlop={6}
-                              style={{ alignSelf: "center", width: 36, height: 36, borderRadius: 18, borderWidth: 1, borderColor: n ? colors.green : colors.line, backgroundColor: n ? colors.green : colors.white, alignItems: "center", justifyContent: "center" }}>
+                              style={{ alignSelf: "center", width: 36, height: 36, borderRadius: 18, borderWidth: 1, borderColor: n ? colors.accent : colors.line, backgroundColor: n ? colors.accent : colors.white, alignItems: "center", justifyContent: "center" }}>
                               {n ? <T v="small" tone="white">{n}</T> : <Plus size={18} color={colors.ink} strokeWidth={1.75} />}
                             </Pressable>
                           )}
@@ -162,8 +162,8 @@ export default function Shop() {
 
 function Pill({ label }: { label: string }) {
   return (
-    <View style={{ backgroundColor: colors.tint, borderRadius: 6, paddingHorizontal: 8, height: 22, justifyContent: "center" }}>
-      <T v="caption" style={{ color: colors.greenDark }}>{label}</T>
+    <View style={{ backgroundColor: colors.surface, borderRadius: 6, paddingHorizontal: 8, height: 22, justifyContent: "center" }}>
+      <T v="caption" style={{ color: colors.ink }}>{label}</T>
     </View>
   );
 }

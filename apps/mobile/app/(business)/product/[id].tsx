@@ -103,7 +103,7 @@ export default function EditProduct() {
           try { const up = await pickAndUpload("product_photo", { square: true }); if (up) setPhotos([up.url, ...photos.slice(1)]); } catch (e) { showError(e); }
         }}>
           {photos[0] ? <Photo uri={photos[0]} height={72} radius={12} style={{ width: 72 }} /> : (
-            <View style={{ width: 72, height: 72, borderRadius: 12, backgroundColor: colors.cream, alignItems: "center", justifyContent: "center" }}><Camera size={22} color={colors.ink2} strokeWidth={1.75} /></View>
+            <View style={{ width: 72, height: 72, borderRadius: 12, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center" }}><Camera size={22} color={colors.ink2} strokeWidth={1.75} /></View>
           )}
         </Pressable>
         <View style={{ flex: 1 }}><Field testID="product-name" label="Name" value={name} onChangeText={setName} placeholder="Jollof rice & chicken" /></View>

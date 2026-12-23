@@ -18,14 +18,14 @@ export default function Welcome() {
   const list = useRef<FlatList>(null);
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <View style={{ flex: 1, backgroundColor: colors.dark }}>
+      <View style={{ flex: 1, backgroundColor: colors.inverse }}>
         <SafeAreaView edges={["top"]} style={{ paddingHorizontal: 24, paddingTop: 12 }}>
-          <T v="title" tone="white" style={{ fontFamily: "DMSans_700Bold", letterSpacing: -0.6 }}>plug</T>
+          <T v="title" tone="white" style={{ fontFamily: "Geist_700Bold", letterSpacing: -0.6 }}>plug</T>
         </SafeAreaView>
         <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
           {(() => {
             const I = SLIDES[page]!.icon;
-            return <View style={{ width: 120, height: 120, borderRadius: 60, backgroundColor: "rgba(255,255,255,0.08)", alignItems: "center", justifyContent: "center" }}><I size={52} color={colors.tint} strokeWidth={1.5} /></View>;
+            return <View style={{ width: 120, height: 120, borderRadius: 60, backgroundColor: "rgba(255,255,255,0.08)", alignItems: "center", justifyContent: "center" }}><I size={52} color={colors.surface} strokeWidth={1.5} /></View>;
           })()}
         </View>
       </View>
@@ -40,13 +40,13 @@ export default function Welcome() {
         style={{ flexGrow: 0 }}
         renderItem={({ item }) => (
           <View style={{ width, paddingHorizontal: 24, paddingTop: 28, gap: 10 }}>
-            <T v="title" style={{ fontSize: 26, lineHeight: 32, fontFamily: "DMSans_700Bold", letterSpacing: -0.6 }}>{item.title}</T>
+            <T v="title" style={{ fontSize: 26, lineHeight: 32, fontFamily: "Geist_700Bold", letterSpacing: -0.6 }}>{item.title}</T>
             <T tone="ink2">{item.body}</T>
           </View>
         )}
       />
       <View style={{ flexDirection: "row", gap: 6, paddingHorizontal: 24, paddingVertical: 16 }} accessibilityLabel={`Page ${page + 1} of ${SLIDES.length}`}>
-        {SLIDES.map((s, i) => <View key={s.title} style={{ width: i === page ? 18 : 6, height: 6, borderRadius: 3, backgroundColor: i === page ? colors.green : colors.line }} />)}
+        {SLIDES.map((s, i) => <View key={s.title} style={{ width: i === page ? 18 : 6, height: 6, borderRadius: 3, backgroundColor: i === page ? colors.accent : colors.line }} />)}
       </View>
       <SafeAreaView edges={["bottom"]} style={{ paddingHorizontal: 24, paddingBottom: 12, gap: 10 }}>
         <Button testID="get-started" title="Get started" onPress={() => router.push("/(auth)/create-account")} />

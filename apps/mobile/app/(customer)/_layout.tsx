@@ -1,5 +1,5 @@
 import { Redirect, Stack } from "expo-router";
-import { colors } from "@plug/ui-tokens";
+import { colors } from "@plug/design";
 import { useSession } from "@/stores/session";
 
 export default function CustomerLayout() {

@@ -10,8 +10,8 @@ import { Async, Badge, Button, Card, Field, Header, List, Note, Screen, T, color
 import { api, unwrap } from "@/lib/api";
 import { useBiz } from "@/lib/biz";
 
-const STATUS: Record<string, { label: string; kind: "green" | "warn" | "danger" | "cream" }> = {
-  active: { label: "Connected", kind: "green" },
+const STATUS: Record<string, { label: string; kind: "positive" | "warn" | "danger" | "neutral" }> = {
+  active: { label: "Connected", kind: "positive" },
   pending: { label: "Waiting for DNS", kind: "warn" },
   verifying: { label: "Checking", kind: "warn" },
   failed: { label: "Not working", kind: "danger" },
@@ -34,7 +34,7 @@ export default function Domain() {
       <Async q={site}>
         {(s) => {
           const d = s.domain;
-          const st = STATUS[d?.status ?? ""] ?? { label: d?.status ?? "", kind: "cream" as const };
+          const st = STATUS[d?.status ?? ""] ?? { label: d?.status ?? "", kind: "neutral" as const };
           return (
             <>
               {d?.domain ? (
@@ -52,7 +52,7 @@ export default function Domain() {
                         {(d.records ?? []).map((r, i) => (
                           <Pressable key={i} accessibilityRole="button" accessibilityLabel={`Copy ${r.type} record value`} onPress={() => void Clipboard.setStringAsync(r.value ?? "")} style={{ paddingVertical: 10, gap: 2 }}>
                             <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-                              <Badge label={r.type ?? ""} kind="cream" />
+                              <Badge label={r.type ?? ""} kind="neutral" />
                               <T v="small" style={{ flex: 1 }} lines={1}>{r.name}</T>
                               <Copy size={16} color={colors.ink3} strokeWidth={1.75} />
                             </View>
@@ -77,7 +77,7 @@ export default function Domain() {
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
                     <Globe size={18} color={colors.ink3} strokeWidth={1.75} />
                     <T tone="ink3" style={{ flex: 1 }}>Connect your own domain</T>
-                    <Badge label="Pro" kind="dark" />
+                    <Badge label="Pro" kind="solid" />
                   </View>
                 </Card>
               )}

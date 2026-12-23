@@ -32,7 +32,7 @@ export async function setUpCategories() {
     { identifier: "view", buttonTitle: "View", options: { opensAppToForeground: true } },
   ]);
   if (Platform.OS === "android") {
-    await Notifications.setNotificationChannelAsync("default", { name: "Bookings and orders", importance: Notifications.AndroidImportance.HIGH, lightColor: "#4F6D35" });
+    await Notifications.setNotificationChannelAsync("default", { name: "Bookings and orders", importance: Notifications.AndroidImportance.HIGH, lightColor: "#0B0B0B" });
   }
 }
 

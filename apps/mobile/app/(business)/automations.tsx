@@ -70,7 +70,7 @@ export default function Automations() {
                               <T v="caption" tone="ink2">{a.description}{a.sentLast30Days ? ` · ${a.sentLast30Days} sent this month` : ""}</T>
                             </Pressable>
                             <Switch accessibilityLabel={a.title} value={!!a.enabled} onValueChange={(v) => save.mutate({ kind: a.kind!, enabled: v })}
-                              trackColor={{ true: colors.green, false: colors.line }} thumbColor={colors.white} />
+                              trackColor={{ true: colors.accent, false: colors.line }} thumbColor={colors.white} />
                           </View>
                           {open === a.kind && a.enabled && (
                             <View style={{ gap: 8 }}>

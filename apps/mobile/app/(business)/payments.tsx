@@ -21,7 +21,7 @@ const PROVIDERS: Record<string, { key: string; sub: string }[]> = {
 
 function Initial({ name }: { name: string }) {
   return (
-    <View style={{ width: 40, height: 40, borderRadius: 10, backgroundColor: colors.cream, alignItems: "center", justifyContent: "center" }}>
+    <View style={{ width: 40, height: 40, borderRadius: 10, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center" }}>
       <T v="bodyStrong">{name.slice(0, 1)}</T>
     </View>
   );
@@ -70,7 +70,7 @@ export default function Payments() {
                   const acct = byProvider(pv.key);
                   return (
                     <Row key={pv.key} left={<Initial name={PROVIDER_LABEL[pv.key] ?? pv.key} />} title={PROVIDER_LABEL[pv.key] ?? pv.key} sub={pv.sub}
-                      right={acct ? <Badge label={acct.chargesEnabled ? "Connected" : "Finishing set-up"} kind={acct.chargesEnabled ? "green" : "warn"} /> : <LinkText label="Connect" onPress={() => setSetup(true)} />}
+                      right={acct ? <Badge label={acct.chargesEnabled ? "Connected" : "Finishing set-up"} kind={acct.chargesEnabled ? "positive" : "warn"} /> : <LinkText label="Connect" onPress={() => setSetup(true)} />}
                       onPress={acct ? undefined : () => setSetup(true)} />
                   );
                 })}
@@ -88,7 +88,7 @@ export default function Payments() {
                   <T v="caption" tone="ink3" style={{ textTransform: "uppercase", letterSpacing: 0.6 }}>In {other.short} we use</T>
                   <Card style={{ paddingVertical: 4 }}>
                     {(PROVIDERS[other.key] ?? []).map((pv) => (
-                      <Row key={pv.key} left={<Initial name={PROVIDER_LABEL[pv.key] ?? pv.key} />} title={PROVIDER_LABEL[pv.key] ?? pv.key} sub={pv.sub} right={<Badge kind="cream" label="Available" />} />
+                      <Row key={pv.key} left={<Initial name={PROVIDER_LABEL[pv.key] ?? pv.key} />} title={PROVIDER_LABEL[pv.key] ?? pv.key} sub={pv.sub} right={<Badge kind="neutral" label="Available" />} />
                     ))}
                   </Card>
                   <T v="caption" tone="ink3">Your country is set when you sign up, because it decides your currency. To trade in {other.short}, set up a separate business there.</T>

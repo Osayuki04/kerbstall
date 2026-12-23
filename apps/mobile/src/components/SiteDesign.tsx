@@ -11,8 +11,8 @@ type Site = Schemas["SiteServiceSiteView"];
 
 const LOOK: Record<string, { bg: string; ink: string }> = {
   studio: { bg: colors.white, ink: colors.ink },
-  evening: { bg: colors.dark, ink: colors.white },
-  market: { bg: colors.cream, ink: colors.ink },
+  evening: { bg: colors.inverse, ink: colors.white },
+  market: { bg: colors.surface, ink: colors.ink },
 };
 
 export function useSite() {
@@ -43,12 +43,12 @@ export function SiteDesign({ site }: { site: Site }) {
           const look = LOOK[t.key ?? ""] ?? LOOK.studio!;
           return (
             <Pressable key={t.key} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={`${t.name} theme`} onPress={() => save.mutate({ theme: t.key })} style={{ flex: 1, gap: 6 }}>
-              <View style={{ borderRadius: 12, overflow: "hidden", borderWidth: on ? 2 : 1, borderColor: on ? colors.green : colors.line, backgroundColor: look.bg }}>
+              <View style={{ borderRadius: 12, overflow: "hidden", borderWidth: on ? 2 : 1, borderColor: on ? colors.accent : colors.line, backgroundColor: look.bg }}>
                 <Photo uri={business?.coverUrl ?? business?.photos?.[0]} height={64} />
                 <View style={{ padding: 8, gap: 5 }}>
                   <View style={{ height: 5, width: "70%", borderRadius: 3, backgroundColor: look.ink, opacity: 0.85 }} />
                   <View style={{ height: 4, width: "50%", borderRadius: 2, backgroundColor: look.ink, opacity: 0.3 }} />
-                  <View style={{ height: 14, borderRadius: 4, backgroundColor: site.brandColour ?? colors.green }} />
+                  <View style={{ height: 14, borderRadius: 4, backgroundColor: site.brandColour ?? colors.accent }} />
                 </View>
               </View>
               <T v="small" tone={on ? "ink" : "ink2"}>{t.name}</T>
@@ -75,7 +75,7 @@ export function SiteDesign({ site }: { site: Site }) {
         </View>
         <View>
           <Toggle label={'Show "Powered by plug"'} sub={site.pro ? undefined : "Removing it is part of Plug Pro"} value={site.showPoweredBy !== false} disabled={!site.pro} onChange={(v) => save.mutate({ showPoweredBy: v })} />
-          {!site.pro && <Pressable accessibilityRole="link" onPress={() => router.push("/(business)/plan")} style={{ paddingBottom: 10 }}><Badge label="Pro" kind="dark" /></Pressable>}
+          {!site.pro && <Pressable accessibilityRole="link" onPress={() => router.push("/(business)/plan")} style={{ paddingBottom: 10 }}><Badge label="Pro" kind="solid" /></Pressable>}
         </View>
       </List>
       {save.isError && <T v="small" tone="danger" accessibilityRole="alert">{errorText(save.error)}</T>}

@@ -16,13 +16,13 @@ export default function StartSelling() {
   const setMode = useSession((s) => s.setMode);
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <View style={{ height: 300, backgroundColor: colors.dark }}>
+      <View style={{ height: 300, backgroundColor: colors.inverse }}>
         <SafeAreaView edges={["top"]} style={{ paddingHorizontal: 20, paddingTop: 8, flexDirection: "row", justifyContent: "flex-end" }}>
           <IconButton icon={X} label="Close" onPress={() => { setMode("customer"); router.replace("/(customer)/(tabs)"); }} />
         </SafeAreaView>
         <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
           <View style={{ width: 112, height: 112, borderRadius: 56, backgroundColor: "rgba(255,255,255,0.08)", alignItems: "center", justifyContent: "center" }}>
-            <Store size={48} color={colors.tint} strokeWidth={1.5} />
+            <Store size={48} color={colors.surface} strokeWidth={1.5} />
           </View>
         </View>
       </View>
@@ -31,8 +31,8 @@ export default function StartSelling() {
         <View style={{ gap: 16, flex: 1 }}>
           {BENEFITS.map((b) => (
             <View key={b.title} style={{ flexDirection: "row", gap: 14 }}>
-              <View style={{ width: 40, height: 40, borderRadius: 10, backgroundColor: colors.tint, alignItems: "center", justifyContent: "center" }}>
-                <b.icon size={20} color={colors.green} strokeWidth={1.75} />
+              <View style={{ width: 40, height: 40, borderRadius: 10, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center" }}>
+                <b.icon size={20} color={colors.accent} strokeWidth={1.75} />
               </View>
               <View style={{ flex: 1 }}>
                 <T v="bodyStrong">{b.title}</T>

@@ -23,8 +23,8 @@ export default function CreateAccount() {
           const on = mode === o.key;
           return (
             <Pressable key={o.key} accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => set(o.key)}
-              style={{ flexDirection: "row", gap: 14, padding: 16, borderRadius: 16, backgroundColor: colors.white, borderWidth: on ? 1.5 : 1, borderColor: on ? colors.green : colors.line }}>
-              <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.tint, alignItems: "center", justifyContent: "center" }}><o.icon size={22} color={colors.greenDark} strokeWidth={1.75} /></View>
+              style={{ flexDirection: "row", gap: 14, padding: 16, borderRadius: 16, backgroundColor: colors.white, borderWidth: on ? 1.5 : 1, borderColor: on ? colors.accent : colors.line }}>
+              <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center" }}><o.icon size={22} color={colors.ink} strokeWidth={1.75} /></View>
               <View style={{ flex: 1, gap: 2 }}><T v="bodyStrong">{o.title}</T><T v="small" tone="ink2">{o.body}</T></View>
             </Pressable>
           );

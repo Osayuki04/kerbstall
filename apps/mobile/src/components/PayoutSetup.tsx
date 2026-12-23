@@ -61,7 +61,7 @@ export function PayoutSetup({ onConnected }: { onConnected?: () => void }) {
             <Row key={a.provider} left={<Landmark size={20} color={colors.ink} strokeWidth={1.75} />}
               title={a.bankName ? `${a.bankName} •• ${a.bankLast4 ?? ""}` : PROVIDER_LABEL[a.provider ?? ""] ?? a.provider}
               sub={a.payoutsEnabled ? `Payouts on · ${a.payoutSchedule ?? "weekly"}` : "Waiting for the provider to finish checks"}
-              right={<Badge label={a.payoutsEnabled ? "Connected" : "Pending"} kind={a.payoutsEnabled ? "green" : "warn"} />} />
+              right={<Badge label={a.payoutsEnabled ? "Connected" : "Pending"} kind={a.payoutsEnabled ? "positive" : "warn"} />} />
           ))}
         </List>
       )}
@@ -102,7 +102,7 @@ export function PayoutSetup({ onConnected }: { onConnected?: () => void }) {
           </View>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8, height: 48, borderRadius: 12, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.white, paddingHorizontal: 14 }}>
             <Search size={18} color={colors.ink3} strokeWidth={1.75} />
-            <TextInput accessibilityLabel="Search banks" value={q} onChangeText={setQ} placeholder="Search banks" placeholderTextColor={colors.ink3} style={{ flex: 1, height: 46, fontFamily: "DMSans_400Regular", fontSize: 15, color: colors.ink }} />
+            <TextInput accessibilityLabel="Search banks" value={q} onChangeText={setQ} placeholder="Search banks" placeholderTextColor={colors.ink3} style={{ flex: 1, height: 46, fontFamily: "Geist_400Regular", fontSize: 15, color: colors.ink }} />
           </View>
           <FlatList data={filtered} keyExtractor={(b) => b.code ?? b.name ?? ""} renderItem={({ item }) => (
             <Pressable accessibilityRole="button" onPress={() => { setBank(item); setPicking(false); }} style={{ paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.line }}>

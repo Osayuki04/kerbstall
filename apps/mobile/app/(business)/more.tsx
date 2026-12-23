@@ -81,7 +81,7 @@ export default function More() {
               {items.map((i) => (
                 <Row key={i.title} title={i.title} sub={i.sub} onPress={() => router.push(i.to)} chevron
                   left={<i.icon size={20} color={colors.ink} strokeWidth={1.75} />}
-                  right={i.badge ? <Badge kind="dark" label={String(i.badge)} /> : undefined} />
+                  right={i.badge ? <Badge kind="solid" label={String(i.badge)} /> : undefined} />
               ))}
             </List>
           </Section>

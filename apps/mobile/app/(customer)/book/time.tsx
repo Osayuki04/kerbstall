@@ -2,9 +2,10 @@ import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useState } from "react";
 import { CalendarX } from "lucide-react-native";
-import { when } from "@plug/api-client";
+import { View } from "react-native";
+import { money, when } from "@plug/api-client";
 import { SlotPicker } from "@/components/SlotPicker";
-import { Async, Button, Chip, Chips, Empty, Header, Screen, T } from "@/components/ui";
+import { Async, Chip, Chips, Empty, Header, Screen, T, Ticket } from "@/components/ui";
 import { api, unwrap } from "@/lib/api";
 import { useBookingDraft } from "@/stores/booking";
 
@@ -31,10 +32,13 @@ export default function PickTime() {
     <Screen
       refreshing={q.isRefetching}
       onRefresh={() => q.refetch()}
-      bottom={<Button testID="continue" title={d.start ? `Continue · ${when(d.start, tz)}` : "Pick a time"} disabled={!d.start} onPress={() => router.push("/(customer)/book/checkout")} />}
+      footer={<Ticket testID="continue" label={d.start ? when(d.start, tz) : "Pick a time"} total={d.price != null ? money(d.price, d.currency) : d.serviceName ?? ""} action="Continue" disabled={!d.start} onPress={() => router.push("/(customer)/book/checkout")} />}
     >
       <Header title="Choose a time" />
-      <T v="heading">{d.serviceName}</T>
+      <View style={{ gap: 2 }}>
+        <T v="display">{d.serviceName}</T>
+        <T v="small" tone="ink2">{d.businessName}</T>
+      </View>
       <Async
         q={q}
         empty={(a) => (a.days?.some((x) => x.slots?.length) ? null : <Empty icon={CalendarX} title="No free times in the next four weeks" body={`Message ${d.businessName ?? "them"} and they may fit you in.`} />)}

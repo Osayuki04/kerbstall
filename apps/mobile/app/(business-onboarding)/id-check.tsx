@@ -46,24 +46,24 @@ export default function IdCheck() {
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
         {DOCS.map((d) => <Chip key={d} label={d} on={doc === d} onPress={() => setDoc(d)} />)}
       </View>
-      <View style={{ height: 190, borderRadius: 16, backgroundColor: colors.dark, alignItems: "center", justifyContent: "center" }} accessible accessibilityLabel={`${doc} frame`}>
+      <View style={{ height: 190, borderRadius: 16, backgroundColor: colors.inverse, alignItems: "center", justifyContent: "center" }} accessible accessibilityLabel={`${doc} frame`}>
         <View style={{ width: "78%", height: 124, borderRadius: 12, borderWidth: 2, borderColor: "rgba(255,255,255,0.7)", borderStyle: "dashed", alignItems: "center", justifyContent: "center" }}>
-          <IdCard size={32} color={colors.tint} strokeWidth={1.5} />
+          <IdCard size={32} color={colors.surface} strokeWidth={1.5} />
           <T v="small" tone="white" style={{ marginTop: 6 }}>{doc} photo page</T>
         </View>
       </View>
       <View style={{ gap: 12 }}>
         {TIPS.map((t) => (
           <View key={t.text} style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>
-            <t.icon size={18} color={colors.green} strokeWidth={1.75} />
+            <t.icon size={18} color={colors.accent} strokeWidth={1.75} />
             <T v="small" tone="ink2" style={{ flex: 1 }}>{t.text}</T>
           </View>
         ))}
       </View>
       {done && (
-        <View style={{ flexDirection: "row", gap: 10, backgroundColor: colors.tint, borderRadius: 12, padding: 12 }}>
-          <Lightbulb size={18} color={colors.green} strokeWidth={1.75} />
-          <T v="small" style={{ flex: 1, color: colors.greenDark }}>{status === "approved" ? "Your ID is checked." : "Your ID is with us. We will let you know when it is checked."}</T>
+        <View style={{ flexDirection: "row", gap: 10, backgroundColor: colors.surface, borderRadius: 12, padding: 12 }}>
+          <Lightbulb size={18} color={colors.accent} strokeWidth={1.75} />
+          <T v="small" style={{ flex: 1, color: colors.ink }}>{status === "approved" ? "Your ID is checked." : "Your ID is with us. We will let you know when it is checked."}</T>
         </View>
       )}
       {start.isError && <T v="small" tone="danger" accessibilityRole="alert">{errorText(start.error)}</T>}

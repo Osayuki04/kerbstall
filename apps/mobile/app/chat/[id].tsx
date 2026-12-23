@@ -93,7 +93,7 @@ export default function Chat() {
             placeholderTextColor={colors.ink3}
             multiline
             maxLength={2000}
-            style={{ flex: 1, minHeight: 44, maxHeight: 120, borderRadius: 22, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 16, paddingTop: 11, paddingBottom: 11, fontFamily: "DMSans_400Regular", fontSize: 15, color: colors.ink, backgroundColor: colors.bg }}
+            style={{ flex: 1, minHeight: 44, maxHeight: 120, borderRadius: 22, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 16, paddingTop: 11, paddingBottom: 11, fontFamily: "Geist_400Regular", fontSize: 15, color: colors.ink, backgroundColor: colors.bg }}
           />
           <Pressable
             testID="send"
@@ -101,7 +101,7 @@ export default function Chat() {
             accessibilityLabel="Send"
             disabled={!text.trim() || send.isPending}
             onPress={() => send.mutate({ body: text.trim() })}
-            style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: text.trim() ? colors.green : colors.line, alignItems: "center", justifyContent: "center" }}
+            style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: text.trim() ? colors.accent : colors.line, alignItems: "center", justifyContent: "center" }}
           >
             <Send size={20} color={colors.white} strokeWidth={1.75} />
           </Pressable>

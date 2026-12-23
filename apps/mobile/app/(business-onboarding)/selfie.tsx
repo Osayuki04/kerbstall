@@ -30,10 +30,10 @@ export default function Selfie() {
       ? <Button title="Try again" onPress={() => router.replace("/(business-onboarding)/id-check")} />
       : <Button testID="selfie-continue" title="Continue" disabled={!done} onPress={() => router.replace("/(business-onboarding)/licences")} />}>
       <StepTop step={4} title="Now a quick selfie" body="We match your face to your ID. The photo is only used for this check." />
-      <View style={{ height: 320, borderRadius: 16, backgroundColor: colors.dark, alignItems: "center", justifyContent: "center", gap: 18 }}>
-        <View style={{ width: 170, height: 220, borderRadius: 110, borderWidth: 3, borderColor: done ? colors.tint : "rgba(255,255,255,0.6)", alignItems: "center", justifyContent: "center" }}>
+      <View style={{ height: 320, borderRadius: 16, backgroundColor: colors.inverse, alignItems: "center", justifyContent: "center", gap: 18 }}>
+        <View style={{ width: 170, height: 220, borderRadius: 110, borderWidth: 3, borderColor: done ? colors.surface : "rgba(255,255,255,0.6)", alignItems: "center", justifyContent: "center" }}>
           {failed ? <XCircle size={40} color={colors.white} strokeWidth={1.5} />
-            : done ? <CheckCircle2 size={40} color={colors.tint} strokeWidth={1.5} />
+            : done ? <CheckCircle2 size={40} color={colors.surface} strokeWidth={1.5} />
             : <ActivityIndicator color={colors.white} />}
         </View>
         <T tone="white" accessibilityRole="alert">

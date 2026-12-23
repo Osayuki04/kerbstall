@@ -76,12 +76,12 @@ export default function Assistant() {
           contentContainerStyle={{ padding: 20, gap: 12 }}
           ListHeaderComponent={s ? (
             <Card>
-              <T v="caption" tone="green" style={{ textTransform: "uppercase", letterSpacing: 0.6 }}>Your week</T>
+              <T v="caption" tone="accent" style={{ textTransform: "uppercase", letterSpacing: 0.6 }}>Your week</T>
               <T v="heading">{s.headline}</T>
               <T v="small" tone="ink2">{s.body}</T>
               {(s.actions?.length ?? 0) > 0 && (
                 <View style={{ flexDirection: "row", gap: 10 }}>
-                  {s.actions!.map((a, i) => <Button key={a.type} small kind={i === 0 ? "tint" : "secondary"} style={{ flex: 1 }} title={a.label ?? ""} onPress={() => action(a.type, a.data as Record<string, unknown>)} />)}
+                  {s.actions!.map((a, i) => <Button key={a.type} small kind={i === 0 ? "quiet" : "secondary"} style={{ flex: 1 }} title={a.label ?? ""} onPress={() => action(a.type, a.data as Record<string, unknown>)} />)}
                 </View>
               )}
             </Card>
@@ -89,7 +89,7 @@ export default function Assistant() {
             <Card><T v="small" tone="ink2">Your first weekly round-up arrives on Monday morning. Meanwhile, ask anything about your bookings, clients or takings.</T></Card>
           )}
           renderItem={({ item }) => (
-            <View style={{ alignSelf: item.mine ? "flex-end" : "flex-start", maxWidth: "85%", backgroundColor: item.mine ? colors.green : colors.white, borderWidth: item.mine ? 0 : 1, borderColor: colors.line, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 10 }}>
+            <View style={{ alignSelf: item.mine ? "flex-end" : "flex-start", maxWidth: "85%", backgroundColor: item.mine ? colors.accent : colors.white, borderWidth: item.mine ? 0 : 1, borderColor: colors.line, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 10 }}>
               <T tone={item.mine ? "white" : "ink"}>{item.text}</T>
             </View>
           )}
@@ -109,10 +109,10 @@ export default function Assistant() {
             multiline
             maxLength={1000}
             onSubmitEditing={send}
-            style={{ flex: 1, minHeight: 44, maxHeight: 120, borderRadius: 22, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 16, paddingTop: 11, paddingBottom: 11, fontFamily: "DMSans_400Regular", fontSize: 15, color: colors.ink, backgroundColor: colors.bg }}
+            style={{ flex: 1, minHeight: 44, maxHeight: 120, borderRadius: 22, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 16, paddingTop: 11, paddingBottom: 11, fontFamily: "Geist_400Regular", fontSize: 15, color: colors.ink, backgroundColor: colors.bg }}
           />
           <Pressable accessibilityRole="button" accessibilityLabel="Ask" disabled={!text.trim() || ask.isPending || left === 0} onPress={send}
-            style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: text.trim() && left !== 0 ? colors.green : colors.line, alignItems: "center", justifyContent: "center" }}>
+            style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: text.trim() && left !== 0 ? colors.accent : colors.line, alignItems: "center", justifyContent: "center" }}>
             <Send size={20} color={colors.white} strokeWidth={1.75} />
           </Pressable>
         </View>

@@ -76,10 +76,10 @@ export default function Reminders() {
 /** The lock-screen reminder from C31, so people know what they are turning on. */
 function Preview() {
   return (
-    <View accessible accessibilityLabel="Example reminder: Your appointment is tomorrow, with Confirm and Cancel buttons" style={{ backgroundColor: colors.dark, borderRadius: 20, padding: 14 }}>
+    <View accessible accessibilityLabel="Example reminder: Your appointment is tomorrow, with Confirm and Cancel buttons" style={{ backgroundColor: colors.inverse, borderRadius: 20, padding: 14 }}>
       <View style={{ backgroundColor: "rgba(255,255,255,0.92)", borderRadius: 14, padding: 12, gap: 8 }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-          <View style={{ width: 20, height: 20, borderRadius: 5, backgroundColor: colors.green, alignItems: "center", justifyContent: "center" }}>
+          <View style={{ width: 20, height: 20, borderRadius: 5, backgroundColor: colors.accent, alignItems: "center", justifyContent: "center" }}>
             <T v="caption" tone="white">p</T>
           </View>
           <T v="caption" tone="ink2" style={{ flex: 1 }}>PLUG</T>
@@ -90,7 +90,7 @@ function Preview() {
           <T v="small" tone="ink2">Ivy Hair Studio, 1:30pm. Can you still make it?</T>
         </View>
         <View style={{ flexDirection: "row", gap: 8 }}>
-          <View style={{ flex: 1, height: 36, borderRadius: 10, backgroundColor: colors.green, alignItems: "center", justifyContent: "center" }}><T v="small" tone="white">Confirm</T></View>
+          <View style={{ flex: 1, height: 36, borderRadius: 10, backgroundColor: colors.accent, alignItems: "center", justifyContent: "center" }}><T v="small" tone="white">Confirm</T></View>
           <View style={{ flex: 1, height: 36, borderRadius: 10, backgroundColor: colors.white, alignItems: "center", justifyContent: "center" }}><T v="small">Cancel</T></View>
         </View>
       </View>

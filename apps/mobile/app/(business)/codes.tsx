@@ -56,7 +56,7 @@ export default function Codes() {
                   <T v="bodyStrong">{c.code}</T>
                   <T v="caption" tone="ink2">{describe(c)}</T>
                 </View>
-                <Switch accessibilityLabel={`${c.code} on`} value={!!c.active} onValueChange={(v) => toggle.mutate({ id: c.id!, active: v })} trackColor={{ true: colors.green, false: colors.line }} thumbColor={colors.white} />
+                <Switch accessibilityLabel={`${c.code} on`} value={!!c.active} onValueChange={(v) => toggle.mutate({ id: c.id!, active: v })} trackColor={{ true: colors.accent, false: colors.line }} thumbColor={colors.white} />
               </View>
             ))}
           </Card>

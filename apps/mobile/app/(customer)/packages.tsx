@@ -90,11 +90,11 @@ function Buy({ slug }: { slug: string }) {
                       accessibilityRole="radio"
                       accessibilityState={{ checked: on }}
                       onPress={() => setPicked(i)}
-                      style={{ backgroundColor: colors.white, borderRadius: 16, borderWidth: on ? 1.5 : 1, borderColor: on ? colors.green : colors.line, padding: 16, gap: 6 }}
+                      style={{ backgroundColor: colors.white, borderRadius: 16, borderWidth: on ? 1.5 : 1, borderColor: on ? colors.accent : colors.line, padding: 16, gap: 6 }}
                     >
                       <View style={{ flexDirection: "row", alignItems: "center" }}>
                         <T v="heading" style={{ flex: 1 }}>{title}</T>
-                        <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: on ? 6 : 1.5, borderColor: on ? colors.green : colors.line }} />
+                        <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: on ? 6 : 1.5, borderColor: on ? colors.accent : colors.line }} />
                       </View>
                       <T v="small" tone="ink2">{sub}</T>
                       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
@@ -151,7 +151,7 @@ function Mine() {
                 <Card key={x.id}>
                   <View style={{ flexDirection: "row", alignItems: "center" }}>
                     <T v="heading" style={{ flex: 1 }}>{x.pkg?.name}</T>
-                    <Badge label={x.status === "active" ? `${x.sessionsLeft} left` : x.status === "expired" ? "Expired" : x.status ?? ""} kind={x.status === "active" ? "green" : "cream"} />
+                    <Badge label={x.status === "active" ? `${x.sessionsLeft} left` : x.status === "expired" ? "Expired" : x.status ?? ""} kind={x.status === "active" ? "positive" : "neutral"} />
                   </View>
                   <T v="small" tone="ink2">{x.pkg?.serviceName}{x.expiresAt ? ` · use by ${new Date(x.expiresAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}` : ""}</T>
                 </Card>
@@ -168,7 +168,7 @@ function Mine() {
                 <Card key={m.id}>
                   <View style={{ flexDirection: "row", alignItems: "center" }}>
                     <T v="heading" style={{ flex: 1 }}>{m.plan?.name}</T>
-                    <Badge label={m.status === "active" ? "Active" : m.status === "cancelling" ? "Ends soon" : m.status ?? ""} kind={m.status === "active" ? "green" : "cream"} />
+                    <Badge label={m.status === "active" ? "Active" : m.status === "cancelling" ? "Ends soon" : m.status ?? ""} kind={m.status === "active" ? "positive" : "neutral"} />
                   </View>
                   <T v="small" tone="ink2">
                     {money(m.plan?.price, m.plan?.currency)} / {per(m.plan?.interval)}

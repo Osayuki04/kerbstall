@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Tabs } from "expo-router";
 import { Boxes, CalendarDays, ClipboardList, Globe, LayoutGrid, Users, Wallet } from "lucide-react-native";
-import { colors } from "@plug/ui-tokens";
 import { tabIcon as icon, tabScreenOptions } from "@/components/tabs";
 import { api, unwrap } from "@/lib/api";
 import { useBiz } from "@/lib/biz";
@@ -22,7 +21,7 @@ export default function BusinessTabs() {
   const hide = { href: null } as const;
   return (
     <Tabs screenOptions={tabScreenOptions}>
-      <Tabs.Screen name="index" options={{ title: "Today", tabBarIcon: icon(LayoutGrid), tabBarButtonTestID: "tab-today", tabBarBadge: requests || undefined, tabBarBadgeStyle: { backgroundColor: colors.green } }} />
+      <Tabs.Screen name="index" options={{ title: "Today", tabBarIcon: icon(LayoutGrid), tabBarButtonTestID: "tab-today", tabBarBadge: requests || undefined }} />
       <Tabs.Screen name="calendar" options={food ? hide : { title: "Calendar", tabBarIcon: icon(CalendarDays), tabBarButtonTestID: "tab-calendar" }} />
       <Tabs.Screen name="clients" options={food ? hide : { title: "Clients", tabBarIcon: icon(Users), tabBarButtonTestID: "tab-clients" }} />
       <Tabs.Screen name="orders" options={food ? { title: "Orders", tabBarIcon: icon(ClipboardList), tabBarButtonTestID: "tab-orders" } : hide} />

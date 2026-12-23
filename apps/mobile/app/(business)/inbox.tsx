@@ -71,7 +71,7 @@ export default function Inbox() {
                 <View style={{ flex: 1, gap: 2 }}>
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                     <T v="bodyStrong" lines={1}>{name}</T>
-                    {c.channel && <Badge kind="cream" label={CHANNEL[c.channel] ?? c.channel} />}
+                    {c.channel && <Badge kind="neutral" label={CHANNEL[c.channel] ?? c.channel} />}
                   </View>
                   <T v="small" tone={isUnread ? "ink" : "ink2"} lines={1}>{c.preview ?? (c.channel === "whatsapp" ? "WhatsApp chat" : "")}</T>
                 </View>

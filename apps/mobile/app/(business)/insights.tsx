@@ -48,7 +48,7 @@ export default function Insights() {
                   <View key={s.key} style={{ gap: 6, paddingTop: 6 }}>
                     <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
                       <T v="small">{s.label}</T>
-                      <T v="small" style={{ fontFamily: "DMSans_600SemiBold" }}>{s.percent ?? 0}%</T>
+                      <T v="small" style={{ fontFamily: "Geist_600SemiBold" }}>{s.percent ?? 0}%</T>
                     </View>
                     <Meter value={s.percent ?? 0} />
                   </View>

@@ -81,7 +81,7 @@ export default function Item() {
           <T v="title">{item.name}</T>
           <T v="heading">{money(item.price + (variant?.priceDelta ?? 0), currency)}</T>
           {item.description && <T tone="ink2">{item.description}</T>}
-          {item.dietary.length > 0 && <T v="small" tone="green">{item.dietary.join(" · ")}</T>}
+          {item.dietary.length > 0 && <T v="small" tone="accent">{item.dietary.join(" · ")}</T>}
           <T v="caption" tone="ink3">
             {item.allergens.length ? `Contains: ${item.allergens.join(", ")}. ` : ""}Ask the seller about other allergies.
           </T>
@@ -143,9 +143,9 @@ function Option({ label, sub, on, radio, first, onPress }: { label: string; sub?
         {sub && <T v="small" tone="ink2">{sub}</T>}
       </View>
       {radio ? (
-        <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: on ? 6 : 1.5, borderColor: on ? colors.green : colors.line }} />
+        <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: on ? 6 : 1.5, borderColor: on ? colors.accent : colors.line }} />
       ) : (
-        <View style={{ width: 24, height: 24, borderRadius: 6, borderWidth: 1.5, borderColor: on ? colors.green : colors.line, backgroundColor: on ? colors.green : colors.white, alignItems: "center", justifyContent: "center" }}>
+        <View style={{ width: 24, height: 24, borderRadius: 6, borderWidth: 1.5, borderColor: on ? colors.accent : colors.line, backgroundColor: on ? colors.accent : colors.white, alignItems: "center", justifyContent: "center" }}>
           {on && <Check size={16} color={colors.white} strokeWidth={2} />}
         </View>
       )}

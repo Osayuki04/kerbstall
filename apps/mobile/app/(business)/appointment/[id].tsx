@@ -13,9 +13,9 @@ import { useBiz } from "@/lib/biz";
 
 type Booking = Schemas["BookingViewsBookingView"];
 
-const STATUS: Record<string, { label: string; kind: "green" | "warn" | "danger" | "cream" }> = {
-  confirmed: { label: "Confirmed", kind: "green" }, pending_payment: { label: "Awaiting payment", kind: "warn" }, held: { label: "Being booked", kind: "warn" },
-  completed: { label: "Done", kind: "green" }, no_show: { label: "No-show", kind: "danger" }, cancelled: { label: "Cancelled", kind: "cream" },
+const STATUS: Record<string, { label: string; kind: "positive" | "warn" | "danger" | "neutral" }> = {
+  confirmed: { label: "Confirmed", kind: "positive" }, pending_payment: { label: "Awaiting payment", kind: "warn" }, held: { label: "Being booked", kind: "warn" },
+  completed: { label: "Done", kind: "positive" }, no_show: { label: "No-show", kind: "danger" }, cancelled: { label: "Cancelled", kind: "neutral" },
 };
 
 /** B14 Booking details: client, service, money, notes; reschedule, take cash, mark complete, no-show or cancel. */
@@ -52,7 +52,7 @@ export default function Appointment() {
       <Header title="Booking" />
       <Async q={q}>
         {(b) => {
-          const st = STATUS[b.status ?? ""] ?? { label: b.status ?? "", kind: "cream" as const };
+          const st = STATUS[b.status ?? ""] ?? { label: b.status ?? "", kind: "neutral" as const };
           const upcoming = b.status === "confirmed" && new Date(b.start!) > new Date();
           const started = new Date(b.start!) <= new Date();
           const addons = (b.addons ?? []) as { name?: string; price?: number }[];

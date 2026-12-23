@@ -53,7 +53,7 @@ export default function Services() {
                 left={<Photo uri={s.photos?.[0]} height={44} radius={10} style={{ width: 44 }} />}
                 title={s.name ?? ""}
                 sub={`${s.priceFrom ? "from " : ""}${money(s.price, s.currency)} · ${duration(s.durationMin)}${s.deposit ? ` · ${money(s.deposit, s.currency)} deposit` : ""}`}
-                right={<Switch accessibilityLabel={`${s.name} bookable`} value={s.active !== false} onValueChange={(v) => toggle.mutate({ serviceId: s.id!, active: v })} trackColor={{ true: colors.green, false: colors.line }} thumbColor={colors.white} />}
+                right={<Switch accessibilityLabel={`${s.name} bookable`} value={s.active !== false} onValueChange={(v) => toggle.mutate({ serviceId: s.id!, active: v })} trackColor={{ true: colors.accent, false: colors.line }} thumbColor={colors.white} />}
                 onPress={() => router.push({ pathname: "/(business)/services/[id]", params: { id: s.id! } })}
               />
             ))}

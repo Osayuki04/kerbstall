@@ -3,7 +3,7 @@ import { router } from "expo-router";
 import { Pressable, ScrollView, View } from "react-native";
 import { Bell, Search } from "lucide-react-native";
 import { Async, Chip, Chips, Empty, IconButton, LinkText, List, Screen, Section, Skeleton, T, colors } from "@/components/ui";
-import { BusinessRow, DropTile } from "@/components/cards";
+import { BusinessRow, BusinessTile, DropTile } from "@/components/cards";
 import { api, unwrap } from "@/lib/api";
 import { useSession } from "@/stores/session";
 
@@ -18,21 +18,21 @@ export default function Home() {
 
   return (
     <Screen refreshing={home.isRefetching} onRefresh={() => home.refetch()}>
-      <View style={{ flexDirection: "row", alignItems: "center", paddingTop: 12 }}>
-        <View style={{ flex: 1 }}>
+      <View style={{ flexDirection: "row", alignItems: "flex-start", paddingTop: 14 }}>
+        <View style={{ flex: 1, gap: 4 }}>
           <T v="small" tone="ink2">{me?.homeLat != null ? "Near you" : "United Kingdom"}</T>
-          <T v="title" style={{ fontSize: 24, lineHeight: 30 }}>{greeting}{me?.name ? `, ${me.name.split(" ")[0]}` : ""}</T>
+          <T v="display">{greeting}{me?.name ? `,\n${me.name.split(" ")[0]}` : ""}</T>
         </View>
         <View>
           <IconButton icon={Bell} label={`Notifications${badges.data?.notifications ? `, ${badges.data.notifications} new` : ""}`} onPress={() => router.push("/notifications")} />
-          {!!badges.data?.notifications && <View style={{ position: "absolute", top: 8, right: 10, width: 8, height: 8, borderRadius: 4, backgroundColor: colors.green }} />}
+          {!!badges.data?.notifications && <View style={{ position: "absolute", top: 7, right: 9, width: 9, height: 9, borderRadius: 5, backgroundColor: colors.ink, borderWidth: 2, borderColor: colors.white }} />}
         </View>
       </View>
 
       <Pressable accessibilityRole="search" onPress={() => router.push({ pathname: "/(customer)/(tabs)/explore", params: { focus: "1" } })}
-        style={{ height: 52, borderRadius: 12, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.white, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16 }}>
-        <Search size={20} color={colors.ink3} strokeWidth={1.75} />
-        <T tone="ink3">Search food, services or businesses</T>
+        style={({ pressed }) => ({ height: 50, borderRadius: 25, backgroundColor: pressed ? colors.surface2 : colors.surface, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 18 })}>
+        <Search size={19} color={colors.ink} strokeWidth={1.8} />
+        <T tone="ink2">Braids, barbers, jollof, cakes</T>
       </Pressable>
 
       <Async q={home} skeleton={<View style={{ gap: 16 }}><Skeleton h={34} /><Skeleton h={180} /><Skeleton h={72} /><Skeleton h={72} /></View>}>
@@ -45,8 +45,8 @@ export default function Home() {
 
             {h.foodToday && h.foodToday.length > 0 && (
               <Section title="Today's drops near you" action={<LinkText label="See all" onPress={() => router.push("/(customer)/food")} />}>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12 }}>
-                  {h.foodToday.map((d) => <DropTile key={d.dropId} d={d} />)}
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingRight: 20 }} style={{ marginRight: -20 }}>
+                  {h.foodToday.map((d) => <DropTile key={d.dropId} d={d} width={220} />)}
                 </ScrollView>
               </Section>
             )}
@@ -67,7 +67,9 @@ export default function Home() {
 
             {h.topRated && h.topRated.length > 0 && (
               <Section title="Top rated">
-                <View>{h.topRated.map((b, i) => <View key={b.id} style={i ? { borderTopWidth: 1, borderTopColor: colors.line } : undefined}><BusinessRow b={b} /></View>)}</View>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingRight: 20 }} style={{ marginRight: -20 }}>
+                  {h.topRated.map((b) => <BusinessTile key={b.id} b={b} width={168} />)}
+                </ScrollView>
               </Section>
             )}
           </>

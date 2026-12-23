@@ -1,5 +1,5 @@
 import { Redirect, Stack } from "expo-router";
-import { colors } from "@plug/ui-tokens";
+import { colors } from "@plug/design";
 import { useSession } from "@/stores/session";
 
 /** B01–B10: set up a business, check identity and payouts, then go live. */

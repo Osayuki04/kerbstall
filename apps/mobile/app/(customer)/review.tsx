@@ -31,7 +31,7 @@ export default function Review() {
       <View style={{ flexDirection: "row", gap: 12, justifyContent: "center", paddingVertical: 12 }}>
         {[1, 2, 3, 4, 5].map((n) => (
           <Pressable key={n} accessibilityRole="button" accessibilityState={{ selected: n <= rating }} accessibilityLabel={`${n} star${n > 1 ? "s" : ""}`} onPress={() => setRating(n)} hitSlop={6}>
-            <Star size={40} color={n <= rating ? colors.green : colors.line} fill={n <= rating ? colors.green : "transparent"} strokeWidth={1.5} />
+            <Star size={40} color={n <= rating ? colors.accent : colors.line} fill={n <= rating ? colors.accent : "transparent"} strokeWidth={1.5} />
           </Pressable>
         ))}
       </View>

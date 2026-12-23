@@ -7,12 +7,12 @@ import { money, when, type Schemas } from "@plug/api-client";
 import { Async, Badge, Button, Empty, Header, List, Photo, Row, Screen, Segmented, T } from "@/components/ui";
 import { api, unwrap } from "@/lib/api";
 
-const STATUS: Record<string, { label: string; kind: "green" | "cream" | "danger" | "warn" }> = {
+const STATUS: Record<string, { label: string; kind: "positive" | "neutral" | "danger" | "warn" }> = {
   held: { label: "Waiting for payment", kind: "warn" },
   pending_payment: { label: "Waiting for payment", kind: "warn" },
-  confirmed: { label: "Confirmed", kind: "green" },
-  completed: { label: "Done", kind: "cream" },
-  cancelled: { label: "Cancelled", kind: "cream" },
+  confirmed: { label: "Confirmed", kind: "positive" },
+  completed: { label: "Done", kind: "neutral" },
+  cancelled: { label: "Cancelled", kind: "neutral" },
   no_show: { label: "Missed", kind: "danger" },
 };
 
@@ -34,7 +34,7 @@ export default function Bookings() {
           {(list) => (
             <List>
               {list.map((o) => (
-                <Row key={o.id} title={o.business?.name} sub={`${o.summary} · ${money(o.total, o.currency)}`} right={<Badge label={ORDER[o.status ?? ""] ?? o.status ?? ""} kind={o.status === "ready" ? "green" : "cream"} />} onPress={() => router.push({ pathname: "/(customer)/order/[id]", params: { id: o.id! } })} />
+                <Row key={o.id} title={o.business?.name} sub={`${o.summary} · ${money(o.total, o.currency)}`} right={<Badge label={ORDER[o.status ?? ""] ?? o.status ?? ""} kind={o.status === "ready" ? "positive" : "neutral"} />} onPress={() => router.push({ pathname: "/(customer)/order/[id]", params: { id: o.id! } })} />
               ))}
             </List>
           )}
@@ -49,14 +49,14 @@ export default function Bookings() {
 }
 
 function BookingCard({ b }: { b: Schemas["BookingViewsBookingView"] }) {
-  const s = STATUS[b.status ?? ""] ?? { label: b.status ?? "", kind: "cream" as const };
+  const s = STATUS[b.status ?? ""] ?? { label: b.status ?? "", kind: "neutral" as const };
   return (
     <List>
       <Row
         testID="booking-row"
         left={<Photo uri={b.business?.coverUrl} height={56} radius={12} style={{ width: 56 }} />}
         title={b.service?.name}
-        sub={<View style={{ gap: 4 }}><T v="small" tone="ink2">{b.business?.name}</T><T v="small" tone="green" style={{ fontFamily: "DMSans_600SemiBold" }}>{when(b.start, b.business?.timezone)}</T></View>}
+        sub={<View style={{ gap: 4 }}><T v="small" tone="ink2">{b.business?.name}</T><T v="small" tone="accent" style={{ fontFamily: "Geist_600SemiBold" }}>{when(b.start, b.business?.timezone)}</T></View>}
         right={<Badge label={s.label} kind={s.kind} />}
         onPress={() => router.push({ pathname: "/(customer)/booking/[id]", params: { id: b.id! } })}
       />

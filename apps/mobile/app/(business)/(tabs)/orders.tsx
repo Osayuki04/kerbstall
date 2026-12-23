@@ -13,9 +13,9 @@ import { advanceOrder, nextStep, type OrderStep } from "@/lib/orders";
 type Order = Schemas["OrderViewsOrderView"];
 type Col = "new" | "preparing" | "ready" | "out";
 
-const PAID: Record<string, { label: string; kind: "green" | "warn" | "cream" }> = {
-  paid: { label: "Paid", kind: "green" }, pay_on_collection: { label: "Pay on collection", kind: "warn" }, awaiting_payment: { label: "Awaiting payment", kind: "warn" },
-  not_paid: { label: "Not paid", kind: "cream" }, refunded: { label: "Refunded", kind: "cream" },
+const PAID: Record<string, { label: string; kind: "positive" | "warn" | "neutral" }> = {
+  paid: { label: "Paid", kind: "positive" }, pay_on_collection: { label: "Pay on collection", kind: "warn" }, awaiting_payment: { label: "Awaiting payment", kind: "warn" },
+  not_paid: { label: "Not paid", kind: "neutral" }, refunded: { label: "Refunded", kind: "neutral" },
 };
 
 /** B27 Orders: plates left, then New, Preparing and Ready columns with one tap to move each order on. */

@@ -55,7 +55,7 @@ export default function Licences() {
   const licenceStatus = files.some((f) => f.type === "licence") ? (licensed ? checkStatus(v.data, "licence") : "pending") : "missing";
   const rowRight = (status: string, type: DocType, kind: string) =>
     status === "missing" || status === "rejected" || status === "needs_info"
-      ? <Button small kind="tint" title={status === "missing" ? "Add" : "Replace"} loading={add.isPending && add.variables?.kind === kind} onPress={() => add.mutate({ type, kind })} />
+      ? <Button small kind="quiet" title={status === "missing" ? "Add" : "Replace"} loading={add.isPending && add.variables?.kind === kind} onPress={() => add.mutate({ type, kind })} />
       : <Badge label={status === "approved" ? "Checked" : "Uploaded"} />;
 
   const ready = addressStatus !== "missing" && (!licensed || licenceStatus !== "missing");
@@ -67,7 +67,7 @@ export default function Licences() {
       <List>
         <Row left={<Home size={20} color={colors.ink} strokeWidth={1.75} />} title="Proof of address" sub="Bank statement or bill from the last 3 months" right={rowRight(addressStatus, "address", "proof_of_address")} />
         <Row left={<ShieldCheck size={20} color={colors.ink} strokeWidth={1.75} />} title={licensed ? "Council licence" : "Insurance"} sub={licensed ? "Special treatment or premises licence" : "Optional. Public liability cover"} right={rowRight(licenceStatus === "missing" ? "missing" : licenceStatus, "licence", licensed ? "council_licence" : "insurance")} />
-        {!licensed && <Row left={<FileCheck2 size={20} color={colors.ink} strokeWidth={1.75} />} title="Qualification" sub="Optional. Certificate or diploma" right={<Button small kind="tint" title="Add" onPress={() => add.mutate({ type: "licence", kind: "qualification" })} />} />}
+        {!licensed && <Row left={<FileCheck2 size={20} color={colors.ink} strokeWidth={1.75} />} title="Qualification" sub="Optional. Certificate or diploma" right={<Button small kind="quiet" title="Add" onPress={() => add.mutate({ type: "licence", kind: "qualification" })} />} />}
       </List>
       <Field label="Company number (optional)" value={company} onChangeText={setCompany} autoCapitalize="characters" hint="Only for limited companies. Sent with your next document." maxLength={12} />
       {files.length > 0 && (

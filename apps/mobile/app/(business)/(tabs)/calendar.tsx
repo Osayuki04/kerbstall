@@ -92,7 +92,7 @@ export default function Calendar() {
               return (
                 <Pressable key={t.id} accessibilityRole="button" accessibilityLabel={`Blocked ${clock(s)} to ${clock(e)}. Tap to remove.`}
                   onPress={() => Alert.alert("Remove blocked time?", t.reason ?? undefined, [{ text: "Keep", style: "cancel" }, { text: "Remove", style: "destructive", onPress: () => unblock.mutate(t.id!) }])}
-                  style={{ position: "absolute", top: (s - START) * PX, left: 48, right: 0, height: Math.max(22, (e - s) * PX), borderRadius: 10, backgroundColor: colors.cream, borderWidth: 1, borderColor: colors.line, borderStyle: "dashed", padding: 8 }}>
+                  style={{ position: "absolute", top: (s - START) * PX, left: 48, right: 0, height: Math.max(22, (e - s) * PX), borderRadius: 10, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderStyle: "dashed", padding: 8 }}>
                   <T v="caption" tone="ink2">Blocked{t.reason ? ` · ${t.reason}` : ""}</T>
                 </Pressable>
               );
@@ -104,14 +104,14 @@ export default function Calendar() {
               return (
                 <Pressable key={b.id} accessibilityRole="button" accessibilityLabel={`${clock(s)}, ${b.customer?.name}, ${b.service?.name}`}
                   onPress={() => router.push({ pathname: "/(business)/appointment/[id]", params: { id: b.id! } })}
-                  style={{ position: "absolute", top: (Math.max(START, s) - START) * PX, left: 48, right: 0, height: Math.max(36, (e - s) * PX - 2), borderRadius: 10, backgroundColor: pending ? colors.warningTint : colors.tint, borderLeftWidth: 3, borderLeftColor: pending ? colors.warning : colors.green, padding: 8 }}>
-                  <T v="small" style={{ fontFamily: "DMSans_600SemiBold" }} lines={1}>{b.customer?.name} · {b.service?.name}</T>
+                  style={{ position: "absolute", top: (Math.max(START, s) - START) * PX, left: 48, right: 0, height: Math.max(36, (e - s) * PX - 2), borderRadius: 10, backgroundColor: pending ? colors.warningTint : colors.surface, borderLeftWidth: 3, borderLeftColor: pending ? colors.warning : colors.accent, padding: 8 }}>
+                  <T v="small" style={{ fontFamily: "Geist_600SemiBold" }} lines={1}>{b.customer?.name} · {b.service?.name}</T>
                   <T v="caption" tone="ink2" lines={1}>{clock(s)} to {clock(e)}{b.staff?.name && everyone ? ` · ${b.staff.name}` : ""}{pending ? " · awaiting payment" : ""}</T>
                 </Pressable>
               );
             })}
             {nowMin !== null && nowMin >= START && nowMin <= END && (
-              <View accessible={false} style={{ position: "absolute", top: (nowMin - START) * PX, left: 44, right: 0, height: 2, backgroundColor: colors.green }} />
+              <View accessible={false} style={{ position: "absolute", top: (nowMin - START) * PX, left: 44, right: 0, height: 2, backgroundColor: colors.accent }} />
             )}
           </View>
           <Button title="Block time" kind="secondary" onPress={() => setBlocking(true)} style={{ marginTop: 8 }} />

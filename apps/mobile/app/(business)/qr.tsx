@@ -27,7 +27,7 @@ export default function Qr() {
         {(q) => (
           <View style={{ gap: 16 }}>
             <Card style={{ alignItems: "center", gap: 14, paddingVertical: 24 }}>
-              <T v="bodyStrong" tone="green">plug</T>
+              <T v="bodyStrong" tone="accent">plug</T>
               <T v="title" style={{ textAlign: "center" }}>{q.heading}</T>
               <View accessible accessibilityRole="image" accessibilityLabel={`QR code for ${q.linkLabel}`}>
                 <QRCode value={q.url ?? ""} size={180} color={colors.ink} backgroundColor={colors.white} ecl="M" />

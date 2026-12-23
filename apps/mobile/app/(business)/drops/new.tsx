@@ -158,7 +158,7 @@ export default function NewDrop() {
               <Card style={{ paddingVertical: 4 }}>
                 {lines.map((l, i) => (
                   <View key={l.productId} style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: colors.line }}>
-                    {l.photo ? <Image source={l.photo} style={{ width: 52, height: 52, borderRadius: 10 }} accessibilityIgnoresInvertColors /> : <View style={{ width: 52, height: 52, borderRadius: 10, backgroundColor: colors.cream }} />}
+                    {l.photo ? <Image source={l.photo} style={{ width: 52, height: 52, borderRadius: 10 }} accessibilityIgnoresInvertColors /> : <View style={{ width: 52, height: 52, borderRadius: 10, backgroundColor: colors.surface }} />}
                     <Pressable style={{ flex: 1 }} accessibilityRole="button" accessibilityLabel={`Remove ${l.name}`} accessibilityHint="Long press to remove"
                       onLongPress={() => l.sold === 0 && setLines(lines.filter((x) => x.productId !== l.productId))}>
                       <T v="bodyStrong" lines={2}>{l.name}</T>

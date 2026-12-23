@@ -54,7 +54,7 @@ export default function EditProfile() {
       <View style={{ alignItems: "center", gap: 8 }}>
         <Pressable accessibilityRole="button" accessibilityLabel="Change photo" onPress={() => photo.mutate()} disabled={photo.isPending}>
           <Avatar name={me?.name} src={me?.avatarUrl} size={96} />
-          <View style={{ position: "absolute", right: 0, bottom: 0, width: 32, height: 32, borderRadius: 16, backgroundColor: colors.green, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: colors.bg }}>
+          <View style={{ position: "absolute", right: 0, bottom: 0, width: 32, height: 32, borderRadius: 16, backgroundColor: colors.accent, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: colors.bg }}>
             <Camera size={16} color={colors.white} strokeWidth={1.75} />
           </View>
         </Pressable>
@@ -64,7 +64,7 @@ export default function EditProfile() {
       <Controller control={control} name="email" render={({ field, fieldState }) => <Field label="Email (for receipts)" value={field.value} onChangeText={field.onChange} onBlur={field.onBlur} error={fieldState.error?.message} keyboardType="email-address" autoCapitalize="none" autoComplete="email" />} />
       <Field label="Phone" value={me?.phone ?? ""} editable={false} hint="You log in with this number. To change it, contact support." />
       <List>
-        <Row left={<MapPin size={20} color={colors.ink} strokeWidth={1.75} />} title="Home area" sub={me?.homeLat != null ? "Set. Used to show what is near you." : "Not set"} right={<T v="small" tone="green">{locate.isPending ? "Finding you" : "Use my location"}</T>} onPress={() => locate.mutate()} />
+        <Row left={<MapPin size={20} color={colors.ink} strokeWidth={1.75} />} title="Home area" sub={me?.homeLat != null ? "Set. Used to show what is near you." : "Not set"} right={<T v="small" tone="accent">{locate.isPending ? "Finding you" : "Use my location"}</T>} onPress={() => locate.mutate()} />
       </List>
       {error && <T v="small" tone="danger" accessibilityRole="alert">{error}</T>}
     </Screen>

@@ -39,8 +39,8 @@ export default function Team() {
                 <View style={{ flex: 1, gap: 2 }}>
                   <View style={{ flexDirection: "row", gap: 6, alignItems: "center" }}>
                     <T v="bodyStrong">{s.displayName}</T>
-                    {s.invitePending && <Badge kind="cream" label="Invited" />}
-                    {s.active === false && <Badge kind="cream" label="Off the team" />}
+                    {s.invitePending && <Badge kind="neutral" label="Invited" />}
+                    {s.active === false && <Badge kind="neutral" label="Off the team" />}
                   </View>
                   <T v="caption" tone="ink2" lines={1}>{[s.role === "owner" ? "Owner" : s.title, s.accessLabel].filter(Boolean).join(" · ")}</T>
                 </View>

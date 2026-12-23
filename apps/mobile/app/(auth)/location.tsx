@@ -32,8 +32,8 @@ export default function LocationStep() {
     </>}>
       <Header back={false} />
       <View style={{ alignItems: "center", paddingVertical: 24 }}>
-        <View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: colors.tint, alignItems: "center", justifyContent: "center" }}>
-          <MapPin size={40} color={colors.green} strokeWidth={1.75} />
+        <View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center" }}>
+          <MapPin size={40} color={colors.accent} strokeWidth={1.75} />
         </View>
       </View>
       <T v="display">See what is near you</T>

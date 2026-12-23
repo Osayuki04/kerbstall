@@ -37,7 +37,7 @@ export default function Money() {
                 <T v="small" tone="white" style={{ opacity: 0.75 }}>
                   {m.nextPayout ? `${money(m.nextPayout.amount, m.currency)} arrives ${m.nextPayout.arrivalDate ? new Date(m.nextPayout.arrivalDate).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short" }) : "soon"}` : acct ? `Paid out ${acct.payoutSchedule ?? "weekly"} to ${acct.bankName ?? "your bank"}${acct.bankLast4 ? ` •• ${acct.bankLast4}` : ""}` : "Add a payout account to get paid"}
                 </T>
-                {!acct?.payoutsEnabled && <Button small kind="tint" title="Set up payouts" onPress={() => router.push("/(business)/payments")} style={{ alignSelf: "flex-start" }} />}
+                {!acct?.payoutsEnabled && <Button small kind="quiet" title="Set up payouts" onPress={() => router.push("/(business)/payments")} style={{ alignSelf: "flex-start" }} />}
               </DarkCard>
               <View style={{ flexDirection: "row", gap: 12 }}>
                 <Stat label="This week" value={money(m.thisWeek, m.currency)} sub={m.lastWeek ? `${money(m.lastWeek, m.currency)} last week` : undefined} />
@@ -63,7 +63,7 @@ export default function Money() {
                   sub={`${when(t.createdAt, timezone)}${t.method ? ` · ${t.method.replace(/_/g, " ")}` : ""}`}
                   right={<View style={{ alignItems: "flex-end", gap: 2 }}>
                     <T v="bodyStrong">{money(t.amount, t.currency)}</T>
-                    {t.refundedAmount ? <Badge kind="cream" label="Refunded" /> : t.status !== "succeeded" ? <Badge kind={t.status === "failed" ? "danger" : "warn"} label={t.status ?? ""} /> : null}
+                    {t.refundedAmount ? <Badge kind="neutral" label="Refunded" /> : t.status !== "succeeded" ? <Badge kind={t.status === "failed" ? "danger" : "warn"} label={t.status ?? ""} /> : null}
                   </View>}
                   onPress={() => router.push({ pathname: "/(business)/transaction/[id]", params: { id: t.id! } })}
                 />

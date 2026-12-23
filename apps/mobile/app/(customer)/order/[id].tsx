@@ -55,7 +55,7 @@ export default function OrderStatus() {
           return (
             <>
               <Header title={`Order ${o.code ?? ""}`} right={<MoreButton onPress={() => more(o)} />} />
-              <View style={{ backgroundColor: cancelled ? colors.cream : colors.dark, borderRadius: 16, padding: 18, gap: 4 }}>
+              <View style={{ backgroundColor: cancelled ? colors.surface : colors.inverse, borderRadius: 16, padding: 18, gap: 4 }}>
                 <T v="small" tone={cancelled ? "ink2" : "white"}>{headline(o)}</T>
                 {at && !cancelled && <T v="display" tone="white" testID="order-time">{time(at)}</T>}
                 <T v="small" tone={cancelled ? "ink2" : "white"} style={{ opacity: cancelled ? 1 : 0.8 }}>
@@ -147,10 +147,10 @@ function Tracker({ o }: { o: Order }) {
         return (
           <View key={s.key} style={{ flexDirection: "row", gap: 12 }}>
             <View style={{ alignItems: "center", width: 24 }}>
-              <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: done ? colors.green : future ? colors.cream : colors.white, borderWidth: current ? 2 : 0, borderColor: colors.green, alignItems: "center", justifyContent: "center" }}>
+              <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: done ? colors.accent : future ? colors.surface : colors.white, borderWidth: current ? 2 : 0, borderColor: colors.accent, alignItems: "center", justifyContent: "center" }}>
                 {done && <Check size={14} color={colors.white} strokeWidth={2.5} />}
               </View>
-              {i < steps.length - 1 && <View style={{ width: 2, flex: 1, minHeight: 22, backgroundColor: done ? colors.green : colors.cream }} />}
+              {i < steps.length - 1 && <View style={{ width: 2, flex: 1, minHeight: 22, backgroundColor: done ? colors.accent : colors.surface }} />}
             </View>
             <View style={{ flex: 1, paddingBottom: 16 }}>
               <T v="bodyStrong" tone={future ? "ink3" : "ink"}>{s.title}</T>

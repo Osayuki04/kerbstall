@@ -32,7 +32,7 @@ export default function SiteTab() {
             <Card>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                 <T v="caption" tone="ink2" style={{ flex: 1 }}>Your page</T>
-                <Badge label={s.published ? "Live" : "Hidden"} kind={s.published ? "green" : "cream"} />
+                <Badge label={s.published ? "Live" : "Hidden"} kind={s.published ? "positive" : "neutral"} />
               </View>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
                 <T v="heading" style={{ flex: 1 }} lines={1}>{(s.domain?.status === "active" ? s.domain.domain : s.url)?.replace(/^https?:\/\//, "")}</T>

@@ -67,7 +67,7 @@ export default function FoodSafety() {
         <View style={{ flexDirection: "row", gap: 8 }} accessibilityRole="radiogroup">
           {[0, 1, 2, 3, 4, 5].map((n) => (
             <Pressable key={n} accessibilityRole="radio" accessibilityLabel={`Rating ${n}`} accessibilityState={{ checked: rating === n }} onPress={() => setRating(n)}
-              style={{ flex: 1, height: 48, borderRadius: 10, alignItems: "center", justifyContent: "center", backgroundColor: rating === n ? colors.green : colors.white, borderWidth: 1, borderColor: rating === n ? colors.green : colors.line }}>
+              style={{ flex: 1, height: 48, borderRadius: 10, alignItems: "center", justifyContent: "center", backgroundColor: rating === n ? colors.accent : colors.white, borderWidth: 1, borderColor: rating === n ? colors.accent : colors.line }}>
               <T v="heading" tone={rating === n ? "white" : "ink"}>{n}</T>
             </Pressable>
           ))}
@@ -76,7 +76,7 @@ export default function FoodSafety() {
       </View>
       <List>
         <Row left={<FileText size={20} color={colors.ink} strokeWidth={1.75} />} title="Food hygiene certificate" sub="Level 2 or above"
-          right={cert === "missing" || cert === "rejected" ? <Button small kind="tint" title={cert === "missing" ? "Add" : "Replace"} loading={upload.isPending} onPress={() => upload.mutate()} /> : <Badge label={cert === "approved" ? "Checked" : "Uploaded"} />} />
+          right={cert === "missing" || cert === "rejected" ? <Button small kind="quiet" title={cert === "missing" ? "Add" : "Replace"} loading={upload.isPending} onPress={() => upload.mutate()} /> : <Badge label={cert === "approved" ? "Checked" : "Uploaded"} />} />
         <View style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>
           <Info size={20} color={colors.ink} strokeWidth={1.75} />
           <View style={{ flex: 1 }}><Toggle label="Allergen information" sub="Listed on every menu item" value={allergens} onChange={setAllergens} /></View>

@@ -35,7 +35,7 @@ export default function Clients() {
       <TabTitle title="Clients" sub={list.data ? `${list.data.total ?? 0} people` : undefined} onAdd={() => setAdding(true)} addLabel="Add a client" />
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8, height: 48, borderRadius: 12, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.white, paddingHorizontal: 14 }}>
         <Search size={18} color={colors.ink3} strokeWidth={1.75} />
-        <TextInput testID="client-search" accessibilityLabel="Search clients" value={q} onChangeText={setQ} placeholder="Search by name or phone" placeholderTextColor={colors.ink3} style={{ flex: 1, height: 46, fontFamily: "DMSans_400Regular", fontSize: 15, color: colors.ink }} />
+        <TextInput testID="client-search" accessibilityLabel="Search clients" value={q} onChangeText={setQ} placeholder="Search by name or phone" placeholderTextColor={colors.ink3} style={{ flex: 1, height: 46, fontFamily: "Geist_400Regular", fontSize: 15, color: colors.ink }} />
       </View>
       <Chips>
         {FILTERS.map((f) => <Chip key={f.key} label={counts[f.key] !== undefined ? `${f.label} · ${counts[f.key]}` : f.label} on={filter === f.key} onPress={() => setFilter(f.key)} />)}
@@ -50,7 +50,7 @@ export default function Clients() {
                 sub={c.subtitle}
                 right={<View style={{ alignItems: "flex-end", gap: 4 }}>
                   <T v="small" tone="ink2">{c.spendLabel}</T>
-                  {c.tags?.[0] && <Badge label={c.tags[0]} kind="cream" />}
+                  {c.tags?.[0] && <Badge label={c.tags[0]} kind="neutral" />}
                 </View>}
                 onPress={() => router.push({ pathname: "/(business)/client/[id]", params: { id: c.id! } })}
               />
