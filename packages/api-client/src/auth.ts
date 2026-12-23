@@ -145,6 +145,10 @@ export function createAuthSession(options: AuthSessionOptions) {
     async signUp(input: SignUpInput): Promise<Session> {
       return adopt(await post<Tokens>("/v1/auth/sign-up", { ...input, username: input.username.trim(), email: input.email.trim() }));
     },
+    /** Trades a Supabase access token (from Google or Microsoft sign-in) for a Plug session. */
+    async signInWithSupabase(supabaseAccessToken: string): Promise<Session> {
+      return adopt(await post<Tokens>("/v1/auth/oauth", { supabaseAccessToken }));
+    },
     /** Ends this sign-in on the API too. Never throws: being offline still signs you out here. */
     async signOut(): Promise<void> {
       const s = await load();
@@ -182,6 +186,27 @@ export function createAuthSession(options: AuthSessionOptions) {
 }
 
 export type AuthSession = ReturnType<typeof createAuthSession>;
+
+export type OAuthProvider = "google" | "azure";
+
+/** Where to send someone to sign in with Google or Microsoft through Supabase Auth. */
+export function oauthUrl(supabaseUrl: string, provider: OAuthProvider, redirectTo: string): string {
+  const q = new URLSearchParams({ provider, redirect_to: redirectTo });
+  if (provider === "azure") q.set("scopes", "email");
+  return `${supabaseUrl.replace(/\/$/, "")}/auth/v1/authorize?${q.toString()}`;
+}
+
+/** Reads what Supabase put on the redirect: an access token, or the reason it failed. */
+export function tokenFromRedirect(url: string): { token: string } | { error: string } {
+  const hash = url.includes("#") ? url.slice(url.indexOf("#") + 1) : "";
+  const query = url.includes("?") ? url.slice(url.indexOf("?") + 1).split("#")[0] : "";
+  const h = new URLSearchParams(hash);
+  const q = new URLSearchParams(query ?? "");
+  const token = h.get("access_token");
+  if (token) return { token };
+  const error = h.get("error_description") ?? q.get("error_description") ?? h.get("error") ?? q.get("error");
+  return { error: error ?? "Sign-in was cancelled" };
+}
 
 /** Client-side checks that match the API, so people see problems before they submit. */
 export function usernameProblem(raw: string): string | null {

@@ -139,3 +139,19 @@ describe("form checks", () => {
     expect(passwordProblem("braids-and-fades-42", "maya")).toBeNull();
   });
 });
+
+describe("oauth helpers", () => {
+  it("builds the Supabase authorize URL", async () => {
+    const { oauthUrl } = await import("./auth");
+    const url = new URL(oauthUrl("https://x.supabase.co/", "azure", "plug://auth-callback"));
+    expect(url.pathname).toBe("/auth/v1/authorize");
+    expect(url.searchParams.get("provider")).toBe("azure");
+    expect(url.searchParams.get("redirect_to")).toBe("plug://auth-callback");
+    expect(url.searchParams.get("scopes")).toBe("email");
+  });
+  it("reads the token or the error from the redirect", async () => {
+    const { tokenFromRedirect } = await import("./auth");
+    expect(tokenFromRedirect("plug://auth-callback#access_token=abc&token_type=bearer")).toEqual({ token: "abc" });
+    expect(tokenFromRedirect("https://p.app/auth/callback?error=access_denied&error_description=Denied")).toEqual({ error: "Denied" });
+  });
+});
