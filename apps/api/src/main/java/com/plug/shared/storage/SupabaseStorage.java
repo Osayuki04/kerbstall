@@ -12,10 +12,13 @@ import org.springframework.web.client.RestClient;
 @Profile("!fake-storage")
 class SupabaseStorage implements StorageService {
     private final String baseUrl;
+    private final boolean imageTransforms;
     private final RestClient http;
 
-    SupabaseStorage(@Value("${plug.supabase.url}") String baseUrl, @Value("${plug.supabase.service-role-key}") String key) {
+    SupabaseStorage(@Value("${plug.supabase.url}") String baseUrl, @Value("${plug.supabase.service-role-key}") String key,
+                    @Value("${plug.supabase.image-transforms:false}") boolean imageTransforms) {
         this.baseUrl = baseUrl.replaceAll("/$", "");
+        this.imageTransforms = imageTransforms;
         this.http = RestClient.builder()
             .baseUrl(this.baseUrl + "/storage/v1")
             .defaultHeader("Authorization", "Bearer " + key)
@@ -37,7 +40,8 @@ class SupabaseStorage implements StorageService {
     public String publicUrl(String path, Integer width) {
         if (path == null) return null;
         if (path.startsWith("http")) return path;
-        if (width == null) return baseUrl + "/storage/v1/object/public/" + path;
+        // Resizing needs Supabase image transformations (Pro plan); without them the original is served.
+        if (width == null || !imageTransforms) return baseUrl + "/storage/v1/object/public/" + path;
         return baseUrl + "/storage/v1/render/image/public/" + path + "?width=" + width + "&quality=80&resize=cover";
     }
 
