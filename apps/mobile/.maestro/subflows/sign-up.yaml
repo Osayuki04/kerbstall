@@ -7,6 +7,9 @@ appId: to.plug.app.e2e
       all: deny
 - tapOn:
     id: "get-started"
+# C02: "I want to book and order" is picked already.
+- tapOn:
+    id: "continue"
 - tapOn:
     id: "phone"
 - inputText: "077009"
