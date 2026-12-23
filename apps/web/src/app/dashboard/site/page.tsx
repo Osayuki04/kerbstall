@@ -1,20 +1,23 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Copy, ExternalLink, QrCode } from "lucide-react";
+import { Copy, QrCode } from "lucide-react";
 import { ApiError, unwrap, type Schemas } from "@plug/api-client";
 import { useAuth } from "@/lib/auth";
 import { when } from "@/lib/format";
 import { useBusiness } from "@/components/dashboard/BusinessContext";
 import { PageTitle } from "@/components/dashboard/Shell";
+import { Builder } from "@/components/site/Builder";
 import { Empty, ErrorState, ListSkeleton } from "@/components/ui";
 
 type Site = Schemas["SiteServiceSiteView"];
+type Tab = "design" | "settings" | "share";
 
 export default function SitePage() {
   const { api } = useAuth();
   const { business } = useBusiness();
+  const [tab, setTab] = useState<Tab>("design");
   const q = useQuery({ queryKey: ["site", business.id], queryFn: () => unwrap(api.GET("/v1/business/{businessId}/site", { params: { path: { businessId: business.id! } } })) });
   if (q.isLoading) return <ListSkeleton />;
   if (q.isError || !q.data) return <ErrorState retry={() => q.refetch()} />;
@@ -23,65 +26,48 @@ export default function SitePage() {
     <>
       <PageTitle
         title="Your site"
-        sub={s.url}
-        action={<a className="btn btn-secondary btn-small" href={s.url} target="_blank" rel="noreferrer"><ExternalLink size={16} strokeWidth={1.75} aria-hidden="true" /> View site</a>}
+        action={
+          <div className="segmented" role="tablist" aria-label="Site">
+            {(["design", "settings", "share"] as const).map((t) => (
+              <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? "on" : ""} onClick={() => setTab(t)}>
+                {t === "design" ? "Design" : t === "settings" ? "Settings" : "Share"}
+              </button>
+            ))}
+          </div>
+        }
       />
-      <div className="stack gap-24">
-        <Look site={s} />
-        <Domain site={s} />
-        <Links />
-      </div>
+      {tab === "design" && <Builder key={s.businessId} site={s} />}
+      {tab === "settings" && (
+        <div className="stack gap-32" style={{ maxWidth: 760 }}>
+          <Settings site={s} />
+          <Domain site={s} />
+        </div>
+      )}
+      {tab === "share" && <div style={{ maxWidth: 960 }}><Links /></div>}
     </>
   );
 }
 
-function Look({ site }: { site: Site }) {
+function Settings({ site }: { site: Site }) {
   const { api } = useAuth();
   const { business } = useBusiness();
   const qc = useQueryClient();
-  const [headline, setHeadline] = useState(site.headline ?? "");
   const [error, setError] = useState<string | null>(null);
-  useEffect(() => setHeadline(site.headline ?? ""), [site.headline]);
   const save = useMutation({
     mutationFn: (body: Schemas["SiteServiceSiteUpdate"]) => unwrap(api.PATCH("/v1/business/{businessId}/site", { params: { path: { businessId: business.id! } }, body })),
     onSuccess: (data) => { setError(null); qc.setQueryData(["site", business.id], data); },
     onError: (e) => setError(e instanceof ApiError ? e.message : "Not saved"),
   });
-  const palette = Object.entries((site.palette ?? {}) as Record<string, string>);
   return (
-    <section className="card stack gap-16" aria-labelledby="look">
-      <h2 id="look" className="title">Look</h2>
-      <fieldset className="stack gap-8" style={{ border: 0, padding: 0, margin: 0 }}>
-        <legend className="small muted" style={{ marginBottom: 8 }}>Theme</legend>
-        <div className="grid-3">
-          {site.themes?.map((t) => (
-            <button key={t.key} className="card card-tight stack gap-4" style={{ textAlign: "left", cursor: "pointer", borderColor: site.theme === t.key ? "var(--accent)" : undefined, borderWidth: site.theme === t.key ? 1.5 : 1 }} aria-pressed={site.theme === t.key} onClick={() => save.mutate({ theme: t.key })}>
-              <strong>{t.name}</strong>
-              <span className="small muted">{t.description}</span>
-            </button>
-          ))}
-        </div>
-      </fieldset>
-      <fieldset className="stack gap-8" style={{ border: 0, padding: 0, margin: 0 }}>
-        <legend className="small muted" style={{ marginBottom: 8 }}>Brand colour {site.pro ? "" : "(Pro)"}</legend>
-        <div className="row gap-12">
-          {palette.map(([name, hex]) => (
-            <button key={name} onClick={() => save.mutate({ brandColour: hex })} aria-label={name} aria-pressed={site.brandColour?.toLowerCase() === hex.toLowerCase()} disabled={!site.pro && name !== "Green"}
-              style={{ width: 36, height: 36, borderRadius: "50%", background: hex, border: site.brandColour?.toLowerCase() === hex.toLowerCase() ? "3px solid var(--ink)" : "3px solid var(--white)", boxShadow: "0 0 0 1px var(--line)", cursor: "pointer", opacity: !site.pro && name !== "Green" ? 0.4 : 1 }} />
-          ))}
-        </div>
-      </fieldset>
-      <div className="field">
-        <label htmlFor="headline">Intro line</label>
-        <input id="headline" className="input" maxLength={160} value={headline} onChange={(e) => setHeadline(e.target.value)} onBlur={() => headline !== (site.headline ?? "") && save.mutate({ headline })} />
-      </div>
+    <section className="stack gap-12" aria-labelledby="settings">
+      <h2 id="settings" className="title">Settings</h2>
+      <label className="row gap-8 body">
+        <input type="checkbox" checked={!!site.published} onChange={(e) => save.mutate({ published: e.target.checked })} />
+        Site is live at {site.shortUrl}
+      </label>
       <label className="row gap-8 body">
         <input type="checkbox" checked={!!site.showPoweredBy} disabled={!site.pro} onChange={(e) => save.mutate({ showPoweredBy: e.target.checked })} />
         Show &quot;Powered by plug&quot; {site.pro ? "" : "(Pro can hide it)"}
-      </label>
-      <label className="row gap-8 body">
-        <input type="checkbox" checked={!!site.published} onChange={(e) => save.mutate({ published: e.target.checked })} />
-        Site is live
       </label>
       {error && <p className="field-error" role="alert">{error}</p>}
     </section>
@@ -102,7 +88,7 @@ function Domain({ site }: { site: Site }) {
   const remove = useMutation({ mutationFn: () => unwrap(api.DELETE("/v1/business/{businessId}/site/domain", { params })), onSuccess: done, onError: fail });
   const d = site.domain;
   return (
-    <section className="card stack gap-12" aria-labelledby="domain">
+    <section className="stack gap-12" aria-labelledby="domain">
       <h2 id="domain" className="title">Your own domain</h2>
       {!site.pro && <p className="note">Custom domains come with Pro. Upgrade in the Plug app under Money.</p>}
       {d?.domain ? (
@@ -148,7 +134,7 @@ function Links() {
   const [copied, setCopied] = useState<string | null>(null);
   const copy = async (text: string) => { await navigator.clipboard.writeText(text); setCopied(text); setTimeout(() => setCopied(null), 1500); };
   return (
-    <section className="card stack gap-12" aria-labelledby="links">
+    <section className="stack gap-12" aria-labelledby="links">
       <h2 id="links" className="title">Share links</h2>
       <p className="body muted">Each link counts clicks and the sales it brings in. Make story links from the Plug app.</p>
       {qr.data && (
@@ -174,7 +160,7 @@ function Links() {
                 <td>{l.clicks}</td>
                 <td>{(l.orders ?? 0) + (l.bookings ?? 0)}{l.revenue ? <span className="faint"> · {l.revenueLabel}</span> : null}</td>
                 <td className="small muted">{when(l.createdAt)}</td>
-                <td><button className="icon-btn" aria-label={`Copy ${l.shortUrl}`} onClick={() => copy(l.url!)}><Copy size={16} strokeWidth={1.75} /></button>{copied === l.url && <span className="caption green" role="status"> Copied</span>}</td>
+                <td><button className="icon-btn" aria-label={`Copy ${l.shortUrl}`} onClick={() => copy(l.url!)}><Copy size={16} strokeWidth={1.75} /></button>{copied === l.url && <span className="caption" role="status"> Copied</span>}</td>
               </tr>
             ))}
           </tbody>

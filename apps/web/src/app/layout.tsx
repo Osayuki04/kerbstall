@@ -1,10 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Geist } from "next/font/google";
+import { Geist, Instrument_Serif } from "next/font/google";
 import { Providers } from "@/components/Providers";
 import { config } from "@/lib/config";
 import "./globals.css";
+import "./site.css";
 
 const geist = Geist({ subsets: ["latin"], weight: ["400", "500", "600", "700"], display: "swap", variable: "--font-geist" });
+// Only business sites on the Editorial template use the serif.
+const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", display: "swap", variable: "--font-serif", preload: false });
 
 export const metadata: Metadata = {
   metadataBase: new URL(config.webUrl),
@@ -16,7 +19,7 @@ export const viewport: Viewport = { themeColor: "#FFFFFF", width: "device-width"
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-GB" className={geist.variable}>
+    <html lang="en-GB" className={`${geist.variable} ${serif.variable}`}>
       <body>
         <Providers>{children}</Providers>
       </body>

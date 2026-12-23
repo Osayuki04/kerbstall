@@ -6,10 +6,10 @@ import { serverApiUrl } from "./config";
  * Public API client for server components. Public pages are cached for a short time so a busy story link
  * does not hit the API on every view, while stock counts stay close to live.
  */
-export function publicApi(revalidate = 30) {
+export function publicApi(revalidate = 30, tags?: string[]) {
   return createPlugClient({
     baseUrl: serverApiUrl(),
-    fetch: ((input: RequestInfo | URL, init?: RequestInit) => fetch(input, { ...init, next: { revalidate } } as RequestInit)) as typeof fetch,
+    fetch: ((input: RequestInfo | URL, init?: RequestInit) => fetch(input, { ...init, next: { revalidate, tags } } as RequestInit)) as typeof fetch,
   });
 }
 
