@@ -68,6 +68,10 @@ public class TeamController {
         return staff.update(businessId, staffId, new StaffService.StaffUpdate(r.displayName(), r.role(), r.permissions(), r.services(), r.locationId(), r.colour(), r.active(), r.title()));
     }
 
+    @org.springframework.web.bind.annotation.GetMapping("/v1/staff-invites/{token}")
+    @Operation(summary = "The business and role an invite is for, and whether it can still be used")
+    public StaffService.InvitePreview invite(@PathVariable String token) { return staff.preview(token); }
+
     @PostMapping("/v1/staff-invites/{token}/accept")
     @Operation(summary = "Accept a team invite")
     public StaffService.StaffView accept(@PathVariable String token) { return staff.accept(token); }

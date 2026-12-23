@@ -92,6 +92,18 @@ public class StaffService {
         return view(s);
     }
 
+    /** What the invite page shows before someone signs in: who invited them, and whether the link still works. */
+    public record InvitePreview(UUID businessId, String businessName, String businessLogoUrl, String displayName, String role, String title,
+                                String status) {}
+
+    public InvitePreview preview(String token) {
+        StaffInvite inv = invites.findByToken(token).orElseThrow(() -> ApiException.notFound("Invite"));
+        Staff s = staff.findById(inv.staffId).orElseThrow(() -> ApiException.notFound("Invite"));
+        Business b = businesses.findById(s.businessId).orElseThrow(() -> ApiException.notFound("Invite"));
+        String status = inv.acceptedAt != null ? "used" : inv.expiresAt.isBefore(Instant.now()) ? "expired" : "open";
+        return new InvitePreview(b.id, b.name, b.logoUrl, s.displayName, s.role.name(), s.title, status);
+    }
+
     @Transactional
     public StaffView accept(String token) {
         StaffInvite inv = invites.findByToken(token).orElseThrow(() -> ApiException.notFound("Invite"));
