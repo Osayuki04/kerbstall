@@ -61,9 +61,17 @@ jobs:
           EXPO_PUBLIC_WEB_URL: http://10.0.2.2:3000
           EXPO_PUBLIC_AUTH_MODE: dev
         run: |
-          npx expo prebuild --platform android --no-install --clean
-          cd android && ./gradlew assembleRelease --no-daemon -q
+          set -o pipefail
+          npx expo prebuild --platform android --no-install --clean 2>&1 | tee "$GITHUB_WORKSPACE/build.log"
+          cd android && ./gradlew assembleRelease --no-daemon --console=plain 2>&1 | tee -a "$GITHUB_WORKSPACE/build.log"
           cp app/build/outputs/apk/release/app-release.apk ../e2e.apk
+      - name: Show why the app build failed
+        if: failure()
+        run: |
+          # Annotations can be read without signing in, unlike the raw log.
+          { grep -A30 "What went wrong" build.log || tail -n 60 build.log; } | head -n 80 > reason.txt
+          msg=$(sed -e 's/%/%25/g' -e 's/\r//g' reason.txt | sed ':a;N;$!ba;s/\n/%0A/g')
+          echo "::error title=Android build::$msg"
       - name: Install Maestro
         run: |
           curl -fsSL "https://get.maestro.mobile.dev" | bash
