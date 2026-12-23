@@ -16,7 +16,7 @@ export function OAuthButtons({ next }: { next?: string | null }) {
   const { setMe, setMode } = useSession();
   const [busy, setBusy] = useState<OAuthProvider | null>(null);
   const [error, setError] = useState<string | null>(null);
-  if (!config.supabaseUrl) return null;
+  if (!config.supabaseUrl || config.oauthProviders.length === 0) return null;
 
   async function go(provider: OAuthProvider) {
     setBusy(provider);
@@ -51,8 +51,12 @@ export function OAuthButtons({ next }: { next?: string | null }) {
       <T tone="ink2" v="caption" style={{ textAlign: "center" }}>
         or
       </T>
-      <Button testID="oauth-google" kind="secondary" title="Continue with Google" onPress={() => go("google")} loading={busy === "google"} disabled={!!busy} />
-      <Button testID="oauth-microsoft" kind="secondary" title="Continue with Microsoft" onPress={() => go("azure")} loading={busy === "azure"} disabled={!!busy} />
+      {config.oauthProviders.includes("google") && (
+        <Button testID="oauth-google" kind="secondary" title="Continue with Google" onPress={() => go("google")} loading={busy === "google"} disabled={!!busy} />
+      )}
+      {config.oauthProviders.includes("azure") && (
+        <Button testID="oauth-microsoft" kind="secondary" title="Continue with Microsoft" onPress={() => go("azure")} loading={busy === "azure"} disabled={!!busy} />
+      )}
       {error && (
         <T tone="danger" accessibilityRole="alert">
           {error}

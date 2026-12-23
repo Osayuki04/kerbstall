@@ -102,4 +102,4 @@ export function formatMoney(minor: number, currency: string): string {
 
 export { money, when, time, dayLabel, duration, initials, toE164 } from "./format";
 export { locatePostcode } from "./geo";
-export { createAuthSession, oauthUrl, tokenFromRedirect, type OAuthProvider, usernameProblem, passwordProblem, type AuthSession, type Session, type SessionStore, type SignUpInput, type Tokens } from "./auth";
+export { createAuthSession, oauthProviders, oauthUrl, tokenFromRedirect, type OAuthProvider, usernameProblem, passwordProblem, type AuthSession, type Session, type SessionStore, type SignUpInput, type Tokens } from "./auth";

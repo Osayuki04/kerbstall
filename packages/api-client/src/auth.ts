@@ -189,6 +189,13 @@ export type AuthSession = ReturnType<typeof createAuthSession>;
 
 export type OAuthProvider = "google" | "azure";
 
+/** Reads a comma-separated provider list ("google,azure"); unknown names are dropped. Unset means Google only. */
+export function oauthProviders(raw: string | undefined): OAuthProvider[] {
+  const known: OAuthProvider[] = ["google", "azure"];
+  const wanted = (raw ?? "google").split(",").map((p) => p.trim().toLowerCase());
+  return known.filter((p) => wanted.includes(p));
+}
+
 /** Where to send someone to sign in with Google or Microsoft through Supabase Auth. */
 export function oauthUrl(supabaseUrl: string, provider: OAuthProvider, redirectTo: string): string {
   const q = new URLSearchParams({ provider, redirect_to: redirectTo });

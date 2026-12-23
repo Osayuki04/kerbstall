@@ -127,15 +127,19 @@ export function AccountForm({
         </button>
       </div>
 
-      {config.supabaseUrl && (
+      {config.supabaseUrl && config.oauthProviders.length > 0 && (
         <>
           <div className="stack gap-8">
-            <button type="button" className="btn btn-secondary btn-block" onClick={() => continueWith("google")} data-testid="oauth-google">
-              Continue with Google
-            </button>
-            <button type="button" className="btn btn-secondary btn-block" onClick={() => continueWith("azure")} data-testid="oauth-microsoft">
-              Continue with Microsoft
-            </button>
+            {config.oauthProviders.includes("google") && (
+              <button type="button" className="btn btn-secondary btn-block" onClick={() => continueWith("google")} data-testid="oauth-google">
+                Continue with Google
+              </button>
+            )}
+            {config.oauthProviders.includes("azure") && (
+              <button type="button" className="btn btn-secondary btn-block" onClick={() => continueWith("azure")} data-testid="oauth-microsoft">
+                Continue with Microsoft
+              </button>
+            )}
           </div>
           <p className="caption faint" style={{ textAlign: "center" }}>or with a username and password</p>
         </>

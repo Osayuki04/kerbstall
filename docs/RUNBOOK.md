@@ -88,21 +88,26 @@ webhooks against your machine, run `docker compose --profile stripe up` with `ST
 Each app has an `.env.example` listing every value it reads: [API](../apps/api/.env.example),
 [web](../apps/web/.env.example), [mobile](../apps/mobile/.env.example).
 
-### Google and Microsoft sign-in
+### Google sign-in (Microsoft later)
 
-Supabase Auth runs the Google and Microsoft screens; the API checks the Supabase token against the project's JWKS
+Supabase Auth runs the Google screen; the API checks the Supabase token against the project's JWKS
 (`SUPABASE_URL`), links it to a Kerbstall account and signs its own tokens, so the rest of the app does not change. A
 verified email joins an existing account with that email; an unverified one is refused with `email-taken`.
 
+Google is on in plug-staging. To set it up again or in another project:
+
 1. Google Cloud console: create an OAuth client (Web application). Authorised redirect URI:
    `https://<project>.supabase.co/auth/v1/callback`.
-2. Azure portal, App registrations: new app, "Accounts in any organizational directory and personal Microsoft
-   accounts", Web redirect URI the same Supabase callback. Make a client secret.
-3. Supabase dashboard, Authentication, Sign In / Providers: turn on Google and Azure and paste each client ID and
-   secret. For Azure leave the tenant URL empty (or `https://login.microsoftonline.com/common`).
-4. Authentication, URL Configuration, Redirect URLs: add `http://localhost:3005/auth/callback`, the web origin's
-   `/auth/callback` for each environment, `plug://auth-callback` and, for Expo Go, `exp://**`.
-5. Set `NEXT_PUBLIC_SUPABASE_URL` (web) and `EXPO_PUBLIC_SUPABASE_URL` (mobile). Empty hides the buttons.
+2. Put the client ID and secret in `.env.oauth` at the repo root (git-ignored) and run
+   `python infra/supabase-auth/configure.py`. It turns on Google and sets the redirect list:
+   `http://localhost:*/auth/callback`, `https://kerbstall.com/auth/callback`, `plug://auth-callback` and `exp://**`.
+3. Set `NEXT_PUBLIC_SUPABASE_URL` (web) and `EXPO_PUBLIC_SUPABASE_URL` (mobile). Empty hides the buttons.
+   `NEXT_PUBLIC_OAUTH_PROVIDERS` / `EXPO_PUBLIC_OAUTH_PROVIDERS` pick the buttons and default to `google`.
+
+To add Microsoft later: in the Azure portal, App registrations, make an app for "Accounts in any organizational
+directory and personal Microsoft accounts" with the same Supabase callback as its Web redirect URI, and a client
+secret. Fill in `AZURE_CLIENT_ID` and `AZURE_CLIENT_SECRET` in `.env.oauth`, run the script again, and set the provider
+lists to `google,azure`. The Microsoft button and the API side are already built.
 
 ## 2. Set up an environment for the first time
 

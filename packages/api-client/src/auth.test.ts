@@ -154,4 +154,11 @@ describe("oauth helpers", () => {
     expect(tokenFromRedirect("plug://auth-callback#access_token=abc&token_type=bearer")).toEqual({ token: "abc" });
     expect(tokenFromRedirect("https://p.app/auth/callback?error=access_denied&error_description=Denied")).toEqual({ error: "Denied" });
   });
+  it("shows Google only unless Microsoft is listed", async () => {
+    const { oauthProviders } = await import("./auth");
+    expect(oauthProviders(undefined)).toEqual(["google"]);
+    expect(oauthProviders("google, Azure")).toEqual(["google", "azure"]);
+    expect(oauthProviders("azure,facebook")).toEqual(["azure"]);
+    expect(oauthProviders("")).toEqual([]);
+  });
 });
