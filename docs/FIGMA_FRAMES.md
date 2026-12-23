@@ -2,6 +2,9 @@
 
 Figma file `taWkKfYmqmyheZOJnFEUgV`. Node ids below open the frame: `https://www.figma.com/design/taWkKfYmqmyheZOJnFEUgV?node-id=<id with - for :>`.
 
+The Figma file shows the first, green and cream style guide. Since the 2026-12-23 redesign the look is set by
+[DESIGN.md](../DESIGN.md); use the frames for content and flow, not for colour or type.
+
 Where the brief and Figma name a screen differently, both are built (see DECISIONS.md #13).
 
 ## Customer app (page 01, node 2:103)

@@ -113,7 +113,7 @@ Choices made while building Plug where the handoff brief left room. Newest at th
 71. **The story-link `ref` travels in the URL** (`/s/{code}` → `/{slug}/drops/{id}?ref=code`) and is resolved with `preview=true` at checkout, so a click is counted once and the sale is credited to the link. The public lookup now returns the link's template so `/api/og/story` draws the chosen card.
 72. **Hosted checkouts (Paystack, Flutterwave) return to `/pay/return?payment=`,** which finds what was paid for in `/v1/me/payments`. Stripe Elements returns straight to the order or booking page. Pages poll while a payment is pending because state only changes on the webhook.
 73. **Delivery postcodes are located with postcodes.io** (UK open data, no key, only the postcode is sent) so the API can check the cook's delivery radius. Outside the UK, delivery shows only when the drop has no radius.
-74. **Generated images (OG, story, QR poster) use DM Sans vendored as .woff** in `apps/web/assets/fonts` (OFL), because satori cannot read woff2 and the standalone build does not trace font packages.
+74. **Generated images (OG, story, QR poster) use Geist (was DM Sans until the 2026-12-23 redesign) vendored as .woff** in `apps/web/assets/fonts` (OFL), because satori cannot read woff2 and the standalone build does not trace font packages.
 75. **The web dashboard covers running the business day to day** (today, calendar, order board, inbox with WhatsApp window and AI drafts, clients, menu/services on/off, site and domain, money). Onboarding, verification, creating services and drops stay in the mobile app, which owns those B screens.
 76. **Custom domains are resolved in Next middleware** through `/v1/sites/resolve`, cached for 60 s per host; `/s`, `/orders`, `/bookings`, `/api` and `/sign-in` work on every host. An unknown host gets a "not connected yet" page, never another business.
 77. **Local ports can be moved** with `PLUG_PG_PORT`, `PLUG_REDIS_PORT`, `PLUG_SMTP_PORT` and `PLUG_MAILPIT_PORT` in `docker compose`, for machines that already run another Postgres or Redis.
@@ -174,3 +174,10 @@ Auth. The Java API now owns sign-in: bcrypt passwords, RS256 access tokens it si
 with reuse detection, and password reset by email. Supabase stays the database and file store only. Phone numbers
 remain on the profile for texts, but are no longer checked by a code. Accounts made before this have no password;
 they reset one by email if they have an email, or are re-created.
+
+## A black and white design system replaces the green and cream style guide (2026-12-23)
+
+The first style guide (`packages/ui-tokens`: forest green, cream, DM Sans) made every business look like the same
+wellness brand and fought with people's own photos. It is replaced by `packages/design`: ink on white, Geist,
+hairlines instead of shadows, and colour only from photos, a business's own site colour and errors. The booking and
+checkout price sits in a black "ticket" bar so the amount is always in view. See [DESIGN.md](../DESIGN.md).

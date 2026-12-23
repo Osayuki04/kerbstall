@@ -11,6 +11,7 @@ Nigeria and Ghana.
 | `apps/web` | Next.js 15 |
 | `apps/mobile` | Expo SDK 58, Expo Router |
 | `packages/api-client` | Types generated from the API's OpenAPI document, plus shared formatting |
+| `packages/design` | The black and white design tokens for both apps ([DESIGN.md](DESIGN.md)) |
 | `infra/terraform` | AWS: VPC, ALB, ECS Fargate, ElastiCache, ECR, Secrets Manager |
 | `docs` | [Architecture](docs/ARCHITECTURE.md), [decisions](docs/DECISIONS.md), [runbook](docs/RUNBOOK.md), [Figma frame map](docs/FIGMA_FRAMES.md) |
 

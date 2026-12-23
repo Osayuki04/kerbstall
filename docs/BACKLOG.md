@@ -158,7 +158,7 @@ Use `docs/FIGMA_FRAMES.md` to work through C01–C34 and B01–B44.
 `P1` `a11y`
 
 - [ ] Book, pay and manage a booking using only VoiceOver, then only TalkBack.
-- [ ] Check contrast on the tint and cream badges.
+- [x] Check contrast on the badges (the tint and cream badges went with the old style guide).
 - [ ] Check that the web passes axe on the business page, story checkout and dashboard.
 
 **Done when** both screen readers complete the booking flow and axe reports no serious issues.
