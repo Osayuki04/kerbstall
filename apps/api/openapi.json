@@ -271,6 +271,16 @@
         },
         "required" : [ "email" ]
       },
+      "AuthControllerOAuthRequest" : {
+        "properties" : {
+          "supabaseAccessToken" : {
+            "maxLength" : 8192,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "supabaseAccessToken" ]
+      },
       "AuthControllerRefreshRequest" : {
         "properties" : {
           "refreshToken" : {
@@ -6517,6 +6527,44 @@
         },
         "summary" : "Replay one stuck webhook",
         "tags" : [ "Admin" ]
+      }
+    },
+    "/v1/auth/oauth" : {
+      "post" : {
+        "description" : "201 when this made a new account, 200 when it signed in to an existing one.",
+        "operationId" : "oauth",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "User-Agent",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AuthControllerOAuthRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AuthServiceTokens"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Sign in with Google or Microsoft: swap the Supabase Auth access token for a Plug session",
+        "tags" : [ "Auth" ]
       }
     },
     "/v1/auth/password/forgot" : {

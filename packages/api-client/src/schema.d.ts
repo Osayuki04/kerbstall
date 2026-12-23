@@ -254,6 +254,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/auth/oauth": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sign in with Google or Microsoft: swap the Supabase Auth access token for a Plug session
+         * @description 201 when this made a new account, 200 when it signed in to an existing one.
+         */
+        post: operations["oauth"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/auth/password/forgot": {
         parameters: {
             query?: never;
@@ -3331,6 +3351,9 @@ export interface components {
         AuthControllerForgotRequest: {
             email: string;
         };
+        AuthControllerOAuthRequest: {
+            supabaseAccessToken: string;
+        };
         AuthControllerRefreshRequest: {
             refreshToken: string;
         };
@@ -5843,6 +5866,32 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaymentServiceReplayResult"][];
+                };
+            };
+        };
+    };
+    oauth: {
+        parameters: {
+            query?: never;
+            header?: {
+                "User-Agent"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AuthControllerOAuthRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthServiceTokens"];
                 };
             };
         };

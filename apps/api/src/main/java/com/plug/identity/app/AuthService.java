@@ -66,8 +66,12 @@ public class AuthService {
     /** Compared against when no account matches, so a wrong username takes as long as a wrong password. */
     private final String dummyHash = bcrypt.encode("not-a-real-password-" + UUID.randomUUID());
 
+    private final SupabaseTokenVerifier supabase;
+
     public AuthService(UserRepository users, UserService userService, JdbcClient jdbc, TokenKeys keys, AuthProperties props,
-                       ApplicationEventPublisher events, Clock clock, @Value("${plug.public-web-url}") String webUrl) {
+                       ApplicationEventPublisher events, Clock clock, @Value("${plug.public-web-url}") String webUrl,
+                       SupabaseTokenVerifier supabase) {
+        this.supabase = supabase;
         this.users = users;
         this.userService = userService;
         this.jdbc = jdbc;
@@ -115,6 +119,64 @@ public class AuthService {
         User u = found.get();
         if (bcrypt.upgradeEncoding(u.passwordHash)) u.passwordHash = bcrypt.encode(password);
         return issue(u.id, UUID.randomUUID(), userAgent);
+    }
+
+    // ---- Google and Microsoft, through Supabase Auth ----
+
+    public record OAuthResult(Tokens tokens, boolean created) {}
+
+    /**
+     * Swaps a Supabase access token (after Google or Microsoft sign-in) for a Plug session. The first time, the identity
+     * is linked to the account with the same verified email, or a new account is made with a username from the email.
+     */
+    @Transactional
+    public OAuthResult oauth(String supabaseToken, String userAgent) {
+        SupabaseTokenVerifier.Identity id = supabase.verify(supabaseToken);
+        Optional<UUID> linked = jdbc.sql("SELECT user_id FROM auth_identity WHERE provider = 'supabase' AND subject = ?")
+            .param(id.subject()).query(UUID.class).optional();
+        boolean created = false;
+        UUID userId;
+        if (linked.isPresent()) {
+            userId = linked.get();
+        } else {
+            String email = id.email() == null ? null : normaliseEmail(id.email());
+            Optional<User> byEmail = email != null && id.emailVerified() ? users.findByEmailIgnoreCase(email) : Optional.empty();
+            if (byEmail.isPresent()) {
+                userId = byEmail.get().id;
+            } else {
+                if (email != null && users.findByEmailIgnoreCase(email).isPresent()) {
+                    throw ApiException.conflict("email-taken", "There is already an account with that email. Sign in with your password first.");
+                }
+                User u = new User();
+                u.id = UUID.randomUUID();
+                u.username = freeUsername(email == null ? id.name() : email.substring(0, email.indexOf('@')));
+                u.email = email;
+                u.name = id.name();
+                u.avatarUrl = id.avatarUrl();
+                users.saveAndFlush(u);
+                userService.addRole(u.id, "customer");
+                userId = u.id;
+                created = true;
+            }
+            jdbc.sql("INSERT INTO auth_identity (provider, subject, user_id, via, email) VALUES ('supabase', ?, ?, ?, ?)")
+                .params(id.subject(), userId, id.provider(), email).update();
+        }
+        User u = users.findById(userId).orElseThrow(AuthService::signedOut);
+        if (u.deletedAt != null) throw ApiException.forbidden("This account was deleted");
+        jdbc.sql("UPDATE auth_identity SET last_used_at = now() WHERE provider = 'supabase' AND subject = ?").param(id.subject()).update();
+        return new OAuthResult(issue(userId, UUID.randomUUID(), userAgent), created);
+    }
+
+    /** A username from an email or name: lower case, allowed characters only, a number added until it is free. */
+    String freeUsername(String seed) {
+        String base = seed == null ? "" : seed.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9_.]", "").replaceAll("^[^a-z0-9]+", "");
+        if (base.length() > 24) base = base.substring(0, 24);
+        if (base.length() < 3) base = (base + "plug").substring(0, Math.max(3, base.length() + 4));
+        String candidate = base;
+        while (RESERVED.contains(candidate) || !USERNAME.matcher(candidate).matches() || users.findByUsername(candidate).isPresent()) {
+            candidate = base + (1000 + random.nextInt(9000));
+        }
+        return candidate;
     }
 
     // ---- refresh tokens ----
