@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { ApiError, passwordProblem, usernameProblem } from "@plug/api-client";
+import { OAuthButtons } from "@/components/OAuthButtons";
 import { Button, Field, Header, LinkText, Screen, T } from "@/components/ui";
 import { api, unwrap } from "@/lib/api";
 import { auth } from "@/lib/session";
@@ -64,6 +65,7 @@ export default function SignUp() {
         autoComplete="password-new" textContentType="newPassword" hint="At least 8 characters" error={errors.password} />
       <LinkText label={show ? "Hide password" : "Show password"} onPress={() => setShow((s) => !s)} />
       {error && <T tone="danger" accessibilityRole="alert">{error}</T>}
+      <OAuthButtons next={next} />
     </Screen>
   );
 }

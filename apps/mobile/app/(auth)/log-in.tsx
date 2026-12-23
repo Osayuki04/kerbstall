@@ -1,5 +1,6 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
+import { OAuthButtons } from "@/components/OAuthButtons";
 import { Button, Field, Header, LinkText, Screen, T } from "@/components/ui";
 import { api, unwrap } from "@/lib/api";
 import { auth, resetSide } from "@/lib/session";
@@ -48,6 +49,7 @@ export default function LogIn() {
         autoComplete="password" textContentType="password" onSubmitEditing={submit} returnKeyType="go" error={error} />
       <LinkText label={show ? "Hide password" : "Show password"} onPress={() => setShow((s) => !s)} />
       <LinkText label="Forgot your password?" onPress={() => router.push("/(auth)/reset")} />
+      <OAuthButtons next={next} />
     </Screen>
   );
 }
