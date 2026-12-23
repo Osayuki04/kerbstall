@@ -9,10 +9,12 @@ name: Book knotless braids and pay the deposit
 - inputText: "Ivy Hair"
 - pressKey: Enter
 - tapOn: "Ivy Hair Studio"
-- extendedWaitUntil:
-    visible:
+# The cover, photos and tabs come first, so the first service can sit below the fold.
+- scrollUntilVisible:
+    element:
       id: "service-row"
-    timeout: 15000
+    direction: DOWN
+    timeout: 20000
 # Knotless braids: the first service, with a £20 deposit to pay now.
 - tapOn:
     id: "service-row"
