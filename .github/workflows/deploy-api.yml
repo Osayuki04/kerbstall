@@ -35,20 +35,35 @@ jobs:
       ENVIRONMENT: ${{ github.event.inputs.environment || (github.event_name == 'release' && 'production' || 'staging') }}
       AWS_REGION: eu-west-2
     steps:
+      - name: Check that this environment is set up
+        id: ready
+        env:
+          ROLE: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+        run: |
+          if [ -z "$ROLE" ]; then
+            echo "::notice::AWS is not set up for $ENVIRONMENT yet (no AWS_DEPLOY_ROLE_ARN). Skipping the deploy; see docs/RUNBOOK.md section 2."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.inputs.ref || github.sha }}
       - id: sha
+        if: steps.ready.outputs.ok == 'true'
         run: echo "tag=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - uses: aws-actions/configure-aws-credentials@v4
+        if: steps.ready.outputs.ok == 'true'
         with:
           role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
       - id: ecr
+        if: steps.ready.outputs.ok == 'true'
         uses: aws-actions/amazon-ecr-login@v2
 
       - name: Build and push the image (skipped if this commit is already built)
+        if: steps.ready.outputs.ok == 'true'
         id: image
         env:
           REPO: ${{ steps.ecr.outputs.registry }}/plug-${{ env.ENVIRONMENT }}-api
@@ -62,6 +77,7 @@ jobs:
           docker push "$REPO:$TAG"
 
       - name: Migrate the database
+        if: steps.ready.outputs.ok == 'true'
         env:
           IMAGE: ${{ steps.image.outputs.uri }}
           CLUSTER: plug-${{ env.ENVIRONMENT }}
@@ -82,15 +98,18 @@ jobs:
           if [ "$CODE" != "0" ]; then echo "::error::Migration failed with exit code $CODE. The running version was left alone."; exit 1; fi
 
       - name: Render the API task definition
+        if: steps.ready.outputs.ok == 'true'
         id: render
         run: aws ecs describe-task-definition --task-definition "plug-$ENVIRONMENT-api" --query taskDefinition > api.json
       - id: taskdef
+        if: steps.ready.outputs.ok == 'true'
         uses: aws-actions/amazon-ecs-render-task-definition@v1
         with:
           task-definition: api.json
           container-name: api
           image: ${{ steps.image.outputs.uri }}
       - name: Deploy and wait until healthy (rolls back on its own if not)
+        if: steps.ready.outputs.ok == 'true'
         uses: aws-actions/amazon-ecs-deploy-task-definition@v2
         with:
           task-definition: ${{ steps.taskdef.outputs.task-definition }}
@@ -100,6 +119,7 @@ jobs:
           wait-for-minutes: 15
 
       - name: Smoke test
+        if: steps.ready.outputs.ok == 'true'
         run: |
           curl -fsS --retry 10 --retry-delay 6 --retry-all-errors "${{ vars.API_URL }}/actuator/health/readiness"
           curl -fsS "${{ vars.API_URL }}/v1/public/categories" > /dev/null

@@ -33,25 +33,42 @@ jobs:
       VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
     steps:
+      - name: Check that this environment is set up
+        id: ready
+        run: |
+          if [ -z "$VERCEL_PROJECT_ID" ] || [ -z "$VERCEL_TOKEN" ]; then
+            echo "::notice::Vercel is not set up for $ENVIRONMENT yet (VERCEL_PROJECT_ID or VERCEL_TOKEN missing). Skipping the deploy; see docs/RUNBOOK.md section 2.6."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
+        if: steps.ready.outputs.ok == 'true'
       - uses: actions/setup-node@v4
+        if: steps.ready.outputs.ok == 'true'
         with:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+        if: steps.ready.outputs.ok == 'true'
       - run: pnpm add --global vercel@latest
+        if: steps.ready.outputs.ok == 'true'
       - name: Pull the Vercel environment
+        if: steps.ready.outputs.ok == 'true'
         run: vercel pull --yes --environment=${{ env.ENVIRONMENT == 'production' && 'production' || 'preview' }} --token="$VERCEL_TOKEN"
       - name: Build
+        if: steps.ready.outputs.ok == 'true'
         run: vercel build ${{ env.ENVIRONMENT == 'production' && '--prod' || '' }} --token="$VERCEL_TOKEN"
       - name: Deploy
+        if: steps.ready.outputs.ok == 'true'
         id: deploy
         run: |
           URL=$(vercel deploy --prebuilt ${{ env.ENVIRONMENT == 'production' && '--prod' || '' }} --token="$VERCEL_TOKEN")
           echo "url=$URL" >> "$GITHUB_OUTPUT"
       - name: Point the staging domain at it
-        if: env.ENVIRONMENT == 'staging'
+        if: steps.ready.outputs.ok == 'true' && env.ENVIRONMENT == 'staging'
         run: vercel alias set "${{ steps.deploy.outputs.url }}" "${{ vars.WEB_DOMAIN }}" --token="$VERCEL_TOKEN"
       - name: Smoke test
+        if: steps.ready.outputs.ok == 'true'
         run: curl -fsS --retry 10 --retry-delay 6 --retry-all-errors "https://${{ vars.WEB_DOMAIN }}/api/health"
