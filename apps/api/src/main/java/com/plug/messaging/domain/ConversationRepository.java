@@ -20,7 +20,7 @@ public interface ConversationRepository extends JpaRepository<Conversation, UUID
 
     List<Conversation> findByBusinessIdAndArchivedOrderByLastMessageAtDesc(UUID businessId, boolean archived);
 
-    /** WhatsApp replies arrive at Plug's one number; route them to the thread that last wrote to that number. */
+    /** WhatsApp replies arrive at Kerbstall's one number; route them to the thread that last wrote to that number. */
     @Query("""
         select c from Conversation c where c.channel = 'whatsapp' and c.contactPhone = :phone
         order by c.lastMessageAt desc limit 1""")

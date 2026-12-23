@@ -5,7 +5,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Every message Plug sends, in plain words. {@code {name}} placeholders are filled from the notice's params; a
+ * Every message Kerbstall sends, in plain words. {@code {name}} placeholders are filled from the notice's params; a
  * missing param is left out cleanly. Texts stay short: SMS segments cost money, and the lock screen cuts long pushes.
  */
 public final class Templates {
@@ -21,7 +21,7 @@ public final class Templates {
         Map.entry("appointment_accepted", new T("Booking accepted",
             "{business} has accepted your booking for {service} on {when}. See you then: {link}", "{business} accepted your booking")),
         Map.entry("appointment_confirmed", new T("Booking confirmed",
-            "You're booked with {business} on {when} for {service}. Manage it in Plug: {link}", "Your booking with {business}")),
+            "You're booked with {business} on {when} for {service}. Manage it in Kerbstall: {link}", "Your booking with {business}")),
         Map.entry("appointment_reminder_24h", new T("See you tomorrow",
             "Reminder: {service} with {business} tomorrow at {time}. Need to change it? {link}", "Reminder: {service} tomorrow")),
         Map.entry("appointment_reminder_2h", new T("Coming up at {time}",
@@ -53,7 +53,7 @@ public final class Templates {
         Map.entry("new_message", new T("{from}", "{preview}", "New message from {from}")),
         // Businesses
         Map.entry("business_weekly_summary", new T("Your week",
-            "{headline}. Open Plug for the full round-up.", "Your week on Plug")),
+            "{headline}. Open Kerbstall for the full round-up.", "Your week on Kerbstall")),
         Map.entry("business_new_booking", new T("New booking",
             "{customer} booked {service} on {when}.", "New booking: {service}")),
         Map.entry("business_booking_cancelled", new T("Booking cancelled",
@@ -61,28 +61,28 @@ public final class Templates {
         Map.entry("business_new_order", new T("New order {code}",
             "{customer}: {items}.", "New order {code}")),
         Map.entry("business_stock_low", new T("Running low",
-            "{product} is down to {qty}. Restock it in Plug.", "{product} is running low")),
+            "{product} is down to {qty}. Restock it in Kerbstall.", "{product} is running low")),
         Map.entry("business_supply_low", new T("Running low",
             "You're nearly out of {supply}.", "{supply} is running low")),
         Map.entry("business_verification", new T("Verification update",
             "Your {check} check is {status}. {note}", "Your {check} check is {status}")),
         Map.entry("business_live", new T("You're live",
-            "{business} is live on Plug. Share your link: {link}", "{business} is live on Plug")),
+            "{business} is live on Kerbstall. Share your link: {link}", "{business} is live on Kerbstall")),
         Map.entry("business_payout", new T("Payout sent",
             "{amount} is on its way to your bank.", "Payout of {amount} sent")),
         // Account
         Map.entry("staff_invite", new T("You're invited",
-            "{business} added you to their team on Plug. Join here: {link}", "Join {business} on Plug")),
+            "{business} added you to their team on Kerbstall. Join here: {link}", "Join {business} on Kerbstall")),
         Map.entry("password_reset", new T("Reset your password",
-            "Hi {name}, someone asked to reset the password for @{username} on Plug. Set a new one here: {link} "
+            "Hi {name}, someone asked to reset the password for @{username} on Kerbstall. Set a new one here: {link} "
                 + "The link works once, for {minutes} minutes. If it was not you, ignore this email: your password stays the same.",
-            "Reset your Plug password")),
+            "Reset your Kerbstall password")),
         Map.entry("phone_code", new T("Your code",
-            "Your Plug code for {business} is {code}. It works for 15 minutes.", "Your Plug code: {code}")),
+            "Your Kerbstall code for {business} is {code}. It works for 15 minutes.", "Your Kerbstall code: {code}")),
         Map.entry("email_code", new T("Your code",
-            "Your Plug code is {code}. It works for 15 minutes.", "Your Plug code: {code}")),
+            "Your Kerbstall code is {code}. It works for 15 minutes.", "Your Kerbstall code: {code}")),
         Map.entry("whatsapp_reply_notice", new T("{business} replied",
-            "{business} sent you a message on Plug. Reply here to continue.", "{business} replied")));
+            "{business} sent you a message on Kerbstall. Reply here to continue.", "{business} replied")));
 
     public static boolean exists(String key) { return ALL.containsKey(key); }
 

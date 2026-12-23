@@ -41,7 +41,7 @@ public class ChannelSender {
     /** Outside the 24-hour window WhatsApp only allows approved templates; ours are named after the template keys. */
     public String whatsappTemplate(String phone, String template, Map<String, Object> params) {
         return whatsapp.sendTemplate(phone, "plug_" + template, "en_GB",
-            List.of(String.valueOf(params.getOrDefault("business", "Plug"))));
+            List.of(String.valueOf(params.getOrDefault("business", "Kerbstall"))));
     }
 
     public String whatsappText(String phone, String text) { return whatsapp.sendText(phone, text); }
@@ -55,7 +55,7 @@ public class ChannelSender {
             <div style="background:#FFFFFF;border:1px solid #E4E4E2;border-radius:14px;padding:24px">
             <div style="font-weight:600;font-size:17px;line-height:22px;margin-bottom:8px">%s</div>
             <div style="font-size:15px;line-height:22px;color:#4F4F4D">%s</div></div>
-            <div style="font-size:12px;line-height:16px;color:#6B6B69;margin-top:16px">You get this because you use Plug. Change what we send in the app under Account, Settings.</div>
+            <div style="font-size:12px;line-height:16px;color:#6B6B69;margin-top:16px">You get this because you use Kerbstall. Change what we send in the app under Account, Settings.</div>
             </div></body></html>""".formatted(HtmlUtils.htmlEscape(t.title()), body);
     }
 }

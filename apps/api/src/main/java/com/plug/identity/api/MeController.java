@@ -82,7 +82,7 @@ public class MeController {
     }
 
     @GetMapping("/export")
-    @Operation(summary = "GDPR export of everything Plug holds about you")
+    @Operation(summary = "GDPR export of everything Kerbstall holds about you")
     public ResponseEntity<Map<String, Object>> export() {
         return ResponseEntity.ok()
             .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=plug-data.json")

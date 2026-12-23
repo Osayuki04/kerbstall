@@ -84,7 +84,7 @@ public class DemoSeed implements ApplicationRunner {
         UUID chloe = user("+447700900202", "Chloe Bennett", null);
         UUID priya = user("+447700900203", "Priya Shah", null);
         UUID aisha = user("+447700900204", "Aisha Rahman", null);
-        UUID admin = user(ADMIN, "Plug Admin", null);
+        UUID admin = user(ADMIN, "Kerbstall Admin", null);
         jdbc.sql("INSERT INTO user_role (user_id, role) VALUES (?, 'admin') ON CONFLICT DO NOTHING").param(admin).update();
 
         // Ivy Hair Studio: braids in the Jewellery Quarter.

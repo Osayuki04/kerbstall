@@ -176,7 +176,7 @@ public class SiteController {
     // ---- public ----
 
     @GetMapping("/v1/sites/{slug}")
-    @Operation(summary = "Look and layout for plug.to/{slug} or a custom domain (B19)")
+    @Operation(summary = "Look and layout for kerbstall.com/{slug} or a custom domain (B19)")
     public SiteService.PublicSite publicSite(@PathVariable String slug) { return sites.publicSite(slug); }
 
     @GetMapping("/v1/sites/resolve")

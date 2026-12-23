@@ -40,7 +40,7 @@ class PaymentProviderContractTest {
 
     private static PaymentProvider.PaymentRequest payment(String account, long amount, String currency, String email) {
         return new PaymentProvider.PaymentRequest(PAYMENT_ID, account, amount, currency, 255, email, "+447700900123", "Maya Johnson", null,
-            "Knotless braids", "https://plug.to/pay/return", true, Map.of("payment_id", PAYMENT_ID.toString()));
+            "Knotless braids", "https://kerbstall.com/pay/return", true, Map.of("payment_id", PAYMENT_ID.toString()));
     }
 
     static String hmac(String algo, String secret, String body) throws Exception {
@@ -102,7 +102,7 @@ class PaymentProviderContractTest {
         wm.stubFor(post(urlEqualTo("/transaction/initialize")).willReturn(aResponse().withHeader("Content-Type", "application/json")
             .withBody(fixture("paystack/initialize.json"))));
         var paystack = new PaystackProvider("sk_test_contract", wm.baseUrl(), mapper);
-        var res = paystack.createPayment(payment("ACCT_contract", 900000, "NGN", "guest@guest.plug.to"));
+        var res = paystack.createPayment(payment("ACCT_contract", 900000, "NGN", "guest@guest.kerbstall.com"));
         assertThat(res.ref()).isEqualTo("plug_5b0c3f0e1a2b4c3d9e8f000000000001");
         assertThat(res.checkoutUrl()).isEqualTo("https://checkout.paystack.com/0peioxfhpn");
         wm.verify(postRequestedFor(urlEqualTo("/transaction/initialize"))
@@ -147,7 +147,7 @@ class PaymentProviderContractTest {
         wm.stubFor(post(urlPathEqualTo("/v3/payments")).willReturn(aResponse().withHeader("Content-Type", "application/json")
             .withBody(fixture("flutterwave/payment.json"))));
         var flw = new FlutterwaveProvider("FLWSECK_TEST-contract", "contract-hash", wm.baseUrl(), mapper);
-        var res = flw.createPayment(payment("RS_contract", 15000, "GHS", "guest@guest.plug.to"));
+        var res = flw.createPayment(payment("RS_contract", 15000, "GHS", "guest@guest.kerbstall.com"));
         assertThat(res.checkoutUrl()).startsWith("https://checkout.flutterwave.com/");
         wm.verify(postRequestedFor(urlPathEqualTo("/v3/payments"))
             .withRequestBody(matchingJsonPath("$[?(@.amount == 150)]"))

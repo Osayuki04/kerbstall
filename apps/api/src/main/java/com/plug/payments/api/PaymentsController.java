@@ -118,25 +118,25 @@ public class PaymentsController {
         return payments.setPayByBank(businessId, t.enabled());
     }
 
-    // ---- Plug Pro (B23) ----
+    // ---- Kerbstall Pro (B23) ----
 
     public record PlanRequest(String returnUrl) {}
 
     @PostMapping("/v1/business/{businessId}/plan/checkout")
     @PreAuthorize("@access.can(#businessId, 'owner')")
-    @Operation(summary = "Start Plug Pro; returns a hosted checkout URL")
+    @Operation(summary = "Start Kerbstall Pro; returns a hosted checkout URL")
     public PaymentService.PaymentView upgrade(@PathVariable UUID businessId, @RequestBody(required = false) PlanRequest r) {
         var b = directory.get(businessId);
-        if (b.isPro()) throw ApiException.conflict("already-pro", "You are already on Plug Pro");
+        if (b.isPro()) throw ApiException.conflict("already-pro", "You are already on Kerbstall Pro");
         Long price = planPrices.proPrice().get(b.currency());
         String ret = r != null && r.returnUrl() != null ? r.returnUrl() : webUrl + "/dashboard/plan";
-        return payments.startSubscription(businessId, null, businessId, "plug_pro", "Plug Pro", price, b.currency(), "month", ret, true);
+        return payments.startSubscription(businessId, null, businessId, "plug_pro", "Kerbstall Pro", price, b.currency(), "month", ret, true);
     }
 
     @GetMapping("/v1/plans")
-    @Operation(summary = "Plug Pro price per currency")
+    @Operation(summary = "Kerbstall Pro price per currency")
     public Map<String, Object> plans() {
-        return Map.of("pro", planPrices.proPrice(), "feeBps", payments.platformFeeBps(), "features", List.of("Custom domain", "Remove Powered by Plug", "Team members",
+        return Map.of("pro", planPrices.proPrice(), "feeBps", payments.platformFeeBps(), "features", List.of("Custom domain", "Remove Powered by Kerbstall", "Team members",
             "More locations", "Memberships", "Weekly assistant summary", "200 assistant requests a day"));
     }
 

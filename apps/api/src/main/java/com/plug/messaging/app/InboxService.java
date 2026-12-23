@@ -32,9 +32,9 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * The unified inbox: in-app chat (C16, C17), booking-page messages and WhatsApp (B35).
  *
- * <p>WhatsApp: Plug sends from one WhatsApp Business number. A business can reply freely within 24 hours of the
+ * <p>WhatsApp: Kerbstall sends from one WhatsApp Business number. A business can reply freely within 24 hours of the
  * contact's last message; outside that window the contact gets an approved template ("{business} replied, reply here
- * to continue") and the text waits in the thread. Replies to Plug's number go to the thread that last wrote to that
+ * to continue") and the text waits in the thread. Replies to Kerbstall's number go to the thread that last wrote to that
  * number.
  */
 @Service
@@ -264,7 +264,7 @@ public class InboxService {
         Conversation c = conversations.latestWhatsApp(phone).orElse(null);
         if (c == null) {
             log.info("WhatsApp message from an unknown number; pointing them to the app");
-            channels.whatsappText(phone, "Thanks for your message. To talk to a business, open their Plug page and tap Message.");
+            channels.whatsappText(phone, "Thanks for your message. To talk to a business, open their Kerbstall page and tap Message.");
             return;
         }
         c = conversations.lock(c.id).orElseThrow();

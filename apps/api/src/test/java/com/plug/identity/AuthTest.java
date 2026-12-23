@@ -151,7 +151,7 @@ class AuthTest extends IntegrationTest {
             .as("only a hash is stored").isZero();
         var email = outbox.to(username + "@example.com");
         assertThat(email).hasSize(1);
-        assertThat(email.getFirst().title()).isEqualTo("Reset your Plug password");
+        assertThat(email.getFirst().title()).isEqualTo("Reset your Kerbstall password");
         assertThat(email.getFirst().body()).contains(link).contains("@" + username);
 
         postJson("/v1/auth/password/reset", Map.of("token", token, "password", "a-brand-new-secret")).andExpect(status().isNoContent());

@@ -66,7 +66,7 @@ public class SiteService {
 
     public record SiteUpdate(String theme, String brandColour, Boolean showPoweredBy, String headline, List<Section> sections, Boolean published) {}
 
-    /** What the web app needs to render plug.to/{slug} or a custom domain. Business details come from the profile endpoint. */
+    /** What the web app needs to render kerbstall.com/{slug} or a custom domain. Business details come from the profile endpoint. */
     public record PublicSite(UUID businessId, String slug, String name, String theme, String brandColour, boolean showPoweredBy,
                              String headline, List<String> sections, String canonicalUrl, List<SiteDocument.Block> blocks, Instant publishedAt) {}
 
@@ -151,7 +151,7 @@ public class SiteService {
     }
 
     private void checkColour(BusinessDirectory.BusinessInfo b, String colour) {
-        if (!PALETTE.containsValue(colour) && !b.isPro()) throw ApiException.forbidden("Custom colours are part of Plug Pro");
+        if (!PALETTE.containsValue(colour) && !b.isPro()) throw ApiException.forbidden("Custom colours are part of Kerbstall Pro");
     }
 
     @Transactional
@@ -192,7 +192,7 @@ public class SiteService {
         return view(b, s);
     }
 
-    /** Put the draft live, on plug.to/{slug} and on a connected domain. */
+    /** Put the draft live, on kerbstall.com/{slug} and on a connected domain. */
     @Transactional
     public SiteView publish(UUID businessId) {
         var b = directory.get(businessId);
@@ -312,10 +312,10 @@ public class SiteService {
     @Transactional
     public SiteView connectDomain(UUID businessId, String raw) {
         var b = directory.get(businessId);
-        if (!b.isPro()) throw ApiException.forbidden("Custom domains are part of Plug Pro");
+        if (!b.isPro()) throw ApiException.forbidden("Custom domains are part of Kerbstall Pro");
         String domain = normaliseDomain(raw);
         if (domain == null || !HOSTNAME.matcher(domain).matches()) throw ApiException.badRequest("bad-domain", "Enter a domain like ivyhairstudio.co.uk");
-        if (domain.equals(host()) || domain.endsWith("." + host()) || domain.endsWith("plug.to")) {
+        if (domain.equals(host()) || domain.endsWith("." + host()) || domain.endsWith("kerbstall.com")) {
             throw ApiException.badRequest("bad-domain", "Use a domain you own");
         }
         Site s = load(businessId);

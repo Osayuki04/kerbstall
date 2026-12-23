@@ -29,7 +29,7 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 
-/** Google and Microsoft sign-in: a Supabase token becomes a Plug session, linked to one account. */
+/** Google and Microsoft sign-in: a Supabase token becomes a Kerbstall session, linked to one account. */
 @Import(OAuthTest.FakeSupabase.class)
 class OAuthTest extends IntegrationTest {
     static final KeyPair KEYS = keys();

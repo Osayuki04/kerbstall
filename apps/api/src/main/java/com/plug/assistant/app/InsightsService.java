@@ -104,7 +104,7 @@ public class InsightsService {
 
         int total = current.visits();
         List<Source> sources = new ArrayList<>();
-        for (var e : List.of(Map.entry("link", "Your booking link"), Map.entry("search", "Search on Plug"),
+        for (var e : List.of(Map.entry("link", "Your booking link"), Map.entry("search", "Search on Kerbstall"),
                              Map.entry("returning", "Returning clients"), Map.entry("manual", "Added by you"))) {
             int n = current.sources().getOrDefault(e.getKey(), 0);
             if (n == 0 && "manual".equals(e.getKey())) continue;

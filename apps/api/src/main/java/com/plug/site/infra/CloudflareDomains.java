@@ -11,7 +11,7 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
-/** Cloudflare for SaaS: each custom domain is a custom hostname on Plug's zone, pointed at the fallback origin. */
+/** Cloudflare for SaaS: each custom domain is a custom hostname on Kerbstall's zone, pointed at the fallback origin. */
 @Component
 @Profile("!fake-domains")
 public class CloudflareDomains implements DomainProvider {
@@ -63,7 +63,7 @@ public class CloudflareDomains implements DomainProvider {
     Hostname parse(JsonNode r) {
         String hostname = r.path("hostname").asText();
         List<DnsRecord> records = new ArrayList<>();
-        records.add(new DnsRecord("CNAME", hostname, fallbackOrigin, "Points your domain at Plug"));
+        records.add(new DnsRecord("CNAME", hostname, fallbackOrigin, "Points your domain at Kerbstall"));
         JsonNode own = r.path("ownership_verification");
         if (own.hasNonNull("name")) records.add(new DnsRecord("TXT", own.path("name").asText(), own.path("value").asText(), "Proves you own the domain"));
         for (JsonNode v : r.path("ssl").path("validation_records")) {

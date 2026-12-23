@@ -22,7 +22,7 @@ import org.springframework.web.client.RestClient;
 /**
  * Paystack for Nigeria and Ghana. Each business gets a subaccount for settlement; payments run through hosted
  * checkout with the subaccount bearing Paystack's fee and the platform taking {@code transaction_charge}.
- * Amounts are in the lowest unit (kobo, pesewas), the same as Plug's minor units.
+ * Amounts are in the lowest unit (kobo, pesewas), the same as Kerbstall's minor units.
  */
 @Component
 @Profile("!fake-payments")

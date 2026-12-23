@@ -27,7 +27,7 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Everything a business's public page shows: C10 in the app, plug.to/{slug} and custom domains on the web. */
+/** Everything a business's public page shows: C10 in the app, kerbstall.com/{slug} and custom domains on the web. */
 @Service
 public class ProfileService {
     public record Place(String area, String city, String postcode, boolean mobile, BigDecimal travelRadiusKm, Double lat, Double lng,

@@ -97,7 +97,7 @@ public class MarketplaceController {
     }
 
     @GetMapping("/v1/businesses/{idOrSlug}")
-    @Operation(summary = "A business's public page (C10, plug.to/{slug}). ETag-cached.")
+    @Operation(summary = "A business's public page (C10, kerbstall.com/{slug}). ETag-cached.")
     public ProfileService.Profile profile(@PathVariable String idOrSlug, @RequestParam(required = false) Double lat,
                                           @RequestParam(required = false) Double lng) {
         return profiles.profile(idOrSlug, CurrentUser.optionalId().orElse(null), lat, lng);

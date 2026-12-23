@@ -52,18 +52,18 @@ class MessagingAndDomainContractTest {
     @Test
     void termiiUsesTheDndRouteWithoutThePlus() {
         wm.stubFor(post(urlPathEqualTo("/api/sms/send")).willReturn(json("termii/send.json")));
-        var sms = new RealChannels.TermiiSms(wm.baseUrl(), "TLcontract", "Plug");
+        var sms = new RealChannels.TermiiSms(wm.baseUrl(), "TLcontract", "Kerbstall");
         assertThat(sms.send("+2348012345678", "Your order is ready")).isEqualTo("9122821270554876574");
         wm.verify(postRequestedFor(urlPathEqualTo("/api/sms/send"))
             .withRequestBody(matchingJsonPath("$.to", equalTo("2348012345678")))
-            .withRequestBody(matchingJsonPath("$.from", equalTo("Plug")))
+            .withRequestBody(matchingJsonPath("$.from", equalTo("Kerbstall")))
             .withRequestBody(matchingJsonPath("$.api_key", equalTo("TLcontract"))));
     }
 
     @Test
     void resendSendsHtmlAndText() {
         wm.stubFor(post(urlEqualTo("/emails")).willReturn(json("resend/email.json")));
-        var email = new RealChannels.ResendEmail(wm.baseUrl(), "re_contract", "Plug <hello@plug.to>");
+        var email = new RealChannels.ResendEmail(wm.baseUrl(), "re_contract", "Kerbstall <admin@kerbstall.com>");
         assertThat(email.send("maya@example.com", "Booking confirmed", "See you Saturday", "<p>See you Saturday</p>"))
             .isEqualTo("49a3999c-0ce1-4ea6-ab68-afcd6dc2e794");
         wm.verify(postRequestedFor(urlEqualTo("/emails")).withHeader("Authorization", equalTo("Bearer re_contract"))
@@ -101,7 +101,7 @@ class MessagingAndDomainContractTest {
         wm.stubFor(post(urlEqualTo("/zones/zone123/custom_hostnames")).willReturn(json("cloudflare/custom_hostname_pending.json")));
         wm.stubFor(get(urlEqualTo("/zones/zone123/custom_hostnames/0d89c70d-ad9f-4843-b99f-6cc0252067e9"))
             .willReturn(json("cloudflare/custom_hostname_active.json")));
-        var cf = new CloudflareDomains(wm.baseUrl(), "cf-token", "zone123", "sites.plug.to");
+        var cf = new CloudflareDomains(wm.baseUrl(), "cf-token", "zone123", "sites.kerbstall.com");
         var pending = cf.create("ivyhairstudio.co.uk");
         assertThat(pending.status()).isEqualTo("pending");
         assertThat(pending.records()).extracting(r -> r.type() + " " + r.name())

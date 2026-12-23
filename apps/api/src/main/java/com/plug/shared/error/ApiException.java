@@ -3,7 +3,7 @@ package com.plug.shared.error;
 import org.springframework.http.HttpStatus;
 
 /**
- * Thrown by application code; rendered as an RFC 7807 problem with {@code type = https://plug.to/problems/{code}}.
+ * Thrown by application code; rendered as an RFC 7807 problem with {@code type = https://kerbstall.com/problems/{code}}.
  */
 public class ApiException extends RuntimeException {
     private final HttpStatus status;

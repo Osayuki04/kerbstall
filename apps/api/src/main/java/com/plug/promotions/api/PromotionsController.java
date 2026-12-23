@@ -76,7 +76,7 @@ public class PromotionsController {
     @PostMapping("/v1/business/{businessId}/membership-plans")
     @PreAuthorize("@access.can(#businessId, 'edit_services')")
     @ResponseStatus(HttpStatus.CREATED)
-    @Operation(summary = "Create a membership plan; needs Plug Pro (B40)")
+    @Operation(summary = "Create a membership plan; needs Kerbstall Pro (B40)")
     public PromotionService.PlanView createPlan(@PathVariable UUID businessId, @RequestBody PlanInput in) {
         return promotions.savePlan(businessId, null, in);
     }
@@ -105,7 +105,7 @@ public class PromotionsController {
         return promotions.quote(businessId, CurrentUser.id(), r.code(), r.subtotal(), r.scope() == null ? "services" : r.scope());
     }
 
-    /** businessSlug is optional: a code is matched across Plug, and only needs the business when two share it. */
+    /** businessSlug is optional: a code is matched across Kerbstall, and only needs the business when two share it. */
     public record SaveCode(@NotBlank @Size(max = 20) String code, String businessSlug) {}
 
     @PostMapping("/v1/me/saved-codes")

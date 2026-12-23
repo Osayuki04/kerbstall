@@ -81,7 +81,7 @@ class FoodAndTeamJourneyTest extends IntegrationTest {
         JsonNode review = customer.post("/v1/reviews", Map.of("orderId", orderId, "rating", 5, "body", "Smoky and generous."));
         assertThat(review.get("rating").asInt()).isEqualTo(5);
 
-        // ---- the cook moves to Plug Pro, which a team needs ----
+        // ---- the cook moves to Kerbstall Pro, which a team needs ----
         String checkout = cook.post("/v1/business/{id}/plan/checkout", Map.of(), id).get("checkoutUrl").asText();
         java.net.URI hosted = java.net.URI.create(checkout);
         assertThat(Http.anonymous(mvc, mapper).status(HttpMethod.GET, hosted.getRawPath() + "?" + hosted.getRawQuery(), null)).isEqualTo(303);

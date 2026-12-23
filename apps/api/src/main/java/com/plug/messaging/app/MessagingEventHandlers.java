@@ -369,7 +369,7 @@ public class MessagingEventHandlers {
         if (e.businessId() == null || "pending".equals(e.status()) || "phone".equals(e.type())) return;
         safely("verification", () -> toOwner(e.businessId(), n -> n.template("business_verification")
             .param("check", e.type().replace('_', ' ')).param("status", e.status())
-            .param("note", "rejected".equals(e.status()) ? "Open Plug to see what to fix." : null)
+            .param("note", "rejected".equals(e.status()) ? "Open Kerbstall to see what to fix." : null)
             .channels("push", "email").ref("business", e.businessId()).dedupe("verif:" + e.businessId() + ":" + e.type() + ":" + e.status()).feed()));
     }
 

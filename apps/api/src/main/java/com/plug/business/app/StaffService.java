@@ -65,7 +65,7 @@ public class StaffService {
     public StaffView invite(UUID businessId, Invite in) {
         Business b = businesses.findById(businessId).orElseThrow(() -> ApiException.notFound("Business"));
         if (staff.countByBusinessIdAndActiveTrue(businessId) >= 1 && b.plan != Business.Plan.pro) {
-            throw ApiException.unprocessable("pro-required", "Adding team members needs Plug Pro");
+            throw ApiException.unprocessable("pro-required", "Adding team members needs Kerbstall Pro");
         }
         if (in.phone() == null && in.email() == null) throw ApiException.badRequest("contact-required", "Add a phone number or email");
         Staff s = new Staff();

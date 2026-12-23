@@ -109,7 +109,7 @@ public class PaymentService {
         this.webUrl = webUrl;
     }
 
-    /** Plug's cut per plan in basis points, shown on B23. */
+    /** Kerbstall's cut per plan in basis points, shown on B23. */
     public Map<String, Integer> platformFeeBps() { return Map.of("free", feeBpsFree, "pro", feeBpsPro); }
 
     public long platformFee(String plan, long amount) {
@@ -179,8 +179,8 @@ public class PaymentService {
 
     private static String guestEmail(UserService.UserContact contact) {
         if (contact != null && contact.email() != null) return contact.email();
-        if (contact != null && contact.phone() != null) return contact.phone().replace("+", "") + "@guest.plug.to";
-        return "guest@plug.to";
+        if (contact != null && contact.phone() != null) return contact.phone().replace("+", "") + "@guest.kerbstall.com";
+        return "guest@kerbstall.com";
     }
 
     /** Cash or other in-person payment recorded by the business. Counts as succeeded straight away. */
@@ -547,7 +547,7 @@ public class PaymentService {
 
     // ---------------------------------------------------------------- subscriptions
 
-    /** Starts a recurring payment: a customer membership (to the business) or Plug Pro (to the platform). */
+    /** Starts a recurring payment: a customer membership (to the business) or Kerbstall Pro (to the platform). */
     public PaymentView startSubscription(UUID businessId, UUID customerId, UUID referenceId, String kind, String name,
                                          long amount, String currency, String interval, String returnUrl, boolean platform) {
         var b = directory.get(businessId);
@@ -560,7 +560,7 @@ public class PaymentService {
             provider = providers.get(acc.provider);
             accountId = acc.providerAccountId;
         }
-        String email = platform ? (b.email() != null ? b.email() : "owner@plug.to")
+        String email = platform ? (b.email() != null ? b.email() : "owner@kerbstall.com")
             : guestEmail(customerId == null ? null : users.contact(customerId).orElse(null));
         Map<String, String> meta = Map.of("kind", kind, "business_id", businessId.toString(), "reference_id", referenceId.toString());
         PaymentProvider.ProviderPayment res = provider.createSubscription(new PaymentProvider.SubscriptionRequest(

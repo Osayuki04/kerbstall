@@ -104,7 +104,7 @@ public class MessagingController {
 
     @PostMapping("/v1/business/{businessId}/conversations")
     @PreAuthorize("@access.can(#businessId, 'all_bookings')")
-    @Operation(summary = "Start a thread with a client: in Plug if they have an account, else WhatsApp")
+    @Operation(summary = "Start a thread with a client: in Kerbstall if they have an account, else WhatsApp")
     public InboxService.ConversationView start(@PathVariable UUID businessId, @Valid @RequestBody StartRequest r) {
         return inbox.openAsBusiness(businessId, r.customerId(), r.phone(), r.name());
     }

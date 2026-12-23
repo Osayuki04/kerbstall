@@ -34,7 +34,7 @@ public class OpenApiConfig {
     @Bean
     OpenAPI plugOpenApi(@Value("${plug.public-api-url}") String api) {
         return new OpenAPI()
-            .info(new Info().title("Plug API").version("v1")
+            .info(new Info().title("Kerbstall API").version("v1")
                 .description("Bookings, orders, payments and messaging for small local businesses. Errors are RFC 7807 problem "
                     + "details; lists use cursor pagination; send Idempotency-Key on POSTs that take money."))
             .addServersItem(new Server().url(api))

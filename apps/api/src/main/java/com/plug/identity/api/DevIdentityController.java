@@ -31,7 +31,7 @@ class DevIdentityController {
         if (returnUrl != null && !returnUrl.isBlank()) {
             return ResponseEntity.status(HttpStatus.FOUND).location(URI.create(returnUrl)).build();
         }
-        return ResponseEntity.ok("<!doctype html><title>Plug ID check</title><body style=\"font-family:sans-serif;padding:32px\">"
+        return ResponseEntity.ok("<!doctype html><title>Kerbstall ID check</title><body style=\"font-family:sans-serif;padding:32px\">"
             + "<h1>ID check finished</h1><p>Sandbox result: " + outcome + ". You can go back to the app.</p></body>");
     }
 }

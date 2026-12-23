@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component;
 @Profile("fake-domains")
 public class FakeDomains implements DomainProvider {
     private static List<DnsRecord> records(String hostname) {
-        return List.of(new DnsRecord("CNAME", hostname, "sites.plug.to", "Points your domain at Plug"),
+        return List.of(new DnsRecord("CNAME", hostname, "sites.kerbstall.com", "Points your domain at Kerbstall"),
             new DnsRecord("TXT", "_cf-custom-hostname." + hostname, "fake-ownership-token", "Proves you own the domain"));
     }
 

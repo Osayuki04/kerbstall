@@ -95,7 +95,7 @@ public class AssistantService {
             if (u.remaining() <= 0) {
                 throw ApiException.unprocessable("assistant-limit", u.pro()
                     ? "You've used today's assistant allowance. It resets at midnight."
-                    : "You've used today's " + u.dailyLimit() + " free assistant requests. Plug Pro gives you " + proLimit + " a day.");
+                    : "You've used today's " + u.dailyLimit() + " free assistant requests. Kerbstall Pro gives you " + proLimit + " a day.");
             }
         }
         AiClient.Completion c;

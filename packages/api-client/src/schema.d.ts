@@ -264,7 +264,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Sign in with Google or Microsoft: swap the Supabase Auth access token for a Plug session
+         * Sign in with Google or Microsoft: swap the Supabase Auth access token for a Kerbstall session
          * @description 201 when this made a new account, 200 when it signed in to an existing one.
          */
         post: operations["oauth"];
@@ -1018,7 +1018,7 @@ export interface paths {
         /** Business inbox (B35). filter: all, unread, archived, or a channel: whatsapp, plug, booking_page */
         get: operations["businessInbox"];
         put?: never;
-        /** Start a thread with a client: in Plug if they have an account, else WhatsApp */
+        /** Start a thread with a client: in Kerbstall if they have an account, else WhatsApp */
         post: operations["start"];
         delete?: never;
         options?: never;
@@ -1349,7 +1349,7 @@ export interface paths {
         };
         get: operations["plans"];
         put?: never;
-        /** Create a membership plan; needs Plug Pro (B40) */
+        /** Create a membership plan; needs Kerbstall Pro (B40) */
         post: operations["createPlan"];
         delete?: never;
         options?: never;
@@ -1646,7 +1646,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Start Plug Pro; returns a hosted checkout URL */
+        /** Start Kerbstall Pro; returns a hosted checkout URL */
         post: operations["upgrade"];
         delete?: never;
         options?: never;
@@ -2445,7 +2445,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** A business's public page (C10, plug.to/{slug}). ETag-cached. */
+        /** A business's public page (C10, kerbstall.com/{slug}). ETag-cached. */
         get: operations["profile"];
         put?: never;
         post?: never;
@@ -2598,7 +2598,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GDPR export of everything Plug holds about you */
+        /** GDPR export of everything Kerbstall holds about you */
         get: operations["export"];
         put?: never;
         post?: never;
@@ -3030,7 +3030,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Plug Pro price per currency */
+        /** Kerbstall Pro price per currency */
         get: operations["plans_1"];
         put?: never;
         post?: never;
@@ -3181,7 +3181,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Look and layout for plug.to/{slug} or a custom domain (B19) */
+        /** Look and layout for kerbstall.com/{slug} or a custom domain (B19) */
         get: operations["publicSite"];
         put?: never;
         post?: never;

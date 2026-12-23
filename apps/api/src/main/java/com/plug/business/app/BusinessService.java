@@ -144,7 +144,7 @@ public class BusinessService {
         if (u.setup() != null) b.setup = Business.Setup.valueOf(u.setup());
         if (u.showPoweredBy() != null) {
             if (!u.showPoweredBy() && b.plan != Business.Plan.pro) {
-                throw ApiException.unprocessable("pro-required", "Removing Powered by Plug needs Plug Pro");
+                throw ApiException.unprocessable("pro-required", "Removing Powered by Kerbstall needs Kerbstall Pro");
             }
             b.showPoweredBy = u.showPoweredBy();
         }
@@ -216,7 +216,7 @@ public class BusinessService {
         Business b = load(businessId);
         long existing = locations.countByBusinessId(businessId);
         if (existing >= 1 && b.plan != Business.Plan.pro) {
-            throw ApiException.unprocessable("pro-required", "More than one location needs Plug Pro");
+            throw ApiException.unprocessable("pro-required", "More than one location needs Kerbstall Pro");
         }
         Location l = new Location();
         l.businessId = businessId;

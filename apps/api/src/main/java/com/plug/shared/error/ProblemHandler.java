@@ -25,7 +25,7 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 @RestControllerAdvice
 public class ProblemHandler extends ResponseEntityExceptionHandler {
     private static final Logger log = LoggerFactory.getLogger(ProblemHandler.class);
-    public static final String TYPE_BASE = "https://plug.to/problems/";
+    public static final String TYPE_BASE = "https://kerbstall.com/problems/";
 
     public static ProblemDetail problem(HttpStatusCode status, String code, String detail) {
         ProblemDetail pd = ProblemDetail.forStatusAndDetail(status, detail);

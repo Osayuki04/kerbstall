@@ -301,7 +301,7 @@ public class PromotionService {
     @Transactional
     public PlanView savePlan(UUID businessId, UUID id, PlanInput in) {
         var b = directory.get(businessId);
-        if (!b.isPro()) throw ApiException.unprocessable("pro-required", "Memberships need Plug Pro");
+        if (!b.isPro()) throw ApiException.unprocessable("pro-required", "Memberships need Kerbstall Pro");
         MembershipPlan p = id == null ? new MembershipPlan()
             : plans.findById(id).filter(x -> x.businessId.equals(businessId)).orElseThrow(() -> ApiException.notFound("Plan"));
         p.businessId = businessId;

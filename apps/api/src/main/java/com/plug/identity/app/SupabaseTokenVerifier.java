@@ -9,7 +9,7 @@ import org.springframework.security.oauth2.jwt.JwtException;
 
 /**
  * Checks a Supabase Auth access token (from Google or Microsoft sign-in) and reads who it is for. The token is only
- * used once, to get a Plug session; nothing else in the API accepts Supabase tokens.
+ * used once, to get a Kerbstall session; nothing else in the API accepts Supabase tokens.
  */
 public class SupabaseTokenVerifier {
     public record Identity(String subject, String provider, String email, boolean emailVerified, String name, String avatarUrl) {}

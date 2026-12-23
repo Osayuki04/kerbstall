@@ -80,8 +80,8 @@ class ServiceBusinessJourneyTest extends IntegrationTest {
         summary = owner.post("/v1/business/{id}/submit", null, id);
         assertThat(summary.get("businessStatus").asText()).isEqualTo("in_review");
 
-        // ---- Plug's team approves the address ----
-        Http admin = Http.newAccount(mvc, mapper, "Plug Reviewer");
+        // ---- Kerbstall's team approves the address ----
+        Http admin = Http.newAccount(mvc, mapper, "Kerbstall Reviewer");
         UUID adminId = UUID.fromString(admin.get("/v1/me").get("id").asText());
         users.addRole(adminId, "admin");
         String addressCheck = jdbc.sql("SELECT id FROM verification WHERE business_id = ?::uuid AND type = 'address'")

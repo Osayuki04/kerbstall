@@ -88,7 +88,7 @@ class StripeProvider implements PaymentProvider {
                 .setAutomaticPaymentMethods(PaymentIntentCreateParams.AutomaticPaymentMethods.builder().setEnabled(true).build())
                 .setTransferData(PaymentIntentCreateParams.TransferData.builder().setDestination(r.accountId()).build())
                 .setOnBehalfOf(r.accountId())
-                .setReceiptEmail(r.customerEmail().endsWith("@guest.plug.to") ? null : r.customerEmail())
+                .setReceiptEmail(r.customerEmail().endsWith("@guest.kerbstall.com") ? null : r.customerEmail())
                 .putAllMetadata(r.metadata());
             if (r.applicationFee() > 0) b.setApplicationFeeAmount(r.applicationFee());
             if (r.providerCustomerId() != null) b.setCustomer(r.providerCustomerId());
@@ -219,7 +219,7 @@ class StripeProvider implements PaymentProvider {
             }
             Session s = stripe.checkout().sessions().create(SessionCreateParams.builder()
                 .setMode(SessionCreateParams.Mode.SUBSCRIPTION)
-                .setCustomerEmail(r.customerEmail().endsWith("@guest.plug.to") ? null : r.customerEmail())
+                .setCustomerEmail(r.customerEmail().endsWith("@guest.kerbstall.com") ? null : r.customerEmail())
                 .setSuccessUrl(r.returnUrl() + (r.returnUrl().contains("?") ? "&" : "?") + "status=success")
                 .setCancelUrl(r.returnUrl() + (r.returnUrl().contains("?") ? "&" : "?") + "status=cancelled")
                 .addLineItem(SessionCreateParams.LineItem.builder()

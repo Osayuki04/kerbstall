@@ -1,4 +1,4 @@
-# Plug API. Build from the repo root: docker build -f apps/api/Dockerfile -t plug-api apps/api
+# Kerbstall API. Build from the repo root: docker build -f apps/api/Dockerfile -t plug-api apps/api
 # Runs the web service by default; the deploy pipeline runs the same image with SPRING_PROFILES_ACTIVE=prod,migrate
 # as a one-off task to apply migrations before the new version takes traffic.
 

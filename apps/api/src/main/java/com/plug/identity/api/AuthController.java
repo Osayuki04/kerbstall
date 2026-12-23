@@ -79,7 +79,7 @@ public class AuthController {
     public record OAuthRequest(@jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size(max = 8192) String supabaseAccessToken) {}
 
     @PostMapping("/v1/auth/oauth")
-    @Operation(summary = "Sign in with Google or Microsoft: swap the Supabase Auth access token for a Plug session",
+    @Operation(summary = "Sign in with Google or Microsoft: swap the Supabase Auth access token for a Kerbstall session",
         description = "201 when this made a new account, 200 when it signed in to an existing one.")
     public ResponseEntity<AuthService.Tokens> oauth(@Valid @RequestBody OAuthRequest r,
                                                     @RequestHeader(value = HttpHeaders.USER_AGENT, required = false) String ua) {

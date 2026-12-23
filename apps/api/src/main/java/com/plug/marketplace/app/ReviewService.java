@@ -140,7 +140,7 @@ public class ReviewService {
         List<ReviewView> out = new ArrayList<>();
         for (Review r : list) {
             var u = people.get(r.customerId);
-            String name = u == null || u.name() == null ? "Plug customer" : shortName(u.name());
+            String name = u == null || u.name() == null ? "Kerbstall customer" : shortName(u.name());
             String about = r.appointmentId == null ? "Order" : services.get(r.appointmentId);
             out.add(new ReviewView(r.id, r.rating, r.body, r.photos, name, Names.initials(name), about, r.reply, r.repliedAt, r.createdAt));
         }

@@ -20,7 +20,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
 /**
- * Smile ID for Nigeria and Ghana (document verification with selfie). The app opens Plug's web page that hosts
+ * Smile ID for Nigeria and Ghana (document verification with selfie). The app opens Kerbstall's web page that hosts
  * Smile ID's web SDK with the token issued here; Smile ID posts the result to our callback.
  */
 @Component

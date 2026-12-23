@@ -71,10 +71,10 @@ class FlutterwaveProvider implements PaymentProvider {
         body.put("currency", r.currency());
         body.put("redirect_url", r.returnUrl());
         body.put("customer", Map.of("email", r.customerEmail(), "phonenumber", r.customerPhone() == null ? "" : r.customerPhone(),
-            "name", r.customerName() == null ? "Plug customer" : r.customerName()));
+            "name", r.customerName() == null ? "Kerbstall customer" : r.customerName()));
         body.put("subaccounts", List.of(Map.of("id", r.accountId())));
         body.put("meta", r.metadata());
-        body.put("customizations", Map.of("title", "Plug", "description", r.description() == null ? "Payment" : r.description()));
+        body.put("customizations", Map.of("title", "Kerbstall", "description", r.description() == null ? "Payment" : r.description()));
         JsonNode res = http.post().uri("/v3/payments").contentType(MediaType.APPLICATION_JSON).body(body).retrieve().body(JsonNode.class);
         return new ProviderPayment(txRef, null, res.path("data").path("link").asText(), "requires_action");
     }

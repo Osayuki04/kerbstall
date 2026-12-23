@@ -126,7 +126,7 @@ public class AuthService {
     public record OAuthResult(Tokens tokens, boolean created) {}
 
     /**
-     * Swaps a Supabase access token (after Google or Microsoft sign-in) for a Plug session. The first time, the identity
+     * Swaps a Supabase access token (after Google or Microsoft sign-in) for a Kerbstall session. The first time, the identity
      * is linked to the account with the same verified email, or a new account is made with a username from the email.
      */
     @Transactional

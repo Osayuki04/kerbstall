@@ -1,7 +1,7 @@
 import { ApiError, type Problem } from "./index";
 
 /**
- * Username and password sign-in against the Plug API, shared by web and mobile.
+ * Username and password sign-in against the Kerbstall API, shared by web and mobile.
  *
  * The access token (15 minutes) and the refresh token (30 days) are kept in the store the app gives: localStorage on
  * the web, the Keychain / Keystore on a phone. `accessToken()` refreshes a minute before expiry, and only once at a
@@ -86,7 +86,7 @@ export function createAuthSession(options: AuthSessionOptions) {
     try {
       res = await doFetch(`${options.baseUrl}${path}`, { method: "POST", headers, body: JSON.stringify(body) });
     } catch {
-      throw new ApiError({ status: 0, code: "offline", detail: "We could not reach Plug. Check your connection and try again." });
+      throw new ApiError({ status: 0, code: "offline", detail: "We could not reach Kerbstall. Check your connection and try again." });
     }
     const text = await res.text();
     const data = text ? (JSON.parse(text) as unknown) : undefined;
@@ -145,7 +145,7 @@ export function createAuthSession(options: AuthSessionOptions) {
     async signUp(input: SignUpInput): Promise<Session> {
       return adopt(await post<Tokens>("/v1/auth/sign-up", { ...input, username: input.username.trim(), email: input.email.trim() }));
     },
-    /** Trades a Supabase access token (from Google or Microsoft sign-in) for a Plug session. */
+    /** Trades a Supabase access token (from Google or Microsoft sign-in) for a Kerbstall session. */
     async signInWithSupabase(supabaseAccessToken: string): Promise<Session> {
       return adopt(await post<Tokens>("/v1/auth/oauth", { supabaseAccessToken }));
     },

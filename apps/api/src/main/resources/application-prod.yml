@@ -3,4 +3,4 @@ spring:
     enabled: ${FLYWAY_ON_START:false}   # migrations run as a separate deploy step (see deploy-api.yml)
 plug:
   security:
-    cors-origins: https://plug.to,https://*.plug.to,https://*.vercel.app
+    cors-origins: https://kerbstall.com,https://*.kerbstall.com,https://*.vercel.app

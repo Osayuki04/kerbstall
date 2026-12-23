@@ -15,7 +15,7 @@ import java.util.UUID;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-/** A short link (plug.to/s/CODE) shared to a story, chat or printed QR, counting clicks and what they turned into. */
+/** A short link (kerbstall.com/s/CODE) shared to a story, chat or printed QR, counting clicks and what they turned into. */
 @Entity
 @Table(name = "story_link")
 public class StoryLink {

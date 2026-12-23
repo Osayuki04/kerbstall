@@ -33,7 +33,7 @@ public interface PaymentProvider {
     /** Reads a verified webhook body. */
     ProviderEvent parseEvent(String rawBody);
 
-    /** Recurring payment for memberships and Plug Pro. Returns a hosted checkout URL. */
+    /** Recurring payment for memberships and Kerbstall Pro. Returns a hosted checkout URL. */
     ProviderPayment createSubscription(SubscriptionRequest request);
 
     /** Cancels a recurring payment at the provider. */
