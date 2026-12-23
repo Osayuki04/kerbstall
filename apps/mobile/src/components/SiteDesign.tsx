@@ -3,16 +3,20 @@ import { router } from "expo-router";
 import { Pressable, View } from "react-native";
 import { Check } from "lucide-react-native";
 import { errorText } from "./biz";
-import { Badge, List, Photo, T, Toggle, colors } from "./ui";
+import { Badge, List, T, Toggle, colors } from "./ui";
 import { api, unwrap, type Schemas } from "@/lib/api";
 import { useBiz } from "@/lib/biz";
 
-type Site = Schemas["SiteServiceSiteView"];
+export type Site = Schemas["SiteServiceSiteView"];
+export type Block = { id?: string; type?: string; enabled?: boolean; props?: Record<string, unknown> };
+export type SiteDoc = { template?: string; brandColour?: string; blocks?: Block[] };
 
-const LOOK: Record<string, { bg: string; ink: string }> = {
-  studio: { bg: colors.white, ink: colors.ink },
-  evening: { bg: colors.inverse, ink: colors.white },
-  market: { bg: colors.surface, ink: colors.ink },
+/** Small drawings of each template, so the cards show the look rather than describe it. */
+const LOOK: Record<string, { bg: string; ink: string; bar: number; round: number }> = {
+  studio: { bg: colors.surface, ink: colors.ink, bar: 6, round: 2 },
+  editorial: { bg: "#FBFBF9", ink: colors.ink, bar: 12, round: 0 },
+  evening: { bg: colors.inverse, ink: colors.white, bar: 6, round: 2 },
+  market: { bg: colors.surface, ink: colors.ink, bar: 12, round: 6 },
 };
 
 export function useSite() {
@@ -20,6 +24,7 @@ export function useSite() {
   return useQuery({ queryKey: ["site", id], queryFn: () => unwrap(api.GET("/v1/business/{businessId}/site", { params: p() })), enabled: !!id });
 }
 
+/** The older settings call: the site switch and "Powered by plug". */
 export function useSaveSite() {
   const qc = useQueryClient();
   const { id, p } = useBiz();
@@ -29,48 +34,71 @@ export function useSaveSite() {
   });
 }
 
-/** Theme cards, brand colour and the "Powered by plug" switch (B18, B43). */
+/** Saves the builder's draft. Nothing changes on the live site until publish. */
+export function useSaveDraft() {
+  const qc = useQueryClient();
+  const { id, p } = useBiz();
+  return useMutation({
+    mutationFn: (doc: SiteDoc) => unwrap(api.PUT("/v1/business/{businessId}/site/draft", { params: p(), body: doc as Schemas["SiteDocumentDoc"] })),
+    onSuccess: (s) => qc.setQueryData(["site", id], s),
+  });
+}
+
+export function useSiteAction() {
+  const qc = useQueryClient();
+  const { id, p } = useBiz();
+  return useMutation({
+    mutationFn: (a: { kind: "publish" | "discard" } | { kind: "template"; template: string; reset: boolean }) =>
+      a.kind === "template"
+        ? unwrap(api.POST("/v1/business/{businessId}/site/template", { params: p(), body: { template: a.template, reset: a.reset } }))
+        : a.kind === "publish"
+          ? unwrap(api.POST("/v1/business/{businessId}/site/publish", { params: p() }))
+          : unwrap(api.POST("/v1/business/{businessId}/site/discard", { params: p() })),
+    onSuccess: (s) => qc.setQueryData(["site", id], s),
+  });
+}
+
+/** Template cards, brand colour and the "Powered by plug" switch (B18, B43). */
 export function SiteDesign({ site }: { site: Site }) {
-  const { business } = useBiz();
   const save = useSaveSite();
+  const draft = useSaveDraft();
+  const action = useSiteAction();
+  const doc = (site.draft ?? {}) as SiteDoc;
   const palette = Object.entries((site.palette ?? {}) as Record<string, string>);
+  const error = save.error ?? draft.error ?? action.error;
   return (
     <View style={{ gap: 14 }}>
-      <T v="small" tone="ink2">Theme</T>
-      <View style={{ flexDirection: "row", gap: 10 }} accessibilityRole="radiogroup">
-        {(site.themes ?? []).map((t) => {
-          const on = site.theme === t.key;
+      <T v="smallStrong">Template</T>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }} accessibilityRole="radiogroup">
+        {(site.templates ?? []).map((t) => {
+          const on = doc.template === t.key;
           const look = LOOK[t.key ?? ""] ?? LOOK.studio!;
           return (
-            <Pressable key={t.key} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={`${t.name} theme`} onPress={() => save.mutate({ theme: t.key })} style={{ flex: 1, gap: 6 }}>
-              <View style={{ borderRadius: 12, overflow: "hidden", borderWidth: on ? 2 : 1, borderColor: on ? colors.accent : colors.line, backgroundColor: look.bg }}>
-                <Photo uri={business?.coverUrl ?? business?.photos?.[0]} height={64} />
-                <View style={{ padding: 8, gap: 5 }}>
-                  <View style={{ height: 5, width: "70%", borderRadius: 3, backgroundColor: look.ink, opacity: 0.85 }} />
-                  <View style={{ height: 4, width: "50%", borderRadius: 2, backgroundColor: look.ink, opacity: 0.3 }} />
-                  <View style={{ height: 14, borderRadius: 4, backgroundColor: site.brandColour ?? colors.accent }} />
-                </View>
+            <Pressable key={t.key} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={`${t.name} template. ${t.description}`}
+              onPress={() => !on && action.mutate({ kind: "template", template: t.key!, reset: false })}
+              style={{ width: "48%", gap: 6, padding: 10, borderRadius: 12, borderWidth: on ? 2 : 1, borderColor: on ? colors.ink : colors.lineStrong }}>
+              <View style={{ height: 52, borderRadius: 8, backgroundColor: look.bg, justifyContent: "flex-end", padding: 8, borderWidth: t.key === "editorial" ? 1 : 0, borderColor: colors.line }}>
+                <View style={{ height: look.bar, width: "60%", borderRadius: look.round, backgroundColor: look.ink }} />
               </View>
-              <T v="small" tone={on ? "ink" : "ink2"}>{t.name}</T>
+              <T v="bodyStrong">{t.name}</T>
+              <T v="caption" tone="ink2" lines={2}>{t.description}</T>
             </Pressable>
           );
         })}
       </View>
       <List>
         <View style={{ paddingVertical: 12, gap: 10 }}>
-          <View style={{ flexDirection: "row", alignItems: "center" }}>
-            <View style={{ flex: 1 }}>
-              <T v="bodyStrong">Brand colour</T>
-              <T v="small" tone="ink2">{site.brandColourName}</T>
-            </View>
-          </View>
+          <T v="bodyStrong">Colour</T>
           <View style={{ flexDirection: "row", gap: 10, flexWrap: "wrap" }}>
-            {palette.map(([name, hex]) => (
-              <Pressable key={hex} accessibilityRole="radio" accessibilityLabel={name} accessibilityState={{ checked: site.brandColour === hex }} onPress={() => save.mutate({ brandColour: hex })}
-                style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: hex, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: site.brandColour === hex ? colors.ink : "transparent" }}>
-                {site.brandColour === hex && <Check size={16} color={colors.white} strokeWidth={2} />}
-              </Pressable>
-            ))}
+            {palette.map(([name, hex]) => {
+              const on = doc.brandColour?.toUpperCase() === hex.toUpperCase();
+              return (
+                <Pressable key={hex} accessibilityRole="radio" accessibilityLabel={name} accessibilityState={{ checked: on }} onPress={() => draft.mutate({ ...doc, brandColour: hex })}
+                  style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: hex, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: on ? colors.white : "transparent" }}>
+                  {on && <Check size={16} color={colors.white} strokeWidth={2.2} />}
+                </Pressable>
+              );
+            })}
           </View>
         </View>
         <View>
@@ -78,7 +106,7 @@ export function SiteDesign({ site }: { site: Site }) {
           {!site.pro && <Pressable accessibilityRole="link" onPress={() => router.push("/(business)/plan")} style={{ paddingBottom: 10 }}><Badge label="Pro" kind="solid" /></Pressable>}
         </View>
       </List>
-      {save.isError && <T v="small" tone="danger" accessibilityRole="alert">{errorText(save.error)}</T>}
+      {error && <T v="small" tone="danger" accessibilityRole="alert">{errorText(error)}</T>}
     </View>
   );
 }
