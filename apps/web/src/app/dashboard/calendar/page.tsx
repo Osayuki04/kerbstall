@@ -74,7 +74,7 @@ export default function Calendar() {
                         <td>{b.customer?.name}</td>
                         <td>{b.service?.name}{b.staff?.name ? <span className="faint"> · {b.staff.name}</span> : null}</td>
                         <td>{money(b.total, b.currency)}{b.balanceDue ? <span className="faint"> ({money(b.balanceDue, b.currency)} due)</span> : null}</td>
-                        <td><span className={b.status === "confirmed" ? "badge" : b.status === "no_show" ? "badge danger" : "badge cream"}>{b.status?.replace("_", " ")}</span></td>
+                        <td><span className={b.status === "confirmed" ? "badge" : b.status === "no_show" ? "badge danger" : "badge neutral"}>{b.status?.replace("_", " ")}</span></td>
                         <td style={{ textAlign: "right" }}>
                           {b.status === "confirmed" && b.start && new Date(b.start) < new Date() && (
                             <div className="row gap-8" style={{ justifyContent: "flex-end" }}>

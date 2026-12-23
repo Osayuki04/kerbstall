@@ -45,7 +45,7 @@ export function PaymentStep({ payment, returnUrl, label }: { payment: Payment; r
           clientSecret: payment.clientSecret,
           appearance: {
             theme: "stripe",
-            variables: { colorPrimary: "#4F6D35", colorText: "#1B1D18", fontFamily: "DM Sans, system-ui, sans-serif", borderRadius: "12px" },
+            variables: { colorPrimary: "#0B0B0B", colorText: "#0B0B0B", fontFamily: "Geist, system-ui, sans-serif", borderRadius: "10px" },
           },
         }}
       >

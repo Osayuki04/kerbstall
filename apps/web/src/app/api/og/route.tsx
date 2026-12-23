@@ -24,12 +24,12 @@ export async function GET(req: NextRequest) {
 
   return new ImageResponse(
     (
-      <div style={{ display: "flex", width: "100%", height: "100%", background: COLORS.bg, fontFamily: "DM Sans" }}>
+      <div style={{ display: "flex", width: "100%", height: "100%", background: COLORS.bg, fontFamily: "Geist" }}>
         {image ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={image} alt="" width={600} height={630} style={{ objectFit: "cover" }} />
         ) : (
-          <div style={{ width: 600, height: 630, background: COLORS.cream }} />
+          <div style={{ width: 600, height: 630, background: COLORS.surface }} />
         )}
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", padding: 56, width: 600, gap: 18 }}>
           {drop && p && <div style={{ fontSize: 26, color: colour, fontWeight: 600 }}>{p.name}</div>}

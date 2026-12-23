@@ -60,7 +60,7 @@ function Booking({ id }: { id: string }) {
   return (
     <div className="pad stack gap-16" style={{ paddingTop: 24, paddingBottom: 40 }}>
       <div className="stack gap-8" aria-live="polite">
-        <CalendarCheck size={36} strokeWidth={1.75} color={b.status === "confirmed" ? "var(--green)" : "var(--ink3)"} aria-hidden="true" />
+        <CalendarCheck size={36} strokeWidth={1.75} color={b.status === "confirmed" ? "var(--accent)" : "var(--ink3)"} aria-hidden="true" />
         <h1 className="title" data-testid="booking-status">{LABEL[b.status ?? ""] ?? b.status}</h1>
         <p className="body muted">{b.service?.name} with {b.staff?.name ?? b.business?.name}</p>
       </div>

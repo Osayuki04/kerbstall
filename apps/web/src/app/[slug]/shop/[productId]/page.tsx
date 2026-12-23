@@ -35,7 +35,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
         storyRef={ref}
         heading={
           <div className="stack gap-8">
-            {ref && <p className="eyebrow">You came from {p.name}&apos;s story</p>}
+            {ref && <p className="badge outline" style={{ alignSelf: "flex-start" }}>You came from {p.name}&apos;s story</p>}
             <h1 className="title">{product.name}</h1>
             {product.description && <p className="body muted">{product.description}</p>}
             {product.allergens?.length ? <p className="small muted">Contains: {product.allergens.join(", ")}</p> : null}

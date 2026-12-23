@@ -15,7 +15,7 @@ export function BusinessCard({ b }: { b: Schemas["SearchServiceCard"] }) {
           <div style={{ aspectRatio: "4 / 3" }} />
         )}
         {b.availability && (
-          <span className="badge" style={{ position: "absolute", left: 10, top: 10, background: "var(--white)" }}>
+          <span className="badge outline" style={{ position: "absolute", left: 10, top: 10 }}>
             {b.availability}
           </span>
         )}
@@ -24,15 +24,15 @@ export function BusinessCard({ b }: { b: Schemas["SearchServiceCard"] }) {
         <p className="heading grow" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
           {b.name}
         </p>
-        {b.verified && <BadgeCheck size={16} strokeWidth={1.75} color="var(--green)" aria-label="Verified" />}
+        {b.verified && <BadgeCheck size={16} strokeWidth={1.75} color="var(--accent)" aria-label="Verified" />}
       </div>
       <p className="small muted" style={{ margin: 0 }}>
         {b.tagline}
       </p>
-      <div className="row gap-8 small muted">
+      <div className="row gap-8 small muted" style={{ flexWrap: "nowrap", whiteSpace: "nowrap", overflow: "hidden" }}>
         <Stars rating={b.rating} count={b.ratingCount} />
         <span aria-hidden="true">·</span>
-        <span className="row gap-4">
+        <span className="row gap-4" style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" }}>
           <MapPin size={13} strokeWidth={1.75} aria-hidden="true" />
           {b.distanceLabel ?? b.area}
         </span>

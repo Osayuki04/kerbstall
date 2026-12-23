@@ -52,7 +52,7 @@ export default function Clients() {
                 <span className="body" style={{ fontWeight: 600 }}>{c.name}</span>
                 <span className="small muted">{c.subtitle}</span>
               </div>
-              <div className="row gap-4">{c.tags?.slice(0, 2).map((t) => <span key={t} className="badge cream">{t}</span>)}</div>
+              <div className="row gap-4">{c.tags?.slice(0, 2).map((t) => <span key={t} className="badge neutral">{t}</span>)}</div>
               <span className="small">{c.spendLabel}</span>
             </button>
           ))}
@@ -79,7 +79,7 @@ function ClientCard({ id }: { id: string }) {
         <div><p className="caption faint">Spent</p><p className="heading">{c.spendLabel}</p></div>
         <div><p className="caption faint">No-shows</p><p className="heading">{c.noShows}</p></div>
       </div>
-      {c.phone && <p className="small"><a className="green" href={`tel:${c.phone}`}>{c.phone}</a></p>}
+      {c.phone && <p className="small"><a className="positive" href={`tel:${c.phone}`}>{c.phone}</a></p>}
       {c.notes && <p className="note">{c.notes}</p>}
       <h3 className="small muted">History</h3>
       <ul className="list" style={{ listStyle: "none", padding: 0, margin: 0 }}>

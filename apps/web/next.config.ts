@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 const config: NextConfig = {
   output: "standalone",
-  transpilePackages: ["@plug/api-client", "@plug/ui-tokens"],
+  transpilePackages: ["@plug/api-client", "@plug/design"],
   poweredByHeader: false,
   images: { remotePatterns: [{ protocol: "https", hostname: "**" }, { protocol: "http", hostname: "localhost" }] },
   async headers() {

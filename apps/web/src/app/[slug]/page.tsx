@@ -103,9 +103,9 @@ export default async function BusinessSite({ params, searchParams }: { params: P
         </div>
 
         {p.drops?.filter((d) => d.takingOrders).map((d) => (
-          <Link key={d.id} href={withRef(`/${slug}/drops/${d.id}`, ref)} className="card row gap-12" style={{ background: "var(--tint)", borderColor: "transparent" }}>
+          <Link key={d.id} href={withRef(`/${slug}/drops/${d.id}`, ref)} className="card row gap-12" style={{ background: "var(--surface)", borderColor: "transparent" }}>
             <div className="grow stack gap-4">
-              <span className="eyebrow">Taking orders</span>
+              <span className="badge">Taking orders</span>
               <span className="heading">{d.title}</span>
               <span className="small muted">
                 Order by {time(d.orderCutoff, tz)} · {d.items?.reduce((n, i) => n + (i.qtyLeft ?? 0), 0)} left

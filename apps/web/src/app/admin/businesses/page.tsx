@@ -47,12 +47,12 @@ function List() {
           <tbody>
             {list.data.map((b) => (
               <tr key={b.id}>
-                <td><a className="green" href={`/${b.slug}`} target="_blank" rel="noreferrer"><strong>{b.name}</strong></a><br /><span className="caption faint">/{b.slug}</span></td>
+                <td><a className="positive" href={`/${b.slug}`} target="_blank" rel="noreferrer"><strong>{b.name}</strong></a><br /><span className="caption faint">/{b.slug}</span></td>
                 <td>{b.type}</td>
                 <td>{b.country}</td>
                 <td>{b.plan}</td>
                 <td>{b.reviews ? `${b.rating?.toFixed(1)} (${b.reviews})` : "None"}</td>
-                <td><span className={b.status === "live" ? "badge" : b.status === "suspended" ? "badge danger" : "badge cream"}>{b.status?.replace("_", " ")}</span>{b.verified ? <span className="caption green"> · verified</span> : null}</td>
+                <td><span className={b.status === "live" ? "badge" : b.status === "suspended" ? "badge danger" : "badge neutral"}>{b.status?.replace("_", " ")}</span>{b.verified ? <span className="caption green"> · verified</span> : null}</td>
                 <td style={{ textAlign: "right" }}>
                   {b.status === "suspended"
                     ? <button className="btn btn-secondary btn-small" onClick={() => act.mutate({ id: b.id!, suspend: false })}>Reinstate</button>

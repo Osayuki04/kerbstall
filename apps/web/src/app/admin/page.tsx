@@ -23,9 +23,9 @@ export default function AdminOverview() {
   return (
     <>
       <PageTitle title="Overview" />
-      <div className="grid-3">
+      <div className="figures">
         {tiles.map((t) => (
-          <Link key={t.label} href={t.href} className="card stat"><p className="small muted">{t.label}</p><p className="value">{t.value ?? 0}</p></Link>
+          <Link key={t.label} href={t.href} className="stat"><p className="small muted">{t.label}</p><p className="value">{t.value ?? 0}</p></Link>
         ))}
       </div>
     </>

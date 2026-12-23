@@ -1,8 +1,8 @@
-import { AlertCircle, Inbox, Loader2 } from "lucide-react";
+import { AlertCircle, Inbox, Star } from "lucide-react";
 import type { ReactNode } from "react";
 import { initials } from "@/lib/format";
 
-export const ICON = { size: 20, strokeWidth: 1.75 } as const;
+export const ICON = { size: 20, strokeWidth: 1.6 } as const;
 
 export function Avatar({ name, src, size = 40 }: { name?: string; src?: string | null; size?: number }) {
   const style = { width: size, height: size, fontSize: Math.round(size * 0.38) };
@@ -18,9 +18,8 @@ export function Avatar({ name, src, size = 40 }: { name?: string; src?: string |
 export function Loading({ label = "Loading" }: { label?: string }) {
   return (
     <div className="state" role="status" aria-live="polite">
-      <Loader2 {...ICON} className="spin" style={{ animation: "spin 1s linear infinite" }} />
+      <span className="spin" aria-hidden="true" />
       <p className="small">{label}</p>
-      <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
     </div>
   );
 }
@@ -48,10 +47,8 @@ export function ListSkeleton({ rows = 4 }: { rows?: number }) {
 export function Empty({ title, body, action }: { title: string; body?: string; action?: ReactNode }) {
   return (
     <div className="state">
-      <Inbox size={28} strokeWidth={1.75} aria-hidden="true" />
-      <p className="heading" style={{ color: "var(--ink)" }}>
-        {title}
-      </p>
+      <Inbox size={26} strokeWidth={1.6} aria-hidden="true" />
+      <p className="heading">{title}</p>
       {body && <p className="small">{body}</p>}
       {action}
     </div>
@@ -61,10 +58,8 @@ export function Empty({ title, body, action }: { title: string; body?: string; a
 export function ErrorState({ message, retry }: { message?: string; retry?: () => void }) {
   return (
     <div className="state" role="alert">
-      <AlertCircle size={28} strokeWidth={1.75} aria-hidden="true" />
-      <p className="heading" style={{ color: "var(--ink)" }}>
-        Something went wrong
-      </p>
+      <AlertCircle size={26} strokeWidth={1.6} aria-hidden="true" />
+      <p className="heading">Something went wrong</p>
       <p className="small">{message ?? "Please try again in a moment."}</p>
       {retry && (
         <button className="btn btn-secondary btn-small" onClick={retry}>
@@ -87,9 +82,24 @@ export function PoweredBy({ show = true }: { show?: boolean }) {
 export function Stars({ rating, count }: { rating?: number; count?: number }) {
   if (!count) return <span className="small muted">New</span>;
   return (
-    <span className="small" aria-label={`Rated ${rating?.toFixed(1)} from ${count} reviews`}>
-      <span aria-hidden="true">★ </span>
-      <strong>{rating?.toFixed(1)}</strong> <span className="faint">({count})</span>
+    <span className="small row gap-4" style={{ display: "inline-flex" }} aria-label={`Rated ${rating?.toFixed(1)} from ${count} reviews`}>
+      <Star size={13} strokeWidth={0} fill="currentColor" aria-hidden="true" />
+      <strong className="num">{rating?.toFixed(1)}</strong> <span className="faint num">({count})</span>
     </span>
+  );
+}
+
+/** The black bar at the bottom of a booking or order: what it costs, and the one thing to do next. */
+export function Ticket({ label, total, children }: { label: string; total: ReactNode; children: ReactNode }) {
+  return (
+    <div className="ticket">
+      <div className="ticket-inner">
+        <div className="ticket-sum">
+          <span className="label">{label}</span>
+          <span className="total">{total}</span>
+        </div>
+        {children}
+      </div>
+    </div>
   );
 }

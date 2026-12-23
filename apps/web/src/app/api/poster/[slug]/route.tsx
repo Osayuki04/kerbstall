@@ -30,7 +30,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
 
   return new ImageResponse(
     (
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", width: "100%", height: "100%", background: COLORS.bg, fontFamily: "DM Sans", padding: 60 * unit, gap: 36 * unit }}>
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", width: "100%", height: "100%", background: COLORS.bg, fontFamily: "Geist", padding: 60 * unit, gap: 36 * unit }}>
         {!square && <div style={{ fontSize: 34 * unit, color: colour, fontWeight: 600 }}>{p.name}</div>}
         <div style={{ fontSize: (square ? 54 : 76) * unit, fontWeight: 700, color: COLORS.ink, textAlign: "center", letterSpacing: -2 * unit, lineHeight: 1.05 }}>
           {food ? `Order from ${p.name}` : `Book with ${p.name}`}

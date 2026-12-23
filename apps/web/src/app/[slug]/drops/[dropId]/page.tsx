@@ -66,7 +66,7 @@ export default async function DropPage({ params, searchParams }: { params: Promi
         storyRef={ref}
         heading={
           <div className="stack gap-8">
-            {ref && <p className="eyebrow">You came from {p.name}&apos;s story</p>}
+            {ref && <p className="badge outline" style={{ alignSelf: "flex-start" }}>You came from {p.name}&apos;s story</p>}
             <h1 className="title">{drop.title}</h1>
             <p className="body muted">{line}</p>
           </div>

@@ -9,7 +9,7 @@ import { dayLabel, duration, money, time, when } from "@/lib/format";
 import { useStoryRef } from "@/lib/useStoryRef";
 import { AccountForm } from "@/components/AccountForm";
 import { PaymentStep } from "@/components/PaymentStep";
-import { Empty, ErrorState, Loading, PoweredBy } from "@/components/ui";
+import { Empty, ErrorState, Loading, PoweredBy, Ticket } from "@/components/ui";
 
 interface Props {
   business: { id: string; name: string; slug: string; country?: string; showPoweredBy: boolean; freeCancelHours?: number; cashAccepted?: boolean };
@@ -145,7 +145,7 @@ export function BookingFlow({ business, service, storyRef }: Props) {
             <textarea id="notes" className="textarea" maxLength={500} value={notes} onChange={(e) => setNotes(e.target.value)} />
           </div>
           <p className="note">
-            <Info size={16} strokeWidth={1.75} aria-hidden="true" style={{ flex: "none", marginTop: 1 }} />
+            <Info size={16} strokeWidth={1.6} aria-hidden="true" />
             {business.freeCancelHours
               ? `Free cancellation until ${business.freeCancelHours} hours before. After that the deposit is non-refundable.`
               : "Deposits are non-refundable."}
@@ -153,11 +153,11 @@ export function BookingFlow({ business, service, storyRef }: Props) {
           {error && <p className="field-error" role="alert">{error}</p>}
         </div>
         <div className="spacer" />
-        <div className="bottom-bar">
-          <button className="btn btn-primary btn-block" onClick={book} disabled={busy || !q} data-testid="book">
-            {busy ? "Booking" : q?.dueNow ? `Pay ${money(q.dueNow, q.currency)}${q.deposit && q.dueNow === q.deposit ? " deposit" : ""}` : "Confirm booking"}
+        <Ticket label={q?.dueNow ? (q.deposit && q.dueNow === q.deposit ? "Deposit now" : "Total now") : "Nothing to pay now"} total={q ? money(q.dueNow ?? 0, q.currency) : "…"}>
+          <button className="btn btn-inverse" onClick={book} disabled={busy || !q} aria-busy={busy} data-testid="book">
+            {busy ? "Booking" : q?.dueNow ? "Pay" : "Confirm"}
           </button>
-        </div>
+        </Ticket>
       </div>
     );
   }
@@ -167,8 +167,8 @@ export function BookingFlow({ business, service, storyRef }: Props) {
     <>
       <div className="pad stack gap-16" style={{ paddingTop: 16, paddingBottom: 24 }}>
         <div className="stack gap-4">
-          {storyRef && <p className="eyebrow">You came from {business.name}&apos;s story</p>}
-          <h1 className="title">{service.name}</h1>
+          {storyRef && <p className="badge outline" style={{ alignSelf: "flex-start", marginBottom: 8 }}>You came from {business.name}&apos;s story</p>}
+          <h1 className="display">{service.name}</h1>
           <p className="small muted">
             {duration(service.durationMin)} · {service.priceFrom ? "from " : ""}
             {money(service.price, service.currency)}
@@ -217,12 +217,12 @@ export function BookingFlow({ business, service, storyRef }: Props) {
         {error && <p className="field-error" role="alert">{error}</p>}
       </div>
       <div className="spacer" />
-      <div className="bottom-bar">
-        <button className="btn btn-primary btn-block" disabled={!slot} onClick={() => setStep(signedIn ? "confirm" : "signin")} data-testid="continue">
-          {slot ? `Continue · ${when(slot.start, tz)}` : "Pick a time"}
+      <Ticket label={slot ? when(slot.start, tz) : "Pick a time"} total={`${service.priceFrom ? "from " : ""}${money(service.price, service.currency)}`}>
+        <button className="btn btn-inverse" disabled={!slot} onClick={() => setStep(signedIn ? "confirm" : "signin")} data-testid="continue">
+          Continue
         </button>
-        <PoweredBy show={business.showPoweredBy} />
-      </div>
+      </Ticket>
+      <div style={{ paddingBottom: 16 }}><PoweredBy show={business.showPoweredBy} /></div>
     </>
   );
 }
@@ -237,7 +237,7 @@ function Summary({ service, business, start, tz }: { service: Schemas["ProfileSe
       <div className="stack gap-4 grow">
         <span className="heading">{service.name}</span>
         <span className="small muted">{business.name}</span>
-        <span className="small green" style={{ fontWeight: 600 }}>{when(start, tz)}</span>
+        <span className="small num" style={{ fontWeight: 600 }}>{when(start, tz)}</span>
       </div>
     </div>
   );

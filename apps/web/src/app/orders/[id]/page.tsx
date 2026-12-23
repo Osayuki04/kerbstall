@@ -60,7 +60,7 @@ function Order({ id }: { id: string }) {
         {o.status === "pending_payment" ? (
           <Clock size={36} strokeWidth={1.75} color="var(--ink3)" aria-hidden="true" />
         ) : (
-          <CheckCircle2 size={36} strokeWidth={1.75} color="var(--green)" aria-hidden="true" />
+          <CheckCircle2 size={36} strokeWidth={1.75} color="var(--accent)" aria-hidden="true" />
         )}
         <h1 className="title" data-testid="order-status">{LABEL[o.status ?? ""] ?? o.status}</h1>
         <p className="body muted">
@@ -73,7 +73,7 @@ function Order({ id }: { id: string }) {
         <ol className="row gap-4" style={{ listStyle: "none", padding: 0, margin: 0 }} aria-label="Progress">
           {STEPS.map((s, i) => (
             <li key={s} className="grow stack gap-4">
-              <span style={{ height: 4, borderRadius: 2, background: i <= current ? "var(--green)" : "var(--line)" }} />
+              <span style={{ height: 4, borderRadius: 2, background: i <= current ? "var(--accent)" : "var(--line)" }} />
               <span className="caption" style={{ color: i <= current ? "var(--ink)" : "var(--ink3)" }}>{LABEL[s]}</span>
             </li>
           ))}

@@ -34,7 +34,7 @@ export function Shell({ children }: { children: ReactNode }) {
             {all.map((m) => <option key={m.business.id} value={m.business.id}>{m.business.name}</option>)}
           </select>
         ) : (
-          <span className="small" style={{ padding: "0 12px 12px", color: "#c7ccbc" }}>{business.name}</span>
+          <span className="biz-name">{business.name}</span>
         )}
         {nav.map((n) => (
           <Link key={n.href} href={n.href} aria-current={(n.href === "/dashboard" ? path === n.href : path.startsWith(n.href)) ? "page" : undefined}>

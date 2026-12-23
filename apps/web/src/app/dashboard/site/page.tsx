@@ -55,7 +55,7 @@ function Look({ site }: { site: Site }) {
         <legend className="small muted" style={{ marginBottom: 8 }}>Theme</legend>
         <div className="grid-3">
           {site.themes?.map((t) => (
-            <button key={t.key} className="card card-tight stack gap-4" style={{ textAlign: "left", cursor: "pointer", borderColor: site.theme === t.key ? "var(--green)" : undefined, borderWidth: site.theme === t.key ? 1.5 : 1 }} aria-pressed={site.theme === t.key} onClick={() => save.mutate({ theme: t.key })}>
+            <button key={t.key} className="card card-tight stack gap-4" style={{ textAlign: "left", cursor: "pointer", borderColor: site.theme === t.key ? "var(--accent)" : undefined, borderWidth: site.theme === t.key ? 1.5 : 1 }} aria-pressed={site.theme === t.key} onClick={() => save.mutate({ theme: t.key })}>
               <strong>{t.name}</strong>
               <span className="small muted">{t.description}</span>
             </button>

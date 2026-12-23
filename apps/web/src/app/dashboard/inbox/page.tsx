@@ -75,11 +75,11 @@ function Thread({ id }: { id: string }) {
     <section className="card stack gap-12" aria-label={`Conversation with ${c?.contact?.name}`}>
       <div className="row between">
         <h2 className="heading">{c?.contact?.name}</h2>
-        <span className="badge cream">{CHANNEL[c?.channel ?? ""] ?? c?.channel}</span>
+        <span className="badge neutral">{CHANNEL[c?.channel ?? ""] ?? c?.channel}</span>
       </div>
       <ol className="stack gap-8" style={{ listStyle: "none", padding: 0, margin: 0, maxHeight: 460, overflowY: "auto" }} aria-live="polite">
         {[...(t.data.messages ?? [])].reverse().map((m) => (
-          <li key={m.id} style={{ alignSelf: m.mine ? "flex-end" : "flex-start", maxWidth: "78%", background: m.mine ? "var(--green)" : "var(--bg)", color: m.mine ? "var(--white)" : "var(--ink)", padding: "10px 14px", borderRadius: 14 }}>
+          <li key={m.id} style={{ alignSelf: m.mine ? "flex-end" : "flex-start", maxWidth: "78%", background: m.mine ? "var(--accent)" : "var(--bg)", color: m.mine ? "var(--white)" : "var(--ink)", padding: "10px 14px", borderRadius: 14 }}>
             <p className="body" style={{ whiteSpace: "pre-wrap" }}>{m.body}</p>
             <p className="caption" style={{ opacity: 0.7, marginTop: 4 }}>{when(m.createdAt)}</p>
           </li>
@@ -91,7 +91,7 @@ function Thread({ id }: { id: string }) {
         <label htmlFor="reply" className="sr-only">Reply</label>
         <textarea id="reply" className="textarea" value={body} onChange={(e) => setBody(e.target.value)} placeholder="Write a reply" maxLength={2000} />
         <div className="row gap-8">
-          <button type="button" className="btn btn-tint btn-small" onClick={() => draft.mutate()} disabled={draft.isPending}>
+          <button type="button" className="btn btn-quiet btn-small" onClick={() => draft.mutate()} disabled={draft.isPending}>
             <Sparkles size={16} strokeWidth={1.75} aria-hidden="true" /> {draft.isPending ? "Drafting" : "Draft a reply"}
           </button>
           <span className="spacer" />

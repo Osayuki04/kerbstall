@@ -44,7 +44,7 @@ export default function Orders() {
         <div className="board">
           {cols.map((c) => (
             <section key={c.title} className="board-col" aria-label={c.title}>
-              <h2 className="heading row between">{c.title}<span className="badge cream">{c.list?.length ?? 0}</span></h2>
+              <h2 className="heading row between">{c.title}<span className="badge neutral">{c.list?.length ?? 0}</span></h2>
               {c.list?.map((o) => (
                 <article key={o.id} className="card card-tight stack gap-8">
                   <div className="row between"><strong>{o.code}</strong><span className="small muted">{o.slot?.start ? time(o.slot.start) : ""}</span></div>

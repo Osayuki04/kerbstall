@@ -27,10 +27,10 @@ export default function Money() {
     <>
       <PageTitle title="Money" />
       <div className="stack gap-24">
-        <div className="grid-3">
-          <div className="card stat"><p className="small muted">Today</p><p className="value">{money(m.today, m.currency)}</p></div>
-          <div className="card stat"><p className="small muted">This week</p><p className="value">{money(m.thisWeek, m.currency)}</p><p className="caption faint">Last week {money(m.lastWeek, m.currency)}</p></div>
-          <div className="card stat"><p className="small muted">Next payout</p><p className="value">{m.nextPayout ? money(m.nextPayout.amount, m.currency) : "None yet"}</p>{m.nextPayout?.arrivalDate && <p className="caption faint">Arrives {new Date(m.nextPayout.arrivalDate).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</p>}</div>
+        <div className="figures">
+          <div className="stat"><p className="small muted">Today</p><p className="value">{money(m.today, m.currency)}</p></div>
+          <div className="stat"><p className="small muted">This week</p><p className="value">{money(m.thisWeek, m.currency)}</p><p className="caption faint">Last week {money(m.lastWeek, m.currency)}</p></div>
+          <div className="stat"><p className="small muted">Next payout</p><p className="value">{m.nextPayout ? money(m.nextPayout.amount, m.currency) : "None yet"}</p>{m.nextPayout?.arrivalDate && <p className="caption faint">Arrives {new Date(m.nextPayout.arrivalDate).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</p>}</div>
         </div>
         {m.accounts?.some((a) => !a.payoutsEnabled) && <p className="note">Finish setting up payouts in the Plug app so money can reach your bank.</p>}
         <section className="stack gap-12" aria-labelledby="tx">
@@ -47,7 +47,7 @@ export default function Money() {
                     <td>{when(p.createdAt)}</td>
                     <td>{p.purpose?.replace("_", " ")}</td>
                     <td>{p.method?.replace("_", " ") ?? p.provider}</td>
-                    <td><span className={p.status === "succeeded" ? "badge" : p.status === "failed" ? "badge danger" : "badge cream"}>{p.status?.replace("_", " ")}</span></td>
+                    <td><span className={p.status === "succeeded" ? "badge" : p.status === "failed" ? "badge danger" : "badge neutral"}>{p.status?.replace("_", " ")}</span></td>
                     <td style={{ textAlign: "right" }}>{money(p.amount, p.currency)}</td>
                     <td style={{ textAlign: "right" }} className="faint">{money(p.fee, p.currency)}</td>
                   </tr>

@@ -46,7 +46,7 @@ export async function GET(req: NextRequest) {
 
   return new ImageResponse(
     (
-      <div style={{ display: "flex", position: "relative", width: "100%", height: "100%", background: COLORS.dark, fontFamily: "DM Sans" }}>
+      <div style={{ display: "flex", position: "relative", width: "100%", height: "100%", background: COLORS.inverse, fontFamily: "Geist" }}>
         {image && (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={image} alt="" width={1080} height={1920} style={{ position: "absolute", inset: 0, objectFit: "cover" }} />
