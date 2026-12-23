@@ -53,6 +53,7 @@ export default function Details() {
         if (bio.trim()) await unwrap(api.PATCH("/v1/business/{businessId}", { params: { path: { businessId: id } }, body: { bio: bio.trim() } }));
       }
       if (!existing || existing.email !== body.email) await api.POST("/v1/business/{businessId}/verification/email/start", { params: { path: { businessId: id } } });
+      if (!existing || existing.phone !== body.phone) await api.POST("/v1/business/{businessId}/verification/phone/start", { params: { path: { businessId: id } } });
       return id;
     },
     onSuccess: async (id) => {

@@ -16,6 +16,7 @@ const LABEL: Record<string, string> = {
 /** Where each missing item is fixed. */
 function fix(type: string) {
   switch (type) {
+    case "phone": return router.push("/(business-onboarding)/phone");
     case "email": return router.push("/(business-onboarding)/email");
     case "id_document": case "selfie": return router.push("/(business-onboarding)/id-check");
     case "address": case "licence": return router.push("/(business-onboarding)/licences");
