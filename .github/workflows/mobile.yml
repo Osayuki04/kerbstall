@@ -32,7 +32,7 @@ jobs:
         options: --health-cmd "pg_isready -U plug -d plug" --health-interval 5s --health-retries 20
       redis:
         image: redis:7.4-alpine
-        ports: ["6379:6379"]
+        ports: ["56379:6379"] # the API's local default port
     steps:
       - uses: actions/checkout@v4
       - name: Database extensions
