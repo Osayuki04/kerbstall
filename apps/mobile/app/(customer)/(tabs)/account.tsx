@@ -43,7 +43,7 @@ export default function Account() {
         <Row left={I(HelpCircle)} title="Help and support" onPress={() => router.push("/(customer)/account/help")} chevron />
       </List>
       <List>
-        <Row testID="switch-business" left={I(Store)} title={mine.data?.length ? "Switch to your business" : "Start selling on Plug"} sub={mine.data?.[0]?.business.name} onPress={switchToBusiness} chevron />
+        <Row testID="switch-business" left={I(Store)} title={mine.data?.length ? "Switch to your business" : "Start selling on Kerbstall"} sub={mine.data?.[0]?.business.name} onPress={switchToBusiness} chevron />
       </List>
       <Button title="Log out" kind="secondary" icon={LogOut} onPress={() => Alert.alert("Log out?", undefined, [{ text: "Cancel", style: "cancel" }, { text: "Log out", style: "destructive", onPress: async () => { await clearSession(); setMe(null); router.replace("/(auth)/welcome"); } }])} />
     </Screen>

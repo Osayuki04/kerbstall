@@ -35,7 +35,7 @@ export default function Locations() {
     onSettled: () => { void qc.invalidateQueries({ queryKey: key }); void qc.invalidateQueries({ queryKey: ["locations", id] }); },
   });
   const add = () => overview.data?.canAddMore === false
-    ? Alert.alert("More locations come with Plug Pro", undefined, [{ text: "Not now", style: "cancel" }, { text: "See Plug Pro", onPress: () => router.push("/(business)/plan") }])
+    ? Alert.alert("More locations come with Kerbstall Pro", undefined, [{ text: "Not now", style: "cancel" }, { text: "See Kerbstall Pro", onPress: () => router.push("/(business)/plan") }])
     : setEditing("new");
 
   return (

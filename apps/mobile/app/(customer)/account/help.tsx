@@ -10,7 +10,7 @@ const FAQ: { q: string; a: string }[] = [
   { q: "How do I cancel or change a booking?", a: "Open Bookings, choose the booking, then Change time or Cancel booking. Free cancellation times are shown on the booking." },
   { q: "When do I get a refund?", a: "Refunds go back to the card or account you paid with. Most arrive in 3 to 5 working days." },
   { q: "My food order is late or wrong", a: "Message the business from the order screen first. If it isn't sorted, email us with the order number and we will step in." },
-  { q: "What does Verified mean?", a: "The Plug team has checked the business owner's ID, and for food businesses their council registration. It is not a review of their work." },
+  { q: "What does Verified mean?", a: "The Kerbstall team has checked the business owner's ID, and for food businesses their council registration. It is not a review of their work." },
   { q: "I'm not getting my login code", a: "Check the number, wait a minute, then ask for the code again. You can also have it sent by WhatsApp." },
 ];
 
@@ -45,7 +45,7 @@ export default function Help() {
       <Section title="Still stuck?">
         <List>
           <Row left={<MessageCircle size={20} color={colors.ink} strokeWidth={1.75} />} title="Message the business" sub="Fastest for anything about a booking or order" onPress={() => router.push("/(customer)/(tabs)/inbox")} chevron />
-          <Row left={<Mail size={20} color={colors.ink} strokeWidth={1.75} />} title="Email Plug support" sub={`${config.supportEmail} · we reply within a day`} onPress={() => void Linking.openURL(`mailto:${config.supportEmail}?subject=${encodeURIComponent("Help with Plug")}`)} chevron />
+          <Row left={<Mail size={20} color={colors.ink} strokeWidth={1.75} />} title="Email Kerbstall support" sub={`${config.supportEmail} · we reply within a day`} onPress={() => void Linking.openURL(`mailto:${config.supportEmail}?subject=${encodeURIComponent("Help with Kerbstall")}`)} chevron />
         </List>
       </Section>
     </Screen>

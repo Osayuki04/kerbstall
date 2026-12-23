@@ -30,7 +30,7 @@ export default function Settings() {
       if (file.exists) file.delete();
       file.create();
       file.write(JSON.stringify(data, null, 2));
-      await Sharing.shareAsync(file.uri, { mimeType: "application/json", dialogTitle: "Your Plug data" });
+      await Sharing.shareAsync(file.uri, { mimeType: "application/json", dialogTitle: "Your Kerbstall data" });
     },
     onError: () => Alert.alert("Export failed", "Try again in a moment."),
   });
@@ -58,10 +58,10 @@ export default function Settings() {
         <Row left={I(Globe)} title="Country" right={COUNTRIES[me?.country ?? "GB"] ?? me?.country} onPress={pickCountry} chevron />
         <Row left={I(KeyRound)} title="Password" sub={me?.username ? `@${me.username}` : undefined} onPress={() => router.push("/change-password")} chevron />
       </List>
-      <Toggle label="Offers from Plug" sub="Now and then, never more than once a week" value={!!me?.marketingOptIn} onChange={(v) => patch.mutate({ marketingOptIn: v })} disabled={patch.isPending} />
+      <Toggle label="Offers from Kerbstall" sub="Now and then, never more than once a week" value={!!me?.marketingOptIn} onChange={(v) => patch.mutate({ marketingOptIn: v })} disabled={patch.isPending} />
       <Section title="Your data">
         <List>
-          <Row left={I(Download)} title="Download your data" sub="Everything Plug holds about you, as a file" right={exportData.isPending ? "Preparing" : undefined} onPress={() => exportData.mutate()} chevron />
+          <Row left={I(Download)} title="Download your data" sub="Everything Kerbstall holds about you, as a file" right={exportData.isPending ? "Preparing" : undefined} onPress={() => exportData.mutate()} chevron />
           <Row
             left={I(Trash2, colors.danger)}
             title={<T tone="danger">Delete account</T>}
@@ -81,7 +81,7 @@ export default function Settings() {
           <Row left={I(Shield)} title="Privacy" onPress={() => void WebBrowser.openBrowserAsync(`${config.webUrl}/privacy`)} chevron />
         </List>
       </Section>
-      <T v="caption" tone="ink3" center>Plug {Application.nativeApplicationVersion ?? ""}</T>
+      <T v="caption" tone="ink3" center>Kerbstall {Application.nativeApplicationVersion ?? ""}</T>
     </Screen>
   );
 }

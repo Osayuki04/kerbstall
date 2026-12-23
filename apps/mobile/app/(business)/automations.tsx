@@ -16,12 +16,12 @@ const GROUPS = [
 /** What the customer gets, with the business's own name in it. Mirrors the server's message templates. */
 function preview(kind: string, business: string, food: boolean, weeks: number): string {
   switch (kind) {
-    case "appointment_reminder_24h": return `Reminder: Knotless braids with ${business} tomorrow at 1:30pm. Need to change it? plug.to/m/4KD2`;
+    case "appointment_reminder_24h": return `Reminder: Knotless braids with ${business} tomorrow at 1:30pm. Need to change it? kerbstall.com/m/4KD2`;
     case "order_ready": return `Your order from ${business} is ready. Collect from 6:15pm. Show code 4821.`;
-    case "abandoned_booking_1h": return `You didn't finish booking with ${business}. Times go fast. Pick one again: plug.to/b/x7Q`;
+    case "abandoned_booking_1h": return `You didn't finish booking with ${business}. Times go fast. Pick one again: kerbstall.com/b/x7Q`;
     case "receipt_sms_email": return food ? `Thanks for your order from ${business}. Paid £22.50. Collect Friday 6:15pm.` : `You're booked with ${business} on Thu 5 Dec at 1:30pm. Paid £20 deposit.`;
-    case "review_request_3h": return `How was your visit to ${business}? Leave a quick review: plug.to/r/9Ks`;
-    case "rebook_reminder_6w": return `It's been ${weeks} weeks since your last visit to ${business}. Book again: plug.to/${business.toLowerCase().replace(/[^a-z0-9]/g, "")}`;
+    case "review_request_3h": return `How was your visit to ${business}? Leave a quick review: kerbstall.com/r/9Ks`;
+    case "rebook_reminder_6w": return `It's been ${weeks} weeks since your last visit to ${business}. Book again: kerbstall.com/${business.toLowerCase().replace(/[^a-z0-9]/g, "")}`;
     default: return "";
   }
 }
@@ -97,7 +97,7 @@ export default function Automations() {
                 <Card>
                   <T v="small" tone="ink2">Preview · {selected.title}</T>
                   <View style={{ backgroundColor: colors.bg, borderRadius: 12, padding: 12 }}>
-                    <T v="body">Plug: {preview(selected.kind!, business?.name ?? "your business", food, weeks)}</T>
+                    <T v="body">Kerbstall: {preview(selected.kind!, business?.name ?? "your business", food, weeks)}</T>
                   </View>
                 </Card>
               )}

@@ -10,7 +10,7 @@ import { api, unwrap } from "@/lib/api";
 import { useBiz } from "@/lib/biz";
 
 type Filter = "all" | "unread" | "plug" | "booking_page" | "whatsapp" | "archived";
-const CHANNEL: Record<string, string> = { plug: "Plug", booking_page: "Booking page", whatsapp: "WhatsApp" };
+const CHANNEL: Record<string, string> = { plug: "Kerbstall", booking_page: "Booking page", whatsapp: "WhatsApp" };
 
 /** Short time for the inbox: 2m, 3h, Mon, 12 Sep. */
 export function ago(iso: string | undefined, timeZone: string): string {
@@ -24,7 +24,7 @@ export function ago(iso: string | undefined, timeZone: string): string {
   return t.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone });
 }
 
-/** B35 Inbox: Plug app, booking page and WhatsApp messages in one list. */
+/** B35 Inbox: Kerbstall app, booking page and WhatsApp messages in one list. */
 export default function Inbox() {
   const qc = useQueryClient();
   const { id, p, timezone } = useBiz();
@@ -44,7 +44,7 @@ export default function Inbox() {
   const filters: { key: Filter; label: string }[] = [
     { key: "all", label: "All" },
     { key: "unread", label: n ? `Unread · ${n}` : "Unread" },
-    { key: "plug", label: "Plug" },
+    { key: "plug", label: "Kerbstall" },
     { key: "booking_page", label: "Booking page" },
     { key: "whatsapp", label: "WhatsApp" },
     { key: "archived", label: "Archived" },
@@ -83,7 +83,7 @@ export default function Inbox() {
             );
           }}
           ListEmptyComponent={<Empty icon={MessageCircle} title={filter === "unread" ? "All caught up" : "No messages yet"} body={filter === "all" ? "When a customer messages you, it shows up here." : undefined} />}
-          ListFooterComponent={<View style={{ paddingVertical: 16 }}><Note icon={MessageCircle}>Messages from your booking page, the Plug app and WhatsApp all land here.</Note></View>}
+          ListFooterComponent={<View style={{ paddingVertical: 16 }}><Note icon={MessageCircle}>Messages from your booking page, the Kerbstall app and WhatsApp all land here.</Note></View>}
         />
       )}
       <NewMessage open={composing} onClose={() => setComposing(false)} onStarted={(cid) => { setComposing(false); void qc.invalidateQueries({ queryKey: ["conversations", id] }); router.push({ pathname: "/(business)/conversation/[id]", params: { id: cid } }); }} />

@@ -7,7 +7,7 @@ import { api, unwrap } from "@/lib/api";
 
 const REASONS = ["Not who they say they are", "Unsafe or harmful", "Scam or fraud", "Offensive content", "Something else"];
 
-/** Report a business or a review. It goes to the Plug team's review queue in /admin. */
+/** Report a business or a review. It goes to the Kerbstall team's review queue in /admin. */
 export default function Report() {
   const { targetType, targetId } = useLocalSearchParams<{ targetType: string; targetId: string }>();
   const [reason, setReason] = useState<string>();
@@ -18,7 +18,7 @@ export default function Report() {
     return (
       <Screen>
         <Header title="Report" />
-        <Note>Thanks. The Plug team will look at this, usually within a day. We never tell the business who reported them.</Note>
+        <Note>Thanks. The Kerbstall team will look at this, usually within a day. We never tell the business who reported them.</Note>
         <Button title="Done" onPress={() => router.back()} />
       </Screen>
     );

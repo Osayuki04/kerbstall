@@ -67,7 +67,7 @@ export default function Shop() {
                 <SafeAreaView edges={["top"]} style={{ position: "absolute", left: 16, right: 16, flexDirection: "row", justifyContent: "space-between" }}>
                   <IconButton icon={ChevronLeft} label="Back" onPress={() => router.back()} />
                   <View style={{ flexDirection: "row", gap: 8 }}>
-                    <IconButton icon={Share2} label="Share" onPress={() => void Share.share({ message: `${p.name} on Plug: ${config.webUrl}/${p.slug}${drop ? `/drops/${drop.id}` : "/shop"}` })} />
+                    <IconButton icon={Share2} label="Share" onPress={() => void Share.share({ message: `${p.name} on Kerbstall: ${config.webUrl}/${p.slug}${drop ? `/drops/${drop.id}` : "/shop"}` })} />
                     <Pressable accessibilityRole="button" accessibilityLabel={p.favourite ? "Remove from saved" : "Save"} onPress={() => needAccount(() => toggle.mutate("favourite"))}
                       style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.white, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: colors.line }}>
                       <Heart size={20} color={p.favourite ? colors.accent : colors.ink} fill={p.favourite ? colors.accent : "transparent"} strokeWidth={1.75} />
@@ -89,7 +89,7 @@ export default function Shop() {
                       <T v="small">{p.rating?.toFixed(1)}</T>
                       <T v="small" tone="ink3">({p.ratingCount})</T>
                     </View>
-                  ) : <T v="small" tone="ink2">New on Plug</T>}
+                  ) : <T v="small" tone="ink2">New on Kerbstall</T>}
                   {p.hygieneRating != null && <Pill label={`Hygiene rated ${p.hygieneRating}`} />}
                   {p.verified && <Pill label="Verified" />}
                 </View>

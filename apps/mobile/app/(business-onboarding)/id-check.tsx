@@ -19,7 +19,7 @@ const TIPS = [
 
 /**
  * B05 Check your ID. The document photo and the selfie (B06) are taken inside the identity provider's own
- * hosted check (Stripe Identity in the UK, Smile ID in Nigeria and Ghana), so the images never pass through Plug.
+ * hosted check (Stripe Identity in the UK, Smile ID in Nigeria and Ghana), so the images never pass through Kerbstall.
  */
 export default function IdCheck() {
   const { p, business } = useBiz();
@@ -42,7 +42,7 @@ export default function IdCheck() {
     <Screen bottom={done
       ? <Button testID="id-continue" title="Continue" onPress={() => router.push("/(business-onboarding)/licences")} />
       : <Button testID="id-start" title="Start the check" loading={start.isPending} onPress={() => start.mutate()} />}>
-      <StepTop step={4} title="Check your ID" body={`We check every ${business?.type === "food" ? "seller" : "business"} on Plug. It takes about two minutes.`} />
+      <StepTop step={4} title="Check your ID" body={`We check every ${business?.type === "food" ? "seller" : "business"} on Kerbstall. It takes about two minutes.`} />
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
         {DOCS.map((d) => <Chip key={d} label={d} on={doc === d} onPress={() => setDoc(d)} />)}
       </View>

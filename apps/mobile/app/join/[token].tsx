@@ -7,7 +7,7 @@ import { useSession } from "@/stores/session";
 
 const ROLE: Record<string, string> = { owner: "owner", manager: "manager", staff: "team member" };
 
-/** Opened from a team invite (https://plug.to/join/…). Sign in or create an account, then join the team. */
+/** Opened from a team invite (https://kerbstall.com/join/…). Sign in or create an account, then join the team. */
 export default function Join() {
   const { token } = useLocalSearchParams<{ token: string }>();
   const { me, setMe, setMode, setBusiness } = useSession();
@@ -64,7 +64,7 @@ export default function Join() {
     >
       <Header />
       <T v="caption" tone="ink2">Team invite</T>
-      <T v="display">Join {i.businessName} on Plug</T>
+      <T v="display">Join {i.businessName} on Kerbstall</T>
       <T tone="ink2">
         You're invited as {i.title ? `${i.title}, ` : ""}{ROLE[i.role ?? "staff"] ?? "team member"}. You'll see your bookings and calendar in the app.
       </T>

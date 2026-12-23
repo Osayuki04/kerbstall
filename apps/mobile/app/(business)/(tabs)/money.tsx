@@ -8,7 +8,7 @@ import { Async, Badge, Button, Empty, List, Row, Screen, Section, Stat, T, color
 import { api, unwrap } from "@/lib/api";
 import { useBiz } from "@/lib/biz";
 
-const PURPOSE: Record<string, string> = { deposit: "Deposit", balance: "Balance", full: "Payment", order: "Order", package: "Package", membership: "Membership", plan: "Plug Pro", tip: "Tip" };
+const PURPOSE: Record<string, string> = { deposit: "Deposit", balance: "Balance", full: "Payment", order: "Order", package: "Package", membership: "Membership", plan: "Kerbstall Pro", tip: "Tip" };
 
 /** B20 Money: what is available, the next payout, this week against last, and every payment. */
 export default function Money() {

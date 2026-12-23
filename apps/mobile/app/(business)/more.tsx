@@ -52,7 +52,7 @@ export default function More() {
         { title: "Locations", icon: MapPin, to: "/(business)/locations", show: owner },
         { title: "Payments", icon: Wallet, to: "/(business)/payments", show: can("payouts") },
         { title: "Domain & themes", icon: Globe, to: "/(business)/domain", show: owner },
-        { title: "Plug Pro", sub: business?.pro ? "Active" : undefined, icon: Crown, to: "/(business)/plan", show: owner },
+        { title: "Kerbstall Pro", sub: business?.pro ? "Active" : undefined, icon: Crown, to: "/(business)/plan", show: owner },
       ],
     },
     {
@@ -73,7 +73,7 @@ export default function More() {
         <Avatar name={business?.name} src={business?.logoUrl} size={52} />
         <View style={{ flex: 1 }}>
           <T v="heading">{business?.name}</T>
-          <T v="small" tone="ink2">{business?.pro ? "Plug Pro" : "Free plan"} · {role === "owner" ? "Owner" : role === "manager" ? "Manager" : "Team"}</T>
+          <T v="small" tone="ink2">{business?.pro ? "Kerbstall Pro" : "Free plan"} · {role === "owner" ? "Owner" : role === "manager" ? "Manager" : "Team"}</T>
         </View>
       </View>
       {sections.map((s) => {

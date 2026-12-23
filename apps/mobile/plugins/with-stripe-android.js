@@ -1,6 +1,6 @@
 // Android build settings for @stripe/stripe-react-native.
 // Stripe's card-issuing push provisioning depends on Google's play-services-tapandpay, which is not published.
-// Plug never issues cards, so the dependency is compile-only, but two release steps still trip over it:
+// Kerbstall never issues cards, so the dependency is compile-only, but two release steps still trip over it:
 // - release lint resolves its classpath and fails to download it, so release lint is off;
 // - R8 sees Stripe classes that refer to it and stops, so R8 is told those classes are absent on purpose.
 const fs = require("fs");
@@ -8,7 +8,7 @@ const path = require("path");
 const { withAppBuildGradle, withDangerousMod } = require("expo/config-plugins");
 
 const RULES = `
-# Stripe card-issuing push provisioning (not used by Plug; its Google Pay dependency is not published)
+# Stripe card-issuing push provisioning (not used by Kerbstall; its Google Pay dependency is not published)
 -dontwarn com.stripe.android.pushProvisioning.**
 -dontwarn com.google.android.gms.tapandpay.**
 `;

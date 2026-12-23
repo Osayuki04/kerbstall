@@ -27,7 +27,7 @@ export async function pay(payment: Payment, stripe?: StripeLike): Promise<PayRes
   if (!stripe || !config.stripeKey) return "failed";
   const init = await stripe.initPaymentSheet({
     paymentIntentClientSecret: secret,
-    merchantDisplayName: "Plug",
+    merchantDisplayName: "Kerbstall",
     returnURL: returnUrl(),
     applePay: { merchantCountryCode: "GB" },
     googlePay: { merchantCountryCode: "GB", testEnv: __DEV__ },

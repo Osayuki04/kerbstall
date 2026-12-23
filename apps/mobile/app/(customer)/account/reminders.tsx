@@ -40,7 +40,7 @@ export default function Reminders() {
       <Preview />
       {pushOff && (
         <View style={{ gap: 8 }}>
-          <Note>Notifications are off for Plug on this phone, so reminders come by text instead.</Note>
+          <Note>Notifications are off for Kerbstall on this phone, so reminders come by text instead.</Note>
           <Button
             title={perm.data?.canAskAgain ? "Turn on notifications" : "Open Settings"}
             kind="secondary"
@@ -82,7 +82,7 @@ function Preview() {
           <View style={{ width: 20, height: 20, borderRadius: 5, backgroundColor: colors.accent, alignItems: "center", justifyContent: "center" }}>
             <T v="caption" tone="white">p</T>
           </View>
-          <T v="caption" tone="ink2" style={{ flex: 1 }}>PLUG</T>
+          <T v="caption" tone="ink2" style={{ flex: 1 }}>KERBSTALL</T>
           <T v="caption" tone="ink3">now</T>
         </View>
         <View>

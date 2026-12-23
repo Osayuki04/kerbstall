@@ -176,9 +176,9 @@ function PlanSheet({ value, services, onClose }: { value: Plan | "new" | null; s
   return (
     <Sheet open={!!value} title={existing ? "Edit membership" : food ? "New meal plan" : "New membership"} onClose={onClose}>
       {!business?.pro && (
-        <Note icon={Info}>Memberships come with Plug Pro, because they take card payments every {interval}.</Note>
+        <Note icon={Info}>Memberships come with Kerbstall Pro, because they take card payments every {interval}.</Note>
       )}
-      {!business?.pro && <Button kind="secondary" title="See Plug Pro" onPress={() => { onClose(); router.push("/(business)/plan"); }} />}
+      {!business?.pro && <Button kind="secondary" title="See Kerbstall Pro" onPress={() => { onClose(); router.push("/(business)/plan"); }} />}
       <Field label="Name" value={name} onChangeText={setName} placeholder={food ? "Weekly meal plan" : "Monthly membership"} maxLength={60} />
       <Field label="What they get" value={description} onChangeText={setDescription} placeholder={food ? "5 lunches, Monday to Friday" : "4 sessions a month"} maxLength={200} />
       <Chips>

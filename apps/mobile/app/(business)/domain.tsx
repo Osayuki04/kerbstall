@@ -17,7 +17,7 @@ const STATUS: Record<string, { label: string; kind: "positive" | "warn" | "dange
   failed: { label: "Not working", kind: "danger" },
 };
 
-/** B43 Website: your own domain (Plug Pro, through Cloudflare for SaaS), theme and brand colour. */
+/** B43 Website: your own domain (Kerbstall Pro, through Cloudflare for SaaS), theme and brand colour. */
 export default function Domain() {
   const qc = useQueryClient();
   const { id, p } = useBiz();
@@ -64,7 +64,7 @@ export default function Domain() {
                       <Button small kind="secondary" title="Check now" loading={check.isPending} onPress={() => check.mutate()} />
                     </View>
                   )}
-                  <Button small kind="danger" title="Disconnect" onPress={() => Alert.alert("Disconnect this domain?", "Your plug.to link keeps working.", [{ text: "Cancel", style: "cancel" }, { text: "Disconnect", style: "destructive", onPress: () => remove.mutate() }])} />
+                  <Button small kind="danger" title="Disconnect" onPress={() => Alert.alert("Disconnect this domain?", "Your kerbstall.com link keeps working.", [{ text: "Cancel", style: "cancel" }, { text: "Disconnect", style: "destructive", onPress: () => remove.mutate() }])} />
                 </Card>
               ) : s.pro ? (
                 <View style={{ gap: 10 }}>

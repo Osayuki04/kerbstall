@@ -59,7 +59,7 @@ export default function BusinessProfile() {
                 <SafeAreaView edges={["top"]} style={{ position: "absolute", left: 16, right: 16, flexDirection: "row", justifyContent: "space-between" }}>
                   <IconButton icon={ChevronLeft} label="Back" onPress={() => router.back()} />
                   <View style={{ flexDirection: "row", gap: 8 }}>
-                    <IconButton icon={Share2} label="Share" onPress={() => void Share.share({ message: `${p.name} on Plug: ${config.webUrl}/${p.slug}` })} />
+                    <IconButton icon={Share2} label="Share" onPress={() => void Share.share({ message: `${p.name} on Kerbstall: ${config.webUrl}/${p.slug}` })} />
                     <Pressable
                       accessibilityRole="button"
                       accessibilityLabel={p.favourite ? "Remove from saved" : "Save"}
@@ -82,7 +82,7 @@ export default function BusinessProfile() {
                     {p.ratingCount ? (
                       <Pill label={`${p.rating?.toFixed(1)}  ·  ${p.ratingCount} reviews`} icon={<Star size={12} color={colors.ink} fill={colors.ink} strokeWidth={0} />} a11y={`Rated ${p.rating?.toFixed(1)} from ${p.ratingCount} reviews`} />
                     ) : (
-                      <Pill label="New on Plug" />
+                      <Pill label="New on Kerbstall" />
                     )}
                     {p.verified && <Pill label="Verified" icon={<BadgeCheck size={13} color={colors.ink} strokeWidth={1.8} />} />}
                   </View>

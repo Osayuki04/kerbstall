@@ -102,7 +102,7 @@ export function SiteDesign({ site }: { site: Site }) {
           </View>
         </View>
         <View>
-          <Toggle label={'Show "Powered by plug"'} sub={site.pro ? undefined : "Removing it is part of Plug Pro"} value={site.showPoweredBy !== false} disabled={!site.pro} onChange={(v) => save.mutate({ showPoweredBy: v })} />
+          <Toggle label={'Show "Powered by plug"'} sub={site.pro ? undefined : "Removing it is part of Kerbstall Pro"} value={site.showPoweredBy !== false} disabled={!site.pro} onChange={(v) => save.mutate({ showPoweredBy: v })} />
           {!site.pro && <Pressable accessibilityRole="link" onPress={() => router.push("/(business)/plan")} style={{ paddingBottom: 10 }}><Badge label="Pro" kind="solid" /></Pressable>}
         </View>
       </List>

@@ -13,7 +13,7 @@ export default function Payouts() {
     <Screen bottom={<Button testID="payouts-continue" title="Continue" disabled={!has} onPress={() => router.push("/(business-onboarding)/review")} />}>
       <StepTop step={7} title="Get paid" body="Deposits and payments go straight to your bank. We never hold your money longer than the provider needs." />
       <PayoutSetup />
-      <Note icon={Lock}>Your bank details go to the payment provider, not to Plug.</Note>
+      <Note icon={Lock}>Your bank details go to the payment provider, not to Kerbstall.</Note>
     </Screen>
   );
 }

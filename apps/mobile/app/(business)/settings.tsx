@@ -34,7 +34,7 @@ export default function Settings() {
           <T v="heading">{business?.name}</T>
           <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
             {business?.verified && <Badge label="Verified" />}
-            <T v="caption" tone="ink2">{business?.pro ? "Plug Pro" : "Free plan"}</T>
+            <T v="caption" tone="ink2">{business?.pro ? "Kerbstall Pro" : "Free plan"}</T>
           </View>
         </View>
       </View>
@@ -45,7 +45,7 @@ export default function Settings() {
           {role === "owner" && <Row left={I(ShieldCheck)} title="Verification and documents" onPress={() => router.push("/(business-onboarding)/review")} chevron />}
           {can("payouts") && <Row left={I(Landmark)} title="Payout account" sub={acct ? (acct.bankName ? `${acct.bankName} •• ${acct.bankLast4 ?? ""}` : PROVIDER_LABEL[acct.provider ?? ""]) : "Not set up"} onPress={() => router.push("/(business)/payments")} chevron />}
           {role === "owner" && <Row left={I(Users)} title="Team" onPress={() => router.push("/(business)/staff")} chevron />}
-          {role === "owner" && <Row left={I(Crown)} title="Plug Pro" sub={business?.pro ? "Active" : "Try it free for 14 days"} onPress={() => router.push("/(business)/plan")} chevron />}
+          {role === "owner" && <Row left={I(Crown)} title="Kerbstall Pro" sub={business?.pro ? "Active" : "Try it free for 14 days"} onPress={() => router.push("/(business)/plan")} chevron />}
         </List>
       </Section>
       <Section title="Notifications">

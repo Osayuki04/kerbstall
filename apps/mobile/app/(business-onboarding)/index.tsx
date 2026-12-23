@@ -12,7 +12,7 @@ const BENEFITS = [
   { icon: BadgePercent, title: "Free to start", body: "No monthly fee. A small booking fee is added for your clients." },
 ];
 
-/** B01 Start selling: what Plug does for a business, then into set-up. */
+/** B01 Start selling: what Kerbstall does for a business, then into set-up. */
 export default function StartSelling() {
   const setMode = useSession((s) => s.setMode);
   return (

@@ -4,7 +4,7 @@ const env = process.env.APP_ENV ?? "development";
 const suffix = env === "production" ? "" : `.${env}`;
 
 const config: ExpoConfig = {
-  name: env === "production" ? "Plug" : `Plug (${env})`,
+  name: env === "production" ? "Kerbstall" : `Kerbstall (${env})`,
   slug: "plug",
   scheme: "plug",
   version: "1.0.0",
@@ -15,11 +15,11 @@ const config: ExpoConfig = {
   ios: {
     bundleIdentifier: `to.plug.app${suffix}`,
     supportsTablet: false,
-    associatedDomains: ["applinks:plug.to"],
+    associatedDomains: ["applinks:kerbstall.com"],
     infoPlist: {
-      NSLocationWhenInUseUsageDescription: "Plug uses your location to show businesses and food near you.",
-      NSCameraUsageDescription: "Plug uses the camera for photos of your work and for identity checks.",
-      NSPhotoLibraryUsageDescription: "Plug lets you add photos of your work, menu and business.",
+      NSLocationWhenInUseUsageDescription: "Kerbstall uses your location to show businesses and food near you.",
+      NSCameraUsageDescription: "Kerbstall uses the camera for photos of your work and for identity checks.",
+      NSPhotoLibraryUsageDescription: "Kerbstall lets you add photos of your work, menu and business.",
       ITSAppUsesNonExemptEncryption: false,
     },
   },
@@ -36,7 +36,7 @@ const config: ExpoConfig = {
       {
         action: "VIEW",
         autoVerify: true,
-        data: [{ scheme: "https", host: "plug.to" }],
+        data: [{ scheme: "https", host: "kerbstall.com" }],
         category: ["BROWSABLE", "DEFAULT"],
       },
     ],
@@ -48,8 +48,8 @@ const config: ExpoConfig = {
     "expo-sharing",
     ["expo-splash-screen", { backgroundColor: "#FFFFFF", image: "./assets/images/splash-icon.png", imageWidth: 76 }],
     ["expo-notifications", { color: "#0B0B0B" }],
-    ["expo-location", { locationWhenInUsePermission: "Plug uses your location to show businesses and food near you." }],
-    ["expo-image-picker", { photosPermission: "Plug lets you add photos of your work, menu and business." }],
+    ["expo-location", { locationWhenInUsePermission: "Kerbstall uses your location to show businesses and food near you." }],
+    ["expo-image-picker", { photosPermission: "Kerbstall lets you add photos of your work, menu and business." }],
     ["@stripe/stripe-react-native", { merchantIdentifier: "merchant.to.plug", enableGooglePay: true }],
     "./plugins/with-stripe-android",
     ...(env === "e2e" ? ["./plugins/with-e2e-cleartext"] : []),

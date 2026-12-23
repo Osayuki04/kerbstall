@@ -26,7 +26,7 @@ import { initials } from "@plug/api-client";
 
 export { colors };
 
-/** Plug app components: black and white, one family, hairlines instead of shadows. See DESIGN.md. */
+/** Kerbstall app components: black and white, one family, hairlines instead of shadows. See DESIGN.md. */
 
 const FONT = { 400: fontFamily.regular, 500: fontFamily.medium, 600: fontFamily.semibold, 700: fontFamily.bold } as const;
 const NUM: TextStyle = { fontVariant: ["tabular-nums"] };

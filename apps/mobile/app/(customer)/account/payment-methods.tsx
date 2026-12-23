@@ -19,7 +19,7 @@ export default function PaymentMethods() {
       if (s.setupIntentClientSecret?.startsWith("fake_")) return; // the local fake vault saves a test card straight away
       if (!stripe || !config.stripeKey) throw new Error("Cards can't be added in this build.");
       const init = await stripe.initPaymentSheet({
-        merchantDisplayName: "Plug",
+        merchantDisplayName: "Kerbstall",
         customerId: s.customerId,
         customerEphemeralKeySecret: s.ephemeralKey,
         setupIntentClientSecret: s.setupIntentClientSecret,
@@ -57,7 +57,7 @@ export default function PaymentMethods() {
           </List>
         )}
       </Async>
-      <Note>Payments are handled by Stripe. Plug never sees or stores your full card number.</Note>
+      <Note>Payments are handled by Stripe. Kerbstall never sees or stores your full card number.</Note>
     </Screen>
   );
 }

@@ -14,7 +14,7 @@ import { useStripeSafe } from "@/lib/useStripeSafe";
 type Plans = { pro: Record<string, number>; feeBps?: { free: number; pro: number }; features: string[] };
 const pct = (bps?: number) => (bps === undefined ? "" : bps === 0 ? "None" : `${(bps / 100).toFixed(bps % 100 ? 1 : 0)}%`);
 
-/** B23 Plug Pro: price, what you get against the free plan, and a 14-day trial. */
+/** B23 Kerbstall Pro: price, what you get against the free plan, and a 14-day trial. */
 export default function Plan() {
   const { p, business, currency, refetch, role } = useBiz();
   const stripe = useStripeSafe();
@@ -31,7 +31,7 @@ export default function Plan() {
   const rows: [string, boolean | string, boolean | string][] = [
     ["Booking page and deposits", true, true],
     ...(plans.data?.features ?? []).map((f) => [f, false, true] as [string, boolean, boolean]),
-    ...(plans.data?.feeBps ? [["Plug fee on payments", pct(plans.data.feeBps.free), pct(plans.data.feeBps.pro)] as [string, string, string]] : []),
+    ...(plans.data?.feeBps ? [["Kerbstall fee on payments", pct(plans.data.feeBps.free), pct(plans.data.feeBps.pro)] as [string, string, string]] : []),
   ];
   const cell = (v: boolean | string) => (typeof v === "string" ? <T v="small">{v}</T> : v ? <Check size={16} color={colors.accent} strokeWidth={2} accessibilityLabel="Included" /> : <Minus size={16} color={colors.ink3} strokeWidth={2} accessibilityLabel="Not included" />);
 
@@ -43,7 +43,7 @@ export default function Plan() {
         </SafeAreaView>
         <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}><Crown size={44} color={colors.surface} strokeWidth={1.5} /></View>
       </View>
-      <Screen edges={[]} bottom={isPro ? <T tone="ink2" center>You're on Plug Pro. Manage or cancel it in Settings.</T> : role === "owner" ? (
+      <Screen edges={[]} bottom={isPro ? <T tone="ink2" center>You're on Kerbstall Pro. Manage or cancel it in Settings.</T> : role === "owner" ? (
         <View style={{ gap: 6 }}>
           <Button testID="start-trial" title="Start 14-day free trial" loading={start.isPending} disabled={!price} onPress={() => start.mutate()} />
           <T v="caption" tone="ink3" center>Cancel any time in Settings</T>
@@ -51,7 +51,7 @@ export default function Plan() {
       ) : <T tone="ink2" center>Ask the owner to upgrade.</T>}>
         <View style={{ gap: 8, paddingTop: 16 }}>
           <Badge label="Pro" kind="solid" />
-          <T v="title" style={{ fontSize: 26, lineHeight: 32 }}>Do more with Plug Pro</T>
+          <T v="title" style={{ fontSize: 26, lineHeight: 32 }}>Do more with Kerbstall Pro</T>
           <T tone="ink2">Your own domain, a team, more locations and memberships, with a weekly round-up of how you're doing.</T>
         </View>
         <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 6 }}>

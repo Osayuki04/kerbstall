@@ -6,7 +6,7 @@ import { config } from "./config";
 import { useSession } from "@/stores/session";
 
 /**
- * Username and password sign-in against the Plug API. The access and refresh tokens live in the Keychain / Keystore
+ * Username and password sign-in against the Kerbstall API. The access and refresh tokens live in the Keychain / Keystore
  * through expo-secure-store (AsyncStorage on web builds) and are never logged.
  */
 const KEY = "plug.auth";

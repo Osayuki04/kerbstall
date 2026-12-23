@@ -60,7 +60,7 @@ export default function SiteTab() {
 
             <List>
               <Row left={I(QrCode)} title="QR code and posters" onPress={() => router.push("/(business)/qr")} chevron />
-              <Row left={I(Globe)} title="Your own domain" sub={s.domain?.domain ?? (s.pro ? "Connect a domain" : "Part of Plug Pro")} onPress={() => router.push("/(business)/domain")} chevron />
+              <Row left={I(Globe)} title="Your own domain" sub={s.domain?.domain ?? (s.pro ? "Connect a domain" : "Part of Kerbstall Pro")} onPress={() => router.push("/(business)/domain")} chevron />
               <Row left={I(Link2)} title="Story links" sub="Links for Instagram, TikTok and WhatsApp, with clicks and sales" onPress={() => router.push("/(business)/share-story")} chevron />
               <Row left={I(Star)} title="Reviews" onPress={() => router.push("/(business)/reviews")} chevron />
             </List>

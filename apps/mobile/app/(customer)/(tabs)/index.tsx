@@ -61,7 +61,7 @@ export default function Home() {
               {h.nearYou && h.nearYou.length > 0 ? (
                 <View>{h.nearYou.map((b, i) => <View key={b.id} style={i ? { borderTopWidth: 1, borderTopColor: colors.line } : undefined}><BusinessRow b={b} /></View>)}</View>
               ) : (
-                <Empty title="No one near you yet" body="Plug is growing. Try searching a nearby town." />
+                <Empty title="No one near you yet" body="Kerbstall is growing. Try searching a nearby town." />
               )}
             </Section>
 

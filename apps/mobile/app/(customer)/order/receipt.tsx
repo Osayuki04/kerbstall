@@ -95,6 +95,6 @@ function receiptHtml(o: Order): string {
     <div class="muted">Order ${esc(o.code)} · ${esc(stamp(o.paidAt ?? o.createdAt))}</div>
     <table>${lines}${o.deliveryFee ? row("Delivery", money(o.deliveryFee, o.currency)) : ""}${o.discount ? row("Discount", `-${money(o.discount, o.currency)}`) : ""}
     ${row(o.paymentStatus === "paid" ? "Total paid" : "Total", money(o.total, o.currency), true)}</table>
-    <p class="muted">Questions about this order? Message ${esc(o.business?.name)} in the Plug app.</p>
+    <p class="muted">Questions about this order? Message ${esc(o.business?.name)} in the Kerbstall app.</p>
   </body></html>`;
 }

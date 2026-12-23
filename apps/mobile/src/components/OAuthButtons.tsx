@@ -11,7 +11,7 @@ import { auth, resetSide } from "@/lib/session";
 import { registerForPush } from "@/notifications";
 import { useSession } from "@/stores/session";
 
-/** Continue with Google or Microsoft: Supabase Auth signs the person in, then the API swaps that for a Plug session. */
+/** Continue with Google or Microsoft: Supabase Auth signs the person in, then the API swaps that for a Kerbstall session. */
 export function OAuthButtons({ next }: { next?: string | null }) {
   const { setMe, setMode } = useSession();
   const [busy, setBusy] = useState<OAuthProvider | null>(null);

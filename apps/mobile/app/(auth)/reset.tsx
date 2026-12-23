@@ -28,7 +28,7 @@ export default function Reset() {
     return (
       <Screen bottom={<Button title="Back to log in" kind="secondary" onPress={() => router.replace("/(auth)/log-in")} />}>
         <Header title="Check your email" />
-        <T tone="ink2" testID="reset-sent">If {email.trim()} has a Plug account, we have sent it a link to set a new password.</T>
+        <T tone="ink2" testID="reset-sent">If {email.trim()} has a Kerbstall account, we have sent it a link to set a new password.</T>
         <Note>The link works once, for 30 minutes. Open it on this phone to set the password in the app.</Note>
       </Screen>
     );

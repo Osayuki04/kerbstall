@@ -98,7 +98,7 @@ export default function Assistant() {
         <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 8, paddingHorizontal: 16, paddingBottom: 8 }}>
           {suggestions.map((sg) => <Chip key={sg.label} label={sg.label} onPress={() => !ask.isPending && ask.mutate(sg)} />)}
         </ScrollView>
-        {left !== undefined && <T v="caption" tone="ink3" center>{left > 0 ? `${left} questions left today on the free plan` : "That's today's free questions. Plug Pro has more."}</T>}
+        {left !== undefined && <T v="caption" tone="ink3" center>{left > 0 ? `${left} questions left today on the free plan` : "That's today's free questions. Kerbstall Pro has more."}</T>}
         <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 8, padding: 12, borderTopWidth: 1, borderTopColor: colors.line, backgroundColor: colors.white }}>
           <TextInput
             accessibilityLabel="Ask anything about your business"

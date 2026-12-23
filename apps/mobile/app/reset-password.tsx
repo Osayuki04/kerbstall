@@ -5,7 +5,7 @@ import { Button, Field, Header, Screen, T } from "@/components/ui";
 import { auth, clearSession } from "@/lib/session";
 import { useSession } from "@/stores/session";
 
-/** Opened from the reset email (https://plug.to/reset-password?token=… or plug://reset-password?token=…). */
+/** Opened from the reset email (https://kerbstall.com/reset-password?token=… or plug://reset-password?token=…). */
 export default function ResetPassword() {
   const { token } = useLocalSearchParams<{ token?: string }>();
   const setMe = useSession((s) => s.setMe);
