@@ -9,7 +9,7 @@ test("a business owner signs in to the dashboard with a username and password", 
   await page.getByTestId("login").fill("amara");
   await page.getByTestId("password").fill("not-the-password");
   await page.getByTestId("submit-account").click();
-  await expect(page.getByRole("alert")).toContainText("not right");
+  await expect(page.getByText("That username or password is not right")).toBeVisible();
   await page.getByTestId("password").fill("plugdemo123");
   await page.getByTestId("submit-account").click();
   await expect(page.getByText("Ivy Hair Studio").first()).toBeVisible();
