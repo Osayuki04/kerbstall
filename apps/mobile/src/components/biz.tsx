@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import { Plus, type LucideIcon } from "lucide-react-native";
+import { CircleUserRound, Plus, type LucideIcon } from "lucide-react-native";
 import type { ReactNode } from "react";
 import { Alert, Pressable, View } from "react-native";
 import { ApiError } from "@plug/api-client";
@@ -52,6 +52,8 @@ export function TabTitle({ title, sub, onAdd, addLabel, right }: { title: string
       </View>
       {right}
       {onAdd && <IconButton icon={Plus} tone="accent" label={addLabel ?? `Add to ${title.toLowerCase()}`} onPress={onAdd} />}
+      {/* Account, settings and log out, from every business tab. */}
+      <IconButton icon={CircleUserRound} label="Account and settings" onPress={() => router.push("/(business)/more")} />
     </View>
   );
 }

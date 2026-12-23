@@ -1,11 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { router, type Href } from "expo-router";
-import { View } from "react-native";
+import { Alert, View } from "react-native";
 import {
-  BarChart3, Bell, Crown, Globe, Inbox, Layers, Link2, MapPin, MessageSquareText, Package, QrCode, Settings, ShieldCheck, Sparkles,
-  Star, Tag, UsersRound, Wallet, Wrench, type LucideIcon,
+  BarChart3, Bell, Crown, Globe, Inbox, KeyRound, Layers, Link2, LogOut, MapPin, MessageSquareText, Package, QrCode, Repeat, Settings, ShieldCheck, Sparkles, Star, Tag, UserPen, UsersRound, Wallet, Wrench, type LucideIcon,
 } from "lucide-react-native";
-import { Avatar, Badge, List, Row, Screen, Section, T, colors, Header } from "@/components/ui";
+import { Avatar, Badge, Button, List, Row, Screen, Section, T, colors, Header } from "@/components/ui";
+import { clearSession } from "@/lib/session";
+import { useSession } from "@/stores/session";
 import { api, unwrap } from "@/lib/api";
 import { useBiz } from "@/lib/biz";
 
@@ -14,6 +15,7 @@ type Item = { title: string; sub?: string; icon: LucideIcon; to: Href; show?: bo
 /** Everything that isn't a tab: growth tools, running the business, and settings. Opened from the avatar on Today. */
 export default function More() {
   const { id, p, business, food, role, can } = useBiz();
+  const { me, setMe, setMode } = useSession();
   const unread = useQuery({
     queryKey: ["inbox-unread", id],
     queryFn: () => unwrap(api.GET("/v1/business/{businessId}/inbox/unread", { params: p() })) as Promise<{ unread?: number }>,
@@ -56,6 +58,8 @@ export default function More() {
     {
       title: "You",
       items: [
+        { title: "Your profile", sub: me?.name ?? undefined, icon: UserPen, to: "/(customer)/account/edit" },
+        { title: "Password", icon: KeyRound, to: "/change-password" },
         { title: "Settings", icon: Settings, to: "/(business)/settings" },
         { title: "Help", icon: MessageSquareText, to: "/(customer)/account/help" },
       ],
@@ -87,6 +91,14 @@ export default function More() {
           </Section>
         );
       })}
+      <List>
+        <Row left={<Repeat size={20} color={colors.ink} strokeWidth={1.75} />} title="Switch to booking as a customer" chevron
+          onPress={() => { setMode("customer"); router.replace("/(customer)/(tabs)"); }} />
+      </List>
+      <Button testID="log-out" kind="secondary" title="Log out" icon={LogOut} onPress={() => Alert.alert("Log out?", undefined, [
+        { text: "Cancel", style: "cancel" },
+        { text: "Log out", style: "destructive", onPress: async () => { await clearSession(); setMe(null); router.replace("/(auth)/welcome"); } },
+      ])} />
     </Screen>
   );
 }
