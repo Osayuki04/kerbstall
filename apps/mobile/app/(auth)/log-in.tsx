@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Button, Field, Header, LinkText, Screen, T } from "@/components/ui";
 import { api, unwrap } from "@/lib/api";
-import { auth } from "@/lib/session";
+import { auth, resetSide } from "@/lib/session";
 import { registerForPush } from "@/notifications";
 import { useSession } from "@/stores/session";
 
@@ -26,6 +26,8 @@ export default function LogIn() {
       await auth.signIn(login, password);
       const me = await unwrap(api.GET("/v1/me"));
       setMe(me);
+      // A new account starts on its own side, never on the side or business of whoever signed in before.
+      resetSide();
       if (me.defaultMode === "business") setMode("business");
       void registerForPush().catch(() => undefined);
       router.replace((next ?? "/") as "/");

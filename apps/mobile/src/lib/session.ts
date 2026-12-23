@@ -3,6 +3,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Platform } from "react-native";
 import { createAuthSession } from "@plug/api-client";
 import { config } from "./config";
+import { useSession } from "@/stores/session";
 
 /**
  * Username and password sign-in against the Plug API. The access and refresh tokens live in the Keychain / Keystore
@@ -20,5 +21,15 @@ export const auth = createAuthSession({ baseUrl: config.apiUrl, store: secure })
 
 export const getToken = () => auth.accessToken();
 
+/** Forgets which side and which business the last account used, so the next account starts clean. */
+export function resetSide() {
+  const s = useSession.getState();
+  s.setBusiness(null);
+  s.setMode("customer");
+}
+
 /** Signs out here and ends the sign-in on the API. */
-export const clearSession = () => auth.signOut();
+export const clearSession = async () => {
+  await auth.signOut();
+  resetSide();
+};

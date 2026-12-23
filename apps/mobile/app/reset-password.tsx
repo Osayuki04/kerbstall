@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { passwordProblem } from "@plug/api-client";
 import { Button, Field, Header, Screen, T } from "@/components/ui";
-import { auth } from "@/lib/session";
+import { auth, clearSession } from "@/lib/session";
 import { useSession } from "@/stores/session";
 
 /** Opened from the reset email (https://plug.to/reset-password?token=… or plug://reset-password?token=…). */
@@ -21,7 +21,7 @@ export default function ResetPassword() {
     setError(null);
     try {
       await auth.resetPassword(token ?? "", password);
-      await auth.signOut();
+      await clearSession();
       setMe(null);
       setDone(true);
     } catch (e) {
