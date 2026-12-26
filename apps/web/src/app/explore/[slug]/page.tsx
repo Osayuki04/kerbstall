@@ -9,6 +9,7 @@ import { ProfileTabs } from "@/components/business/ProfileTabs";
 import { SitePreview } from "@/components/business/SitePreview";
 import { duration, money, when, initials } from "@/lib/format";
 import { orNull, publicApi } from "@/lib/server-api";
+import { checkedLine, checks, isLookTrade, trackRecord } from "@/lib/trust";
 import "../../explore.css";
 
 type Params = { slug: string };
@@ -16,11 +17,12 @@ type Profile = Schemas["ProfileServiceProfile"];
 
 const load = async (slug: string) => {
   const api = publicApi(30);
-  const [profile, site] = await Promise.all([
+  const [profile, site, trust] = await Promise.all([
     orNull(api.GET("/v1/businesses/{idOrSlug}", { params: { path: { idOrSlug: slug } } })),
     orNull(api.GET("/v1/sites/{slug}", { params: { path: { slug } } })).catch(() => null),
+    orNull(api.GET("/v1/businesses/{idOrSlug}/trust", { params: { path: { idOrSlug: slug } } })).catch(() => null),
   ]);
-  return profile ? { profile, site } : null;
+  return profile ? { profile, site, trust } : null;
 };
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
@@ -50,6 +52,7 @@ function fromPrice(p: Profile): number | undefined {
   const prices = [
     ...(p.services ?? []).flatMap((g) => (g.services ?? []).map((s) => s.price)),
     ...(p.products ?? []).filter((x) => !x.soldOut).map((x) => x.price),
+    ...(p.drops ?? []).flatMap((d) => (d.items ?? []).filter((x) => !x.soldOut).map((x) => x.price)),
   ].filter((x): x is number => typeof x === "number" && x > 0);
   return prices.length ? Math.min(...prices) : undefined;
 }
@@ -75,9 +78,15 @@ export default async function BusinessPage({ params }: { params: Promise<Params>
   const { slug } = await params;
   const data = await load(slug);
   if (!data) notFound();
-  const { profile: p, site } = data;
+  const { profile: p, site, trust } = data;
 
   const photos = gallery(p);
+  const facts = trackRecord(p, trust);
+  const checked = checks(p, trust);
+  const look = isLookTrade(p) && photos.length >= 3;
+  // Photos of past work, named after the service they show when we know it.
+  const serviceOf = new Map<string, string>();
+  for (const g of p.services ?? []) for (const sv of g.services ?? []) if (sv.photo) serviceOf.set(sv.photo, sv.name!);
   const services = (p.services ?? []).filter((g) => g.services?.length);
   const products = p.products ?? [];
   const drops = (p.drops ?? []).filter((d) => d.takingOrders || d.status === "live" || d.status === "published");
@@ -93,11 +102,13 @@ export default async function BusinessPage({ params }: { params: Promise<Params>
   const reply = replyLabel(p.replyMinutes);
 
   const tabs = [
+    look && { id: "work", label: "Their work" },
     books && { id: "book", label: "Book" },
     (products.length > 0 || drops.length > 0) && { id: "shop", label: p.type === "food" ? "Menu" : "Shop" },
     (packages.length > 0 || memberships.length > 0) && { id: "packages", label: "Packages" },
-    site && { id: "website", label: "Website" },
+    checked.length > 0 && { id: "checks", label: "Checks" },
     { id: "reviews", label: "Reviews" },
+    site && { id: "website", label: "Website" },
     { id: "about", label: "About" },
   ].filter(Boolean) as { id: string; label: string }[];
 
@@ -142,9 +153,9 @@ export default async function BusinessPage({ params }: { params: Promise<Params>
                       <strong className="num">{(summary?.average ?? p.rating ?? 0).toFixed(1)}</strong>
                       <span>{p.ratingCount} {p.ratingCount === 1 ? "review" : "reviews"}</span>
                     </a>
-                  ) : (
+                  ) : facts.length === 0 ? (
                     <span>New on Kerbstall</span>
-                  )}
+                  ) : null}
                   {p.place?.mobile && <span>Comes to you</span>}
                   {reply && <span>{reply}</span>}
                   {!!p.followers && <span>{p.followers} followers</span>}
@@ -153,12 +164,38 @@ export default async function BusinessPage({ params }: { params: Promise<Params>
             </div>
             <ProfileActions businessId={p.id!} name={p.name!} following={!!p.following} saved={!!p.favourite} />
           </header>
+          {facts.length > 0 && (
+            <dl className="bp-record" style={{ gridTemplateColumns: `repeat(${facts.length}, minmax(0, 1fr))` }}>
+              {facts.map((f) => (
+                <div key={f.label}>
+                  <dt>{f.label}</dt>
+                  <dd className="num">{f.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
         </div>
 
         <ProfileTabs tabs={tabs} />
 
         <div className="wide bp-body">
           <div className="bp-main">
+            {look && (
+              <section id="work" className="bp-section">
+                <h2>Their work</h2>
+                <p className="bp-lede">Photos of {p.team?.[0]?.split(" ")[0] ?? p.name}’s work.</p>
+                <div className="bp-work">
+                  {photos.map((src) => (
+                    <figure key={src}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={src} alt={serviceOf.get(src) ?? ""} loading="lazy" />
+                      {serviceOf.get(src) && <figcaption>{serviceOf.get(src)}</figcaption>}
+                    </figure>
+                  ))}
+                </div>
+              </section>
+            )}
+
             {books && (
               <section id="book" className="bp-section">
                 <h2>Book</h2>
@@ -207,6 +244,29 @@ export default async function BusinessPage({ params }: { params: Promise<Params>
                     <span className="bp-btn">Order</span>
                   </Link>
                 ))}
+                {drops.flatMap((d) => (d.items ?? []).map((it) => ({ d, it }))).length > 0 && (
+                  <div className="bp-products">
+                    {drops.flatMap((d) => (d.items ?? []).map((it) => (
+                      <Link key={`${d.id}-${it.id}`} href={`/${slug}/drops/${d.id}`} className={`bp-product${it.soldOut ? " sold" : ""}`}>
+                        <div className="bp-product-photo">
+                          {it.photo ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={it.photo} alt="" loading="lazy" />
+                          ) : (
+                            <span className="bp-product-name">{it.name}</span>
+                          )}
+                          {it.soldOut ? <span className="bp-flag">Sold out</span> : it.qtyLeft !== undefined && it.qtyLeft <= 5 ? <span className="bp-flag">{it.qtyLeft} left</span> : null}
+                        </div>
+                        <p className="bp-svc-name">{it.name}</p>
+                        <p className="num">{money(it.price, d.currency)}</p>
+                        <p className="bp-allergens">
+                          {it.allergens?.length ? `Contains ${it.allergens.join(", ")}` : "No listed allergens"}
+                          {it.dietary?.length ? ` · ${it.dietary.join(", ")}` : ""}
+                        </p>
+                      </Link>
+                    )))}
+                  </div>
+                )}
                 {products.length > 0 && (
                   <div className="bp-products">
                     {products.map((x) => (
@@ -222,6 +282,12 @@ export default async function BusinessPage({ params }: { params: Promise<Params>
                         </div>
                         <p className="bp-svc-name">{x.name}</p>
                         <p className="num">{money(x.price, x.currency)}</p>
+                        {(x.kind === "food" || p.type === "food" || p.foodRegistered || !!x.allergens?.length) && (
+                          <p className="bp-allergens">
+                            {x.allergens?.length ? `Contains ${x.allergens.join(", ")}` : "No listed allergens"}
+                            {x.dietary?.length ? ` · ${x.dietary.join(", ")}` : ""}
+                          </p>
+                        )}
                       </Link>
                     ))}
                   </div>
@@ -254,16 +320,25 @@ export default async function BusinessPage({ params }: { params: Promise<Params>
               </section>
             )}
 
-            {site && (
-              <section id="website" className="bp-section">
-                <h2>Website</h2>
-                <p className="bp-lede">{p.name}’s own website, right here. Scroll it, tap around, {books ? "book" : "order"} from it.</p>
-                <SitePreview slug={slug} name={p.name!} />
+
+            {checked.length > 0 && (
+              <section id="checks" className="bp-section">
+                <h2>Checked by Kerbstall</h2>
+                <p className="bp-lede">What we checked before {p.name} could take bookings and payments here.</p>
+                <div className="bp-checks">
+                  {checked.map((c) => (
+                    <div key={c.title}>
+                      <p className="bp-svc-name">{c.title}</p>
+                      <p>{c.body}</p>
+                    </div>
+                  ))}
+                </div>
               </section>
             )}
 
             <section id="reviews" className="bp-section">
               <h2>Reviews</h2>
+              <p className="bp-lede">Only people who {books ? "booked" : "ordered"} through Kerbstall can leave a review, so every one is from a real customer.</p>
               {summary?.count ? (
                 <div className="bp-reviews">
                   <div className="bp-score">
@@ -301,6 +376,14 @@ export default async function BusinessPage({ params }: { params: Promise<Params>
                           </div>
                         </div>
                         {r.body && <p className="bp-review-body">{r.body}</p>}
+                        {!!r.photos?.length && (
+                          <div className="bp-review-photos">
+                            {r.photos.map((ph) => (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img key={ph} src={ph} alt="" loading="lazy" />
+                            ))}
+                          </div>
+                        )}
                         {r.reply && (
                           <div className="bp-reply">
                             <p className="bp-svc-name">Reply from {p.name}</p>
@@ -312,9 +395,17 @@ export default async function BusinessPage({ params }: { params: Promise<Params>
                   </ul>
                 </div>
               ) : (
-                <p className="bp-lede">No reviews yet. Book with {p.name} and be the first.</p>
+                <p className="bp-lede">No reviews yet. {books ? "Book" : "Order"} with {p.name} and be the first.</p>
               )}
             </section>
+
+            {site && (
+              <section id="website" className="bp-section">
+                <h2>Website</h2>
+                <p className="bp-lede">{p.name}’s own website, right here. Scroll it, tap around, {books ? "book" : "order"} from it.</p>
+                <SitePreview slug={slug} name={p.name!} />
+              </section>
+            )}
 
             <section id="about" className="bp-section">
               <h2>About</h2>
@@ -367,6 +458,7 @@ export default async function BusinessPage({ params }: { params: Promise<Params>
               )}
               {p.nextAvailable && books && <p className="bp-next">Next free {when(p.nextAvailable)}</p>}
               <a href={primary.href} className="btn btn-primary bp-cta">{primary.label}</a>
+              {checkedLine(p, trust) && <a href="#checks" className="bp-checked">{checkedLine(p, trust)}</a>}
               <dl className="bp-card-facts">
                 {hoursToday && (
                   <div><dt>Today</dt><dd>{hoursToday.periods?.length ? hoursToday.periods.join(", ") : "Closed"}</dd></div>
