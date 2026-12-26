@@ -19,6 +19,8 @@ export const OAUTH_NEXT = "plug.oauth.next";
 export function AccountForm({
   title,
   intro,
+  copy,
+  allowSignUp = true,
   initialMode = "sign-in",
   askPhone = false,
   country = "GB",
@@ -27,6 +29,10 @@ export function AccountForm({
 }: {
   title?: string;
   intro?: string;
+  /** Heading and line under it for each mode, used when title is not given. */
+  copy?: { signIn: [string, string?]; signUp: [string, string?] };
+  /** Sign-in only forms, like the admin one, have no way to create an account. */
+  allowSignUp?: boolean;
   initialMode?: Mode;
   askPhone?: boolean;
   country?: string;
@@ -116,21 +122,14 @@ export function AccountForm({
   }
 
   const signingIn = mode === "sign-in";
+  const fallback = signingIn ? ["Sign in", undefined] : ["Create your account", undefined];
+  const [heading, sub] = title ? [title, intro] : copy ? (signingIn ? copy.signIn : copy.signUp) : [fallback[0], intro];
   return (
     <form className="stack gap-16" onSubmit={submit} noValidate data-testid="account-form">
       <fieldset disabled={!ready} className="stack gap-16" style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>
       <div className="stack gap-8">
-        <h2 className="title">{title ?? (signingIn ? "Sign in" : "Create your account")}</h2>
-        {intro && <p className="body muted">{intro}</p>}
-      </div>
-
-      <div className="segmented" role="tablist" aria-label="Sign in or create an account">
-        <button type="button" role="tab" aria-selected={signingIn} className={signingIn ? "on" : ""} onClick={() => setMode("sign-in")} data-testid="tab-sign-in">
-          Sign in
-        </button>
-        <button type="button" role="tab" aria-selected={!signingIn} className={!signingIn ? "on" : ""} onClick={() => setMode("sign-up")} data-testid="tab-sign-up">
-          Create account
-        </button>
+        <h2 className="auth-title">{heading}</h2>
+        {sub && <p className="body muted">{sub}</p>}
       </div>
 
       {config.supabaseUrl && config.oauthProviders.length > 0 && (
@@ -149,7 +148,7 @@ export function AccountForm({
               </button>
             )}
           </div>
-          <p className="caption faint" style={{ textAlign: "center" }}>or with a username and password</p>
+          <p className="auth-or"><span>or</span></p>
         </>
       )}
 
@@ -193,10 +192,22 @@ export function AccountForm({
       <button className="btn btn-primary btn-block" disabled={busy} data-testid="submit-account">
         {busy ? (signingIn ? "Signing in" : "Creating account") : signingIn ? "Sign in" : "Create account"}
       </button>
-      {signingIn && (
+      {signingIn ? (
         <Link href="/forgot-password" className="caption link-quiet" style={{ textAlign: "center" }}>
           Forgot your password?
         </Link>
+      ) : (
+        <p className="caption faint" style={{ textAlign: "center" }}>
+          By creating an account, you agree to our <Link href="/terms" className="link-quiet">terms</Link> and <Link href="/privacy" className="link-quiet">privacy policy</Link>.
+        </p>
+      )}
+      {allowSignUp && (
+        <p className="auth-switch">
+          {signingIn ? "New to Kerbstall?" : "Already have an account?"}{" "}
+          <button type="button" onClick={() => { setMode(signingIn ? "sign-up" : "sign-in"); setErrors({}); }} data-testid={signingIn ? "tab-sign-up" : "tab-sign-in"}>
+            {signingIn ? "Create an account" : "Sign in"}
+          </button>
+        </p>
       )}
       </fieldset>
     </form>

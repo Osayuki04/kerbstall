@@ -33,8 +33,10 @@ function Form() {
   return (
     <AccountForm
       initialMode={mode}
-      title={mode === "sign-up" ? "Join Kerbstall" : "Welcome back"}
-      intro={mode === "sign-up" ? "Book and order from student businesses near you. Selling? Create your account, then set up your business." : undefined}
+      copy={{
+        signIn: ["Welcome back", "Sign in to see your bookings, orders and messages."],
+        signUp: ["Create your account", "Book and order from student businesses near you. Running one? You can set it up next."],
+      }}
       oauthNext={safe ?? "/explore"}
       onDone={after}
     />

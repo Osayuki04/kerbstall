@@ -18,7 +18,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
     return (
       <main className="page on-bg">
         <div className="pad" style={{ paddingTop: 56 }}>
-          <AccountForm title="Kerbstall admin" intro="Sign in with your admin account." onDone={() => undefined} />
+          <AccountForm allowSignUp={false} title="Kerbstall admin" intro="Sign in with your admin account." onDone={() => undefined} />
         </div>
       </main>
     );
