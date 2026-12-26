@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Copy, QrCode } from "lucide-react";
 import { ApiError, unwrap, type Schemas } from "@plug/api-client";
 import { useAuth } from "@/lib/auth";
+import { config } from "@/lib/config";
 import { when } from "@/lib/format";
 import { useBusiness } from "@/components/dashboard/BusinessContext";
 import { PageTitle } from "@/components/dashboard/Shell";
@@ -44,6 +45,7 @@ export default function SitePage() {
       {tab === "settings" && (
         <div className="stack gap-32" style={{ maxWidth: 760 }}>
           <Settings site={s} />
+          <DesignWithAi />
           <Domain site={s} />
         </div>
       )}
@@ -74,6 +76,57 @@ function Settings({ site }: { site: Site }) {
         Show &quot;Powered by Kerbstall&quot; {site.pro ? "" : "(Pro can hide it)"}
       </label>
       {error && <p className="field-error" role="alert">{error}</p>}
+    </section>
+  );
+}
+
+/** Claude, ChatGPT and other AI apps can design the site through Kerbstall's MCP connector. */
+function DesignWithAi() {
+  const { api } = useAuth();
+  const { business } = useBusiness();
+  const qc = useQueryClient();
+  const [copied, setCopied] = useState(false);
+  const params = { path: { businessId: business.id! } };
+  const url = `${config.apiUrl.replace(/\/+$/, "")}/mcp`;
+  const list = useQuery({ queryKey: ["connections", business.id], queryFn: () => unwrap(api.GET("/v1/business/{businessId}/connections", { params })) });
+  const remove = useMutation({
+    mutationFn: (connectionId: string) => unwrap(api.DELETE("/v1/business/{businessId}/connections/{connectionId}", { params: { path: { ...params.path, connectionId } } })),
+    onSettled: () => qc.invalidateQueries({ queryKey: ["connections", business.id] }),
+  });
+  return (
+    <section className="stack gap-12" aria-labelledby="ai">
+      <h2 id="ai" className="title">Design with Claude or ChatGPT</h2>
+      <p className="body muted">
+        Connect an AI app and ask it to build or change your site in plain words: pick a template, rewrite your header, add a prices section.
+        It saves to your draft, so nothing goes live until you say so.
+      </p>
+      <div className="row gap-8">
+        <label htmlFor="mcp-url" className="sr-only">Connector address</label>
+        <input id="mcp-url" className="input" readOnly value={url} onFocus={(e) => e.currentTarget.select()} data-testid="mcp-url" />
+        <button className="btn btn-secondary" onClick={async () => { await navigator.clipboard.writeText(url); setCopied(true); }}>
+          <Copy size={16} strokeWidth={1.6} aria-hidden="true" /> {copied ? "Copied" : "Copy"}
+        </button>
+      </div>
+      <ol className="body stack gap-6" style={{ paddingLeft: 20, margin: 0 }}>
+        <li><strong>Claude:</strong> Settings, then Connectors, then Add custom connector. Paste the address and connect.</li>
+        <li><strong>ChatGPT:</strong> Settings, then Apps and connectors, then Create (turn on developer mode under Advanced if you don&apos;t see it). Paste the address and choose OAuth.</li>
+        <li>Sign in to Kerbstall when it asks, choose this business and allow.</li>
+      </ol>
+      {list.data && list.data.length > 0 && (
+        <div className="stack gap-8">
+          <h3 className="heading">Connected</h3>
+          {list.data.map((c) => (
+            <div key={c.id} className="row between gap-12" data-testid="connection">
+              <div className="stack gap-2">
+                <strong className="body">{c.clientName}</strong>
+                <span className="caption faint">Allowed by {c.approvedBy} {when(c.createdAt!)}{c.lastUsedAt ? ` · last used ${when(c.lastUsedAt)}` : ""}</span>
+              </div>
+              <button className="btn btn-danger btn-small" disabled={remove.isPending}
+                onClick={() => window.confirm(`Disconnect ${c.clientName}? It stops working at once.`) && remove.mutate(c.id!)}>Disconnect</button>
+            </div>
+          ))}
+        </div>
+      )}
     </section>
   );
 }

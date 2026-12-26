@@ -40,6 +40,9 @@ public class RateLimitFilter extends OncePerRequestFilter {
                 || M.match("/v1/membership-plans/*/subscribe", path))) return RateLimiter.CHECKOUT;
         if ("POST".equals(method) && M.match("/v1/uploads", path)) return RateLimiter.UPLOAD;
         if ("POST".equals(method) && M.match("/v1/sites/*/messages", path)) return RateLimiter.SITE_FORM;
+        if ("POST".equals(method) && M.match("/oauth/register", path)) return RateLimiter.OAUTH_REGISTER;
+        if ("POST".equals(method) && (M.match("/oauth/token", path) || M.match("/oauth/revoke", path))) return RateLimiter.OAUTH_TOKEN;
+        if ("POST".equals(method) && M.match("/mcp", path)) return RateLimiter.MCP;
         if ("POST".equals(method) && M.match("/v1/business/*/assistant/**", path)) return RateLimiter.ASSISTANT;
         return null;
     }

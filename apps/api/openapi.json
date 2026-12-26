@@ -3372,6 +3372,73 @@
           }
         }
       },
+      "OAuthControllerApproval" : {
+        "properties" : {
+          "businessId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }
+      },
+      "OAuthControllerRedirect" : {
+        "properties" : {
+          "redirect" : {
+            "type" : "string"
+          }
+        }
+      },
+      "OAuthServiceBusinessChoice" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "slug" : {
+            "type" : "string"
+          }
+        }
+      },
+      "OAuthServiceConnection" : {
+        "properties" : {
+          "approvedBy" : {
+            "type" : "string"
+          },
+          "clientName" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "lastUsedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        }
+      },
+      "OAuthServiceRequestView" : {
+        "properties" : {
+          "businesses" : {
+            "items" : {
+              "$ref" : "#/components/schemas/OAuthServiceBusinessChoice"
+            },
+            "type" : "array"
+          },
+          "clientName" : {
+            "type" : "string"
+          },
+          "redirectHost" : {
+            "type" : "string"
+          }
+        }
+      },
       "OrderQueriesBoard" : {
         "properties" : {
           "drop" : {
@@ -8633,6 +8700,66 @@
         "tags" : [ "Site" ]
       }
     },
+    "/v1/business/{businessId}/connections" : {
+      "get" : {
+        "operationId" : "connections",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "businessId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/OAuthServiceConnection"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "AI apps connected to this business's site",
+        "tags" : [ "AI connector" ]
+      }
+    },
+    "/v1/business/{businessId}/connections/{connectionId}" : {
+      "delete" : {
+        "operationId" : "disconnect",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "businessId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "connectionId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Disconnect an AI app. It stops working at once.",
+        "tags" : [ "AI connector" ]
+      }
+    },
     "/v1/business/{businessId}/conversations" : {
       "get" : {
         "operationId" : "businessInbox",
@@ -12996,6 +13123,97 @@
         "tags" : [ "Marketplace" ]
       }
     },
+    "/v1/connect/requests/{requestId}" : {
+      "get" : {
+        "operationId" : "request",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "requestId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OAuthServiceRequestView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "What an AI app is asking for, and the businesses this person can let it edit",
+        "tags" : [ "AI connector" ]
+      }
+    },
+    "/v1/connect/requests/{requestId}/approve" : {
+      "post" : {
+        "operationId" : "approve",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "requestId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OAuthControllerApproval"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OAuthControllerRedirect"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Let the AI app design one business's site. Returns where to send the browser.",
+        "tags" : [ "AI connector" ]
+      }
+    },
+    "/v1/connect/requests/{requestId}/deny" : {
+      "post" : {
+        "operationId" : "deny",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "requestId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OAuthControllerRedirect"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Say no to the AI app. Returns where to send the browser.",
+        "tags" : [ "AI connector" ]
+      }
+    },
     "/v1/conversations" : {
       "get" : {
         "operationId" : "mine_1",
@@ -14694,6 +14912,9 @@
   "tags" : [ {
     "description" : "Staff, invites, locations, hours and time off (B04, B11, B41, B42)",
     "name" : "Team and locations"
+  }, {
+    "description" : "Let Claude, ChatGPT and other AI apps design a business's site through MCP",
+    "name" : "AI connector"
   }, {
     "description" : "The signed-in user (C05, C06, C07, C20, C21, C24)",
     "name" : "Me"

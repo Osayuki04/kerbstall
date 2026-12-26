@@ -36,6 +36,9 @@ public class RateLimiter {
     public static final Limit ASSISTANT = new Limit("assistant", 10, Duration.ofMinutes(1));
     public static final Limit UPLOAD = new Limit("upload", 30, Duration.ofMinutes(10));
     /** Contact forms and sign-ups on sites, per visitor address. */
+    public static final Limit OAUTH_REGISTER = new Limit("oauth-register", 20, Duration.ofHours(1), true);
+    public static final Limit OAUTH_TOKEN = new Limit("oauth-token", 60, Duration.ofMinutes(10), true);
+    public static final Limit MCP = new Limit("mcp", 120, Duration.ofMinutes(1), true);
     public static final Limit SITE_FORM = new Limit("site-form", 5, Duration.ofMinutes(10), true);
 
     private final RedisClient client;

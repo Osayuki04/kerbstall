@@ -7,6 +7,7 @@ import java.util.Collection;
 import java.util.List;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
@@ -50,7 +51,38 @@ public class SecurityConfig {
         "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html",
     };
 
+    /** The AI connector's OAuth and MCP paths. They check their own tokens, which are not API tokens. */
+    static final String[] CONNECTOR = {
+        "/mcp", "/oauth/**", "/.well-known/oauth-authorization-server", "/.well-known/oauth-protected-resource",
+        "/.well-known/oauth-protected-resource/**",
+    };
+
+    /**
+     * Matched first, so the API's own bearer check never sees connector tokens. Open CORS without credentials:
+     * MCP clients call these from many places, and every call carries its own token.
+     */
     @Bean
+    @Order(1)
+    SecurityFilterChain connector(HttpSecurity http) throws Exception {
+        CorsConfiguration c = new CorsConfiguration();
+        c.setAllowedOriginPatterns(List.of("*"));
+        c.setAllowedMethods(List.of("GET", "POST", "DELETE", "OPTIONS"));
+        c.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept", "Mcp-Protocol-Version", "Mcp-Session-Id"));
+        c.setExposedHeaders(List.of("WWW-Authenticate", "Mcp-Session-Id"));
+        c.setAllowCredentials(false);
+        c.setMaxAge(3600L);
+        UrlBasedCorsConfigurationSource src = new UrlBasedCorsConfigurationSource();
+        src.registerCorsConfiguration("/**", c);
+        http.securityMatcher(CONNECTOR)
+            .csrf(x -> x.disable())
+            .cors(x -> x.configurationSource(src))
+            .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .authorizeHttpRequests(a -> a.anyRequest().permitAll());
+        return http.build();
+    }
+
+    @Bean
+    @Order(2)
     SecurityFilterChain api(HttpSecurity http, PlugSecurityProperties props, RoleLookup roles, ObjectMapper mapper) throws Exception {
         http.csrf(c -> c.disable())
             .cors(c -> c.configurationSource(cors(props)))
