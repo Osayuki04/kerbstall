@@ -32,6 +32,13 @@ const QUESTIONS = [
   { q: "Can I bring my existing clients?", a: "Yes. Share your link and they book you directly. Bookings from your own link are yours, and you can message your clients from the app." },
 ];
 
+const SITES = [
+  { slug: "ivyhair", name: "Ivy Hair Studio", trade: "Braids", template: "Signature" },
+  { slug: "sharplines", name: "Sharp Lines Barbers", trade: "Barber", template: "After dark" },
+  { slug: "mamats", name: "Mama T's Kitchen", trade: "Home cooking", template: "Bold" },
+  { slug: "crumbandco", name: "Crumb & Co", trade: "Bakery", template: "Classic" },
+];
+
 // Each package shows the receipt a customer would see, on a photo of the kind of business that sells it.
 const PACKAGES: {
   photo: string; alt: string; title: string; body: string;
@@ -81,15 +88,7 @@ export default function Start() {
             </div>
           </div>
           <div className="wide" style={{ marginTop: 56 }}>
-            <SiteShowcase
-              joined
-              sites={[
-                { slug: "ivyhair", name: "Ivy Hair Studio", trade: "Braids", template: "Soft" },
-                { slug: "sharplines", name: "Sharp Lines Barbers", trade: "Barber", template: "After dark" },
-                { slug: "mamats", name: "Mama T's Kitchen", trade: "Home cooking", template: "Bold" },
-                { slug: "crumbandco", name: "Crumb & Co", trade: "Bakery", template: "Classic" },
-              ]}
-            />
+            <SiteShowcase joined sites={SITES} />
           </div>
         </section>
 
@@ -117,11 +116,12 @@ export default function Start() {
               <h2 id="websites-title" className="hx-h2">Your own website, live today.</h2>
               <p className="hx-sub">
                 Ten designs for every kind of business, with the sections and words already written. Add your photos and prices, click any text to change it,
-                and publish. Bookings, your shop and your reviews are built in. Click any site at the top of this page to look around it.
+                and publish. Bookings, your shop and your reviews are built in. Click a site below to look around it.
               </p>
             </div>
             <Link href="/start/setup" className="btn btn-primary">Build your website</Link>
           </div>
+          <SiteShowcase sites={SITES} />
           <div className="hx-site-points">
             {[
               ["Designs for your trade", "Starters for hair, nails, barbers, tutors, photographers, food and shops."],
