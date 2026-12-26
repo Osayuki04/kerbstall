@@ -207,15 +207,37 @@ export default function Start() {
           <PricingPlans />
         </section>
 
-        <section className="wide hx-block" aria-labelledby="steps">
+        <section className="wide hx-block" aria-labelledby="join">
           <div className="hx-head">
-            <h2 id="steps" className="hx-h2">How to get started</h2>
+            <div className="stack gap-12">
+              <h2 id="join" className="hx-h2">Get started</h2>
+              <p className="hx-sub">Free to join. Pick how you want to use Kerbstall.</p>
+            </div>
           </div>
-          <ol className="hx-steps">
-            <li><h3 className="title">Tell us what you sell</h3><p className="body muted">Services, food or products. Add your prices, deposits and where you work.</p></li>
-            <li><h3 className="title">Get verified</h3><p className="body muted">Confirm your phone and email, a two-minute ID check and your payout account.</p></li>
-            <li><h3 className="title">Go live and share</h3><p className="body muted">Your page and website go live at kerbstall.com/yourname, and students near you find you in search.</p></li>
-          </ol>
+          <div className="hx-join">
+            <Link href="/sign-in?mode=sign-up" className="hx-join-card">
+              <div className="hx-join-photo">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={demoPhoto("prepbydami/cover.jpg")} alt="A meal prep bowl" loading="lazy" />
+              </div>
+              <div className="hx-join-copy">
+                <h3>Sign up as a customer</h3>
+                <p>Book haircuts, nails and tutoring, and order food and products from student businesses near you.</p>
+                <span className="btn btn-secondary">Create an account</span>
+              </div>
+            </Link>
+            <Link href="/start/setup" className="hx-join-card dark">
+              <div className="hx-join-photo">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={demoPhoto("fadefactory/1.jpg")} alt="A barber at work" loading="lazy" />
+              </div>
+              <div className="hx-join-copy">
+                <h3>List your business</h3>
+                <p>Take bookings and orders, get your own website and get paid to your bank. Set up in about five minutes.</p>
+                <span className="btn btn-inverse">List your business free</span>
+              </div>
+            </Link>
+          </div>
         </section>
 
         <section className="wide hx-block hx-faq-wrap" aria-labelledby="faq">

@@ -365,9 +365,20 @@ ol.mk-steps { margin: 0; padding: 0; }
 .pk-note { margin-top: 8px !important; font-size: 12px; color: var(--ink3); }
 @media (max-width: 960px) { .hx-packages { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 560px) { .hx-packages { grid-template-columns: 1fr; } }
-.hx-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 0; padding: 0; }
-.hx-steps > li { list-style: none; background: var(--surface); border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 10px; }
-@media (max-width: 760px) { .hx-steps { grid-template-columns: 1fr; } }
+/* Two ways in: sign up to book, or list a business. */
+.hx-join { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.hx-join-card { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 24px; overflow: hidden; background: var(--white); color: var(--ink); transition: border-color var(--fast) var(--ease); }
+.hx-join-card:hover { border-color: var(--ink); }
+.hx-join-card.dark { background: var(--ink); color: #fff; border-color: var(--ink); }
+.hx-join-photo { aspect-ratio: 16 / 9; overflow: hidden; background: var(--surface); }
+.hx-join-photo img { width: 100%; height: 100%; object-fit: cover; transition: transform 600ms var(--ease); }
+.hx-join-card:hover .hx-join-photo img { transform: scale(1.03); }
+.hx-join-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 28px; }
+.hx-join-copy h3 { margin: 0; font-size: clamp(24px, 2.2vw, 30px); font-weight: 600; letter-spacing: -0.02em; }
+.hx-join-copy p { margin: 0 0 8px; font-size: 16px; line-height: 1.5; color: var(--ink2); max-width: 44ch; }
+.hx-join-card.dark .hx-join-copy p { color: rgba(255,255,255,0.7); }
+@media (max-width: 760px) { .hx-join { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .hx-join-photo img { transition: none; } }
 
 /* what a business gets: three photo cards, then the plain facts and one button */
 .hx-benefits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
