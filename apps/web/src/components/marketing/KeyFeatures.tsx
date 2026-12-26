@@ -1,17 +1,31 @@
+"use client";
+
 import Link from "next/link";
+import { useRef } from "react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { demoPhoto } from "@/lib/photos";
 
 /**
- * Everything a business gets, laid out like a services list: each tile is a picture, a title, one line and a link.
- * The three Pro features come first and larger, with the feature shown working on the picture.
+ * Everything a business gets, as one row of tall cards you swipe through.
+ * Each card has a title, one line and a button at the top. Photo cards are shaded from the top so the words read;
+ * the plain cards show the feature itself rising from the bottom.
  */
-const PRO = [
+type Card = {
+  title: string;
+  line: string;
+  cta: [string, string];
+  tone: "photo" | "dark" | "light";
+  photo?: string;
+  ui?: React.ReactNode;
+};
+
+const CARDS: Card[] = [
   {
-    id: "phone",
     title: "Phone agent",
-    line: "Answers your calls, checks your calendar and books customers in.",
-    photo: "fadefactory/cover.jpg",
-    panel: (
+    line: "Answers your calls and books customers in.",
+    cta: ["Get a number", "/pricing"],
+    tone: "dark",
+    ui: (
       <>
         <p className="kf-label">Call from 07700 900481</p>
         <p className="kf-say them">Can I get a skin fade on Saturday?</p>
@@ -21,12 +35,13 @@ const PRO = [
       </>
     ),
   },
+  { title: "Your own website", line: "Ten designs, live today.", cta: ["See the designs", "#websites"], tone: "photo", photo: "ivyhair/2.jpg" },
   {
-    id: "whatsapp",
     title: "WhatsApp agent",
-    line: "Your bookings, stock and calendar in one chat. Ask it anything.",
-    photo: "sugarrushbakes/cover.jpg",
-    panel: (
+    line: "Your bookings, stock and calendar in one chat.",
+    cta: ["Try it", "/pricing"],
+    tone: "light",
+    ui: (
       <>
         <p className="kf-label">Kerbstall agent · WhatsApp</p>
         <p className="kf-msg me">What&apos;s booked tomorrow?</p>
@@ -36,12 +51,13 @@ const PRO = [
       </>
     ),
   },
+  { title: "Bookings and deposits", line: "Customers pick a time and pay to hold it.", cta: ["Start taking bookings", "/start/setup"], tone: "photo", photo: "fadefactory/cover.jpg" },
   {
-    id: "analytics",
     title: "Analytics",
     line: "Run your business on real data, not vibes.",
-    photo: "prepbydami/2.jpg",
-    panel: (
+    cta: ["See your numbers", "/pricing"],
+    tone: "dark",
+    ui: (
       <>
         <p className="kf-label">This week</p>
         <p className="kf-big num">£642 <span>up 18%</span></p>
@@ -51,51 +67,48 @@ const PRO = [
           ))}
         </div>
         <p className="kf-row"><span>Busiest day</span><span>Friday</span></p>
+        <p className="kf-row"><span>Best seller</span><span>Red velvet box</span></p>
       </>
     ),
   },
-];
-
-const ALL = [
-  { title: "Your own website", line: "Ten designs, your words and photos, live today.", photo: "/marketing/site-sharplines.jpg?v=3", local: true, link: ["See the designs", "#websites"] },
-  { title: "Bookings and deposits", line: "Customers pick a free time and pay to hold it.", photo: "ivyhair/1.jpg", link: ["Set up free", "/start/setup"] },
-  { title: "Paid to your bank", line: "Card and Pay by Bank, straight to your account.", photo: "fadefactory/2.jpg", link: ["Set up free", "/start/setup"] },
-  { title: "Shop and food orders", line: "Products with stock, weekly menus and collection times.", photo: "prepbydami/1.jpg", link: ["Set up free", "/start/setup"] },
-  { title: "Packages and memberships", line: "Sell sessions in blocks, bundles, extras and monthly plans.", photo: "topmarkstutoring/2.jpg", link: ["See packages", "#packages"] },
-  { title: "Clients and messages", line: "Every customer, their visits and every message in one place.", photo: "topmarkstutoring/1.jpg", link: ["Set up free", "/start/setup"] },
-  { title: "Verified and reviewed", line: "A Verified badge and reviews only from real bookings.", photo: "theglowroom/1.jpg", link: ["Set up free", "/start/setup"] },
-  { title: "Found in search", line: "Students near you find your business on Kerbstall.", photo: "glosstheory/1.jpg", link: ["Set up free", "/start/setup"] },
+  { title: "Paid to your bank", line: "Card and Pay by Bank, straight to your account.", cta: ["Connect your bank", "/start/setup"], tone: "photo", photo: "fadefactory/2.jpg" },
+  { title: "Shop and food orders", line: "Products, weekly menus and collection times.", cta: ["Open your shop", "/start/setup"], tone: "photo", photo: "prepbydami/1.jpg" },
+  { title: "Packages and memberships", line: "Sessions in blocks, bundles and monthly plans.", cta: ["See packages", "#packages"], tone: "photo", photo: "liftlab/cover.jpg" },
+  { title: "Clients and messages", line: "Every customer and every message in one place.", cta: ["Set up free", "/start/setup"], tone: "photo", photo: "topmarkstutoring/cover.jpg" },
+  { title: "Verified and reviewed", line: "A Verified badge and reviews from real bookings.", cta: ["Get verified", "/start/setup"], tone: "photo", photo: "theglowroom/1.jpg" },
+  { title: "Found in search", line: "Students near you find you on Kerbstall.", cta: ["List your business", "/start/setup"], tone: "photo", photo: "glosstheory/cover.jpg" },
 ];
 
 export function KeyFeatures() {
+  const row = useRef<HTMLDivElement>(null);
+  // Moves the row by one card, for people using a mouse.
+  const step = (dir: 1 | -1) => {
+    const r = row.current;
+    const card = r?.querySelector<HTMLElement>(".sv-card");
+    if (r && card) r.scrollBy({ left: dir * (card.offsetWidth + 16), behavior: "smooth" });
+  };
+
   return (
     <>
-      <div className="sv-pro">
-        {PRO.map((p) => (
-          <Link key={p.id} id={p.id} href="/pricing" className="sv-tile">
-            <div className="sv-art big">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={demoPhoto(p.photo)} alt="" loading="lazy" />
-              <div className="kf-panel">{p.panel}</div>
+      <div className="sv" ref={row}>
+        {CARDS.map((c) => (
+          <article key={c.title} className={`sv-card ${c.tone}`}>
+            {c.photo && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img className="sv-photo" src={demoPhoto(c.photo)} alt="" loading="lazy" />
+            )}
+            <div className="sv-copy">
+              <h3>{c.title}</h3>
+              <p>{c.line}</p>
+              <Link href={c.cta[1]} className="sv-btn">{c.cta[0]}</Link>
             </div>
-            <h3 className="sv-title">{p.title} <span className="sv-pro-tag">Pro</span></h3>
-            <p className="sv-line">{p.line}</p>
-            <span className="sv-link">See Pro</span>
-          </Link>
+            {c.ui && <div className="sv-ui">{c.ui}</div>}
+          </article>
         ))}
       </div>
-      <div className="sv-all">
-        {ALL.map((t) => (
-          <Link key={t.title} href={t.link[1]} className="sv-tile">
-            <div className="sv-art">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={t.local ? t.photo : demoPhoto(t.photo)} alt="" loading="lazy" />
-            </div>
-            <h3 className="sv-title">{t.title}</h3>
-            <p className="sv-line">{t.line}</p>
-            <span className="sv-link">{t.link[0]}</span>
-          </Link>
-        ))}
+      <div className="sc-nav">
+        <button type="button" className="icon-btn" onClick={() => step(-1)} aria-label="Previous"><ArrowLeft size={18} strokeWidth={1.8} /></button>
+        <button type="button" className="icon-btn" onClick={() => step(1)} aria-label="Next"><ArrowRight size={18} strokeWidth={1.8} /></button>
       </div>
     </>
   );
