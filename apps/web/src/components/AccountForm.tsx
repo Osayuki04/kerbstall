@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { ApiError, oauthUrl, passwordProblem, unwrap, usernameProblem, type OAuthProvider } from "@plug/api-client";
 import { config } from "@/lib/config";
 import { useAuth } from "@/lib/auth";
@@ -47,6 +47,9 @@ export function AccountForm({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Until the page's scripts run, a submit would post the form as a plain page load and lose what was typed.
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -115,6 +118,7 @@ export function AccountForm({
   const signingIn = mode === "sign-in";
   return (
     <form className="stack gap-16" onSubmit={submit} noValidate data-testid="account-form">
+      <fieldset disabled={!ready} className="stack gap-16" style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>
       <div className="stack gap-8">
         <h2 className="title">{title ?? (signingIn ? "Sign in" : "Create your account")}</h2>
         {intro && <p className="body muted">{intro}</p>}
@@ -192,6 +196,7 @@ export function AccountForm({
           Forgot your password?
         </Link>
       )}
+      </fieldset>
     </form>
   );
 }
