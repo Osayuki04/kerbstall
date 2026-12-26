@@ -113,8 +113,14 @@ class SiteDocumentTest {
             Map.of("label", "Email me", "url", "mailto:hi@example.com")));
         assertThat(code(() -> SiteDocument.clean(withBlock("links", Map.of("items", List.of(Map.of("label", "x", "url", "javascript:alert(1)")))))))
             .isEqualTo("bad-link");
-        assertThat(code(() -> SiteDocument.clean(withBlock("links", Map.of("items", List.of(Map.of("label", "Shop", "url", "")))))))
+        assertThat(code(() -> SiteDocument.clean(withBlock("links", Map.of("items", List.of(Map.of("label", "x", "url", "data:text/html,hi")))))))
             .isEqualTo("bad-link");
+        // Half-typed links are left out rather than refused, because autosave runs while typing.
+        assertThat(propsOf(SiteDocument.clean(withBlock("links", Map.of("items", List.of(
+            Map.of("label", "Shop", "url", ""), Map.of("label", "Insta", "url", "insta")))))))
+            .doesNotContainKey("items");
+        assertThat(propsOf(SiteDocument.clean(withBlock("links", Map.of("items", List.of(Map.of("label", "Local", "url", "localhost:3000/x")))))))
+            .doesNotContainKey("items");
     }
 
     @Test

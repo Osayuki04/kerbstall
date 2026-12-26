@@ -4,7 +4,7 @@ import { useRef, useState, type DragEvent, type ReactNode } from "react";
 import { ArrowLeft, Copy, Eye, EyeOff, FileText, GripVertical, Home, ImagePlus, Lock, Plus, Trash2, Upload, X } from "lucide-react";
 import type { Schemas } from "@plug/api-client";
 import type { Block, SiteDoc } from "../SiteRenderer";
-import { styleOf } from "../SiteRenderer";
+import { styleOf, videoEmbed } from "../SiteRenderer";
 import {
   PAGE_PRESETS, addMedia, addPage, blocksOf, canAdd, moveBlock, movePage, removePage, setBlockStyle, setProp, slugProblem, slugify, updatePage,
   type PageRef, type PresetKey,
@@ -302,7 +302,7 @@ function FieldEditor({ field: f, block, photos, onChange, onUpload }: { field: F
       return (
         <div className="field">
           <span className="label-like">{f.label}</span>
-          <PhotoPicker value={value as string | undefined} photos={photos} onUpload={onUpload} onPick={onChange} />
+          <PhotoPicker value={value as string | undefined} photos={photos} onUpload={onUpload} onPick={onChange} auto={f.key !== "before" && f.key !== "after"} />
         </div>
       );
     case "faq": {
@@ -323,9 +323,102 @@ function FieldEditor({ field: f, block, photos, onChange, onUpload }: { field: F
         </div>
       );
     }
+    case "links":
+    case "prices": {
+      const links = f.kind === "links";
+      type Item = Record<string, string | undefined>;
+      const items = (Array.isArray(value) ? value : []) as Item[];
+      const put = (next: Item[]) => onChange(next.length ? next : undefined);
+      const set = (k: number, key: string, v: string) => put(items.map((x, j) => (j === k ? { ...x, [key]: v } : x)));
+      const noun = links ? "link" : "price";
+      return (
+        <div className="stack gap-12">
+          <span className="label-like">{f.label}</span>
+          {items.map((it, k) => (
+            <div key={k} className="stack gap-6 faq-edit">
+              {links ? (
+                <>
+                  <input className="input" aria-label={`Link ${k + 1} name`} placeholder="Name, like Instagram" maxLength={60} value={it.label ?? ""} onChange={(e) => set(k, "label", e.target.value)} />
+                  <input className="input" aria-label={`Link ${k + 1} address`} placeholder="instagram.com/yourname" maxLength={300} inputMode="url" value={it.url ?? ""} onChange={(e) => set(k, "url", e.target.value)} />
+                  {!!it.url?.trim() && !looksLikeAddress(it.url) && <span className="caption muted">Finish the address, like instagram.com/yourname</span>}
+                </>
+              ) : (
+                <>
+                  <div className="row gap-6">
+                    <input className="input" style={{ flex: 2 }} aria-label={`Price ${k + 1} name`} placeholder="What it is" maxLength={60} value={it.name ?? ""} onChange={(e) => set(k, "name", e.target.value)} />
+                    <input className="input" style={{ flex: 1 }} aria-label={`Price ${k + 1} amount`} placeholder="£20" maxLength={20} value={it.price ?? ""} onChange={(e) => set(k, "price", e.target.value)} />
+                  </div>
+                  <input className="input" aria-label={`Price ${k + 1} note`} placeholder="A note, if it helps" maxLength={160} value={it.note ?? ""} onChange={(e) => set(k, "note", e.target.value)} />
+                </>
+              )}
+              <div className="row gap-12">
+                <button className="link-btn small" onClick={() => put(items.filter((_, j) => j !== k))}>Remove</button>
+                {k > 0 && <button className="link-btn small" onClick={() => { const n = [...items]; [n[k - 1], n[k]] = [n[k]!, n[k - 1]!]; put(n); }}>Move up</button>}
+              </div>
+            </div>
+          ))}
+          {items.length < (f.max ?? 12) && (
+            <button className="btn btn-secondary btn-small" onClick={() => put([...items, links ? { label: "", url: "" } : { name: "", price: "" }])}>
+              <Plus size={15} strokeWidth={1.6} aria-hidden="true" /> Add a {noun}
+            </button>
+          )}
+        </div>
+      );
+    }
+    case "video":
+      return <VideoField id={id} label={f.label!} max={f.max} value={(value as string) ?? ""} onChange={onChange} />;
+    case "datetime": {
+      const iso = value as string | undefined;
+      // datetime-local wants local time without a zone; the document keeps an exact moment.
+      const local = iso ? toLocalInput(iso) : "";
+      return (
+        <div className="field">
+          <label htmlFor={id}>{f.label}</label>
+          <input id={id} className="input" type="datetime-local" value={local}
+            onChange={(e) => onChange(e.target.value ? new Date(e.target.value).toISOString() : undefined)} />
+          {iso && new Date(iso).getTime() < Date.now() && <span className="caption muted">This time has passed, so the site shows the line below instead.</span>}
+        </div>
+      );
+    }
     default:
       return null;
   }
+}
+
+/** A video link saves only once it is one the site can play, so autosave never trips over a half-pasted link. */
+function VideoField({ id, label, max, value, onChange }: { id: string; label: string; max?: number; value: string; onChange: (v: unknown) => void }) {
+  const [text, setText] = useState(value);
+  const ok = !text.trim() || !!videoEmbed(text.trim());
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      <input id={id} className="input" inputMode="url" maxLength={max} value={text} placeholder="Paste a YouTube, Vimeo or TikTok link"
+        aria-invalid={!ok || undefined} aria-describedby={`${id}-hint`}
+        onChange={(e) => {
+          setText(e.target.value);
+          const v = e.target.value.trim();
+          if (!v) onChange(undefined);
+          else if (videoEmbed(v)) onChange(v);
+        }} />
+      <span id={`${id}-hint`} className={`caption ${ok ? "faint" : "field-error"}`}>
+        {ok ? "Copy the link from the video's Share button." : "That isn't a YouTube, Vimeo or TikTok video link yet."}
+      </span>
+    </div>
+  );
+}
+
+function looksLikeAddress(raw: string) {
+  const s = raw.trim().toLowerCase();
+  if (s.startsWith("mailto:") || s.startsWith("tel:")) return true;
+  const host = s.replace(/^https?:\/\//, "").split(/[/?#]/)[0] ?? "";
+  return host.includes(".") && !host.endsWith(".") && !s.includes(" ");
+}
+
+function toLocalInput(iso: string) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
 /** Choose from the site's photos and the business's own, or upload a new one from this computer. */
@@ -385,24 +478,44 @@ export function DesignPanel({ doc, change, templates, onTemplate, templateBusy, 
 }) {
   const look = styleOf(doc);
   const setStyle = (key: keyof typeof look, v: string) => change({ ...doc, style: { ...look, [key]: v } });
+  const looks = templates.filter((t) => t.group !== "starter");
+  const starters = templates.filter((t) => t.group === "starter");
   return (
     <div className="stack gap-28">
       <section className="stack gap-12">
-        <h2 className="label-strong">Template</h2>
-        <p className="caption muted">A template sets the whole look. Your pages and words stay.</p>
+        <h2 className="label-strong">Look</h2>
+        <p className="caption muted">Changes the whole look. Your pages and words stay.</p>
         <div className="tpl-grid">
-          {templates.map((t) => (
+          {looks.map((t) => (
             <button key={t.key} className="tpl" aria-pressed={doc.template === t.key} onClick={() => doc.template !== t.key && onTemplate(t.key!, false)} disabled={templateBusy}>
-              <span className={`tpl-swatch tpl-${t.key}`} aria-hidden="true"><span /></span>
+              <TemplateSwatch t={t} />
               <strong>{t.name}</strong>
               <span className="caption muted">{t.description}</span>
             </button>
           ))}
         </div>
-        <button className="link-btn small" onClick={() => window.confirm("Start again from this template? Your pages, sections and their text are replaced. Your photos stay.") && onTemplate(doc.template ?? "studio", true)}>
-          Start again from this template
-        </button>
       </section>
+
+      {starters.length > 0 && (
+        <section className="stack gap-12">
+          <h2 className="label-strong">Start from a ready-made site</h2>
+          <p className="caption muted">Sections and words written for your kind of business, ready to type over. Your photos stay.</p>
+          <div className="tpl-grid">
+            {starters.map((t) => (
+              <button key={t.key} className="tpl" aria-pressed={doc.template === t.key} disabled={templateBusy}
+                onClick={() => window.confirm(`Start from ${t.name}? Your pages, sections and their words are replaced with the ${t.name} starter. Your photos stay, and you can undo this.`) && onTemplate(t.key!, true)}>
+                <TemplateSwatch t={t} />
+                <strong>{t.name}</strong>
+                <span className="caption muted">{t.description}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <button className="link-btn small" style={{ alignSelf: "flex-start" }} onClick={() => window.confirm("Start again from this template? Your pages, sections and their text are replaced. Your photos stay.") && onTemplate(doc.template ?? "studio", true)}>
+        Start again from this template
+      </button>
 
       <section className="stack gap-12">
         <h2 className="label-strong">Font</h2>
@@ -451,6 +564,20 @@ export function DesignPanel({ doc, change, templates, onTemplate, templateBusy, 
         <Segmented label="Buttons" options={styleOptions.buttons ?? ["solid", "outline"]} value={look.buttons} names={{ solid: "Filled", outline: "Outline" }} onChange={(v) => setStyle("buttons", v)} />
       </section>
     </div>
+  );
+}
+
+/** A small preview of a template drawn from its own style: its background, its type and its corners. */
+function TemplateSwatch({ t }: { t: Schemas["SiteDocumentTemplate"] }) {
+  const st = t.style ?? {};
+  const pal = PALETTES[st.palette ?? "light"] ?? PALETTES.light!;
+  const font = FONT_NAMES[st.font ?? "clean"] ?? FONT_NAMES.clean!;
+  const radius = st.corners === "square" ? 1 : st.corners === "round" ? 999 : 4;
+  return (
+    <span className="tpl-swatch" aria-hidden="true" style={{ background: pal.bg, color: pal.ink, boxShadow: "inset 0 0 0 1px rgba(0,0,0,0.06)" }}>
+      <span className="tpl-swatch-type" style={{ fontFamily: font.family }}>Aa</span>
+      <span className="tpl-swatch-btn" style={{ borderRadius: radius, ...(st.buttons === "outline" ? { background: "transparent", boxShadow: `inset 0 0 0 1.5px ${pal.ink}` } : { background: pal.ink }) }} />
+    </span>
   );
 }
 

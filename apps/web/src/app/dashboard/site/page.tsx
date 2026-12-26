@@ -9,15 +9,17 @@ import { when } from "@/lib/format";
 import { useBusiness } from "@/components/dashboard/BusinessContext";
 import { PageTitle } from "@/components/dashboard/Shell";
 import { Builder } from "@/components/site/Builder";
+import { SiteMessages, useSiteMessages } from "@/components/site/SiteMessages";
 import { Empty, ErrorState, ListSkeleton } from "@/components/ui";
 
 type Site = Schemas["SiteServiceSiteView"];
-type Tab = "design" | "settings" | "share";
+type Tab = "design" | "messages" | "settings" | "share";
 
 export default function SitePage() {
   const { api } = useAuth();
   const { business } = useBusiness();
   const [tab, setTab] = useState<Tab>("design");
+  const inbox = useSiteMessages();
   const q = useQuery({ queryKey: ["site", business.id], queryFn: () => unwrap(api.GET("/v1/business/{businessId}/site", { params: { path: { businessId: business.id! } } })) });
   if (q.isLoading) return <ListSkeleton />;
   if (q.isError || !q.data) return <ErrorState retry={() => q.refetch()} />;
@@ -28,15 +30,17 @@ export default function SitePage() {
         title="Your site"
         action={
           <div className="segmented" role="tablist" aria-label="Site">
-            {(["design", "settings", "share"] as const).map((t) => (
+            {(["design", "messages", "settings", "share"] as const).map((t) => (
               <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? "on" : ""} onClick={() => setTab(t)}>
-                {t === "design" ? "Design" : t === "settings" ? "Settings" : "Share"}
+                {t === "design" ? "Design" : t === "messages" ? "Messages" : t === "settings" ? "Settings" : "Share"}
+                {t === "messages" && !!inbox.data?.unread && <span className="tab-count" aria-label={`${inbox.data.unread} unread`}>{inbox.data.unread}</span>}
               </button>
             ))}
           </div>
         }
       />
       {tab === "design" && <Builder key={s.businessId} site={s} />}
+      {tab === "messages" && <div style={{ maxWidth: 860 }}><SiteMessages /></div>}
       {tab === "settings" && (
         <div className="stack gap-32" style={{ maxWidth: 760 }}>
           <Settings site={s} />
@@ -67,7 +71,7 @@ function Settings({ site }: { site: Site }) {
       </label>
       <label className="row gap-8 body">
         <input type="checkbox" checked={!!site.showPoweredBy} disabled={!site.pro} onChange={(e) => save.mutate({ showPoweredBy: e.target.checked })} />
-        Show &quot;Powered by plug&quot; {site.pro ? "" : "(Pro can hide it)"}
+        Show &quot;Powered by Kerbstall&quot; {site.pro ? "" : "(Pro can hide it)"}
       </label>
       {error && <p className="field-error" role="alert">{error}</p>}
     </section>

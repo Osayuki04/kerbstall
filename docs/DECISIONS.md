@@ -201,3 +201,19 @@ reorder, undo and redo. Photos upload from the computer into a site photo librar
 - **Section ids are unique across the whole site**, because they are anchors on the live page and keys in the editor.
 - **Choosing a template brings its look** (font, palette, corners) but keeps pages, sections, words and photos.
   "Start again" replaces pages and sections and keeps photos.
+
+## Site builder pass 2: new sections, student starters and site forms (2026-12-26)
+
+- New sections: links, price list, video (YouTube, Vimeo, TikTok), before and after, countdown, contact form, email sign-up.
+- Templates come in two groups. Looks (Studio, Editorial, Evening, Market) change the style and keep your words. Starters
+  (twelve, for braiders, lash techs, tutors, bakers, resellers and others) bring sections and words to type over. Prices
+  and questions in starters are examples; reviews, services and photos still come from the business, so nothing is faked.
+- The business record keeps one of the four base looks (`theme`), because its column and older readers only know those.
+  Each starter names the look it builds on.
+- Contact forms and sign-ups go to a new `site_message` table, not the WhatsApp-style inbox, because a web visitor may
+  give only an email. A form only accepts posts while its section is live on that page. Posts are rate limited per
+  visitor, carry a hidden field for bots, and are allowed from any origin (no credentials) so custom domains work.
+  Posting through the web server instead would make every visitor share one address and one rate limit.
+- Half-typed links and video links are not errors: autosave runs while typing, so the API leaves incomplete links out and
+  the editor only saves a video link once it can play. Unsafe schemes (javascript:, data:) are still refused.
+- Starters are picked on the web for now; the phone app lists only the four looks until mobile builder parity (pass 3).

@@ -110,6 +110,16 @@ public class SecurityConfig {
         c.setExposedHeaders(List.of("ETag", "X-Correlation-Id", "Retry-After"));
         c.setMaxAge(3600L);
         UrlBasedCorsConfigurationSource src = new UrlBasedCorsConfigurationSource();
+        // Site forms are sent from the business's own pages, which may be on a custom domain. The path takes no
+        // credentials and is rate limited per visitor, so any origin may post to it. Registered first: first match wins.
+        CorsConfiguration forms = new CorsConfiguration();
+        forms.setAllowedOriginPatterns(List.of("*"));
+        forms.setAllowedMethods(List.of("POST", "OPTIONS"));
+        forms.setAllowedHeaders(List.of("Content-Type"));
+        forms.setExposedHeaders(List.of("Retry-After"));
+        forms.setAllowCredentials(false);
+        forms.setMaxAge(3600L);
+        src.registerCorsConfiguration("/v1/sites/*/messages", forms);
         src.registerCorsConfiguration("/**", c);
         return src;
     }

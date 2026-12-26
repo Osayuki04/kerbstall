@@ -358,8 +358,8 @@ public final class SiteDocument {
                     List<Map<String, String>> items = list(v, f, "links", (m) -> {
                         String label = str(m.get("label")), url = linkUrl(str(m.get("url")));
                         if (label.length() > 60) throw ApiException.badRequest("too-long", "Keep link names under 60 characters");
-                        if (label.isEmpty() && url.isEmpty()) return null;
-                        if (url.isEmpty()) throw ApiException.badRequest("bad-link", "Add a web address for " + label);
+                        // Half-typed links (autosave runs while typing) are left out until they are complete.
+                        if (url.isEmpty()) return null;
                         return new LinkedHashMap<>(Map.of("label", label.isEmpty() ? url : label, "url", url));
                     });
                     if (!items.isEmpty()) out.put(f.key(), items);
@@ -404,14 +404,19 @@ public final class SiteDocument {
 
     private static String str(Object o) { return o == null ? "" : String.valueOf(o).strip(); }
 
-    /** A link button's address: web addresses, email and phone links. "instagram.com/me" gains https://. */
+    /**
+     * A link button's address: web addresses, email and phone links. "instagram.com/me" gains https://. Anything else
+     * with a scheme (javascript:, data:) is refused; an address that is not complete yet comes back empty.
+     */
     static String linkUrl(String s) {
-        if (s.isEmpty()) return s;
+        if (s.isEmpty() || s.length() > 300) return s.isEmpty() ? s : bad();
         String lower = s.toLowerCase(Locale.ROOT);
-        if (lower.startsWith("mailto:") || lower.startsWith("tel:")) return s.length() <= 300 ? s : bad();
-        if (!lower.contains("://")) s = "https://" + s;
-        else if (!lower.startsWith("https://") && !lower.startsWith("http://")) return bad();
-        if (s.length() > 300 || s.contains(" ") || !s.substring(s.indexOf("://") + 3).contains(".")) return bad();
+        if (lower.startsWith("mailto:") || lower.startsWith("tel:")) return s;
+        if (lower.matches("^[a-z][a-z0-9+.-]*:(?!\\d).*") && !lower.startsWith("https://") && !lower.startsWith("http://")) return bad();
+        if (!lower.startsWith("https://") && !lower.startsWith("http://")) s = "https://" + s;
+        String rest = s.substring(s.indexOf("://") + 3);
+        String host = rest.split("[/?#]", 2)[0];
+        if (s.contains(" ") || !host.contains(".") || host.endsWith(".")) return "";
         return s;
     }
 

@@ -14,7 +14,7 @@ public interface SiteMessageRepository extends JpaRepository<SiteMessage, UUID> 
     @Query("select m from SiteMessage m where m.businessId = ?1 and m.kind = 'signup' and lower(m.email) = lower(?2)")
     Optional<SiteMessage> findSignup(UUID businessId, String email);
 
-    long countByBusinessIdAndReadAtIsNull(UUID businessId);
+    long countByBusinessIdAndKindAndReadAtIsNull(UUID businessId, String kind);
 
     long countByBusinessIdAndKind(UUID businessId, String kind);
 }

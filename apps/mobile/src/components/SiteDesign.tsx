@@ -58,7 +58,7 @@ export function useSiteAction() {
   });
 }
 
-/** Template cards, brand colour and the "Powered by plug" switch (B18, B43). */
+/** Template cards, brand colour and the "Powered by Kerbstall" switch (B18, B43). */
 export function SiteDesign({ site }: { site: Site }) {
   const save = useSaveSite();
   const draft = useSaveDraft();
@@ -70,7 +70,8 @@ export function SiteDesign({ site }: { site: Site }) {
     <View style={{ gap: 14 }}>
       <T v="smallStrong">Template</T>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }} accessibilityRole="radiogroup">
-        {(site.templates ?? []).map((t) => {
+        {/* Starters (words and sections for one kind of business) are chosen on the web builder for now. */}
+        {(site.templates ?? []).filter((t) => t.group !== "starter").map((t) => {
           const on = doc.template === t.key;
           const look = LOOK[t.key ?? ""] ?? LOOK.studio!;
           return (
@@ -102,7 +103,7 @@ export function SiteDesign({ site }: { site: Site }) {
           </View>
         </View>
         <View>
-          <Toggle label={'Show "Powered by plug"'} sub={site.pro ? undefined : "Removing it is part of Kerbstall Pro"} value={site.showPoweredBy !== false} disabled={!site.pro} onChange={(v) => save.mutate({ showPoweredBy: v })} />
+          <Toggle label={'Show "Powered by Kerbstall"'} sub={site.pro ? undefined : "Removing it is part of Kerbstall Pro"} value={site.showPoweredBy !== false} disabled={!site.pro} onChange={(v) => save.mutate({ showPoweredBy: v })} />
           {!site.pro && <Pressable accessibilityRole="link" onPress={() => router.push("/(business)/plan")} style={{ paddingBottom: 10 }}><Badge label="Pro" kind="solid" /></Pressable>}
         </View>
       </List>

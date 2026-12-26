@@ -272,12 +272,19 @@ a.list-row:hover, button.list-row:hover { opacity: 0.72; }
 .tpl[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 .tpl strong { font-size: 14px; }
 .tpl-swatch { width: 100%; height: 44px; border-radius: 6px; margin-bottom: 4px; display: flex; align-items: flex-end; padding: 7px; background: var(--surface); }
-.tpl-swatch span { width: 55%; height: 8px; border-radius: 2px; background: var(--ink); }
-.tpl-editorial { background: #FBFBF9; box-shadow: inset 0 0 0 1px var(--line); }
-.tpl-editorial span { height: 14px; width: 70%; border-radius: 0; }
-.tpl-evening { background: #0B0B0B; }
-.tpl-evening span { background: #F4F4F3; }
-.tpl-market span { height: 14px; border-radius: 99px; width: 40%; }
+.tpl-swatch { justify-content: space-between; align-items: center; padding: 0 10px; }
+.tpl-swatch-type { font-size: 20px; line-height: 1; font-weight: 600; letter-spacing: -0.02em; }
+.tpl-swatch-btn { width: 34px; height: 12px; }
+.tab-count { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; margin-left: 6px; border-radius: 999px; background: var(--ink); color: var(--white); font-size: 11px; font-weight: 600; }
+.site-messages { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
+.site-message { position: relative; border-bottom: 1px solid var(--line); }
+.site-message-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; width: 100%; padding: 16px 44px 16px 4px; background: none; border: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.site-message-head:hover { background: var(--surface); }
+.site-message.unread strong { font-weight: 700; }
+.site-message-body { padding: 0 4px 18px; }
+.site-message-remove { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); }
+.site-message .dot { width: 8px; height: 8px; border-radius: 999px; background: var(--ink); display: inline-block; }
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; max-width: 56ch; }
 .swatch { width: 32px; height: 32px; border-radius: 50%; border: 0; cursor: pointer; box-shadow: 0 0 0 1px var(--line-strong); position: relative; }
 .swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--white), 0 0 0 4px var(--ink); }
 .swatch-custom { background: conic-gradient(#9A4F32, #8A6418, #2F4A2A, #1F4E63, #5B2A4E, #9A4F32); overflow: hidden; }

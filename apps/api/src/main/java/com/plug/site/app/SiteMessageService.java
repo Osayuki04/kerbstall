@@ -27,6 +27,7 @@ public class SiteMessageService {
     public record MessageView(UUID id, String kind, String name, String email, String phone, String message, String page,
                               Instant createdAt, boolean read) {}
 
+    /** unread counts messages from the contact form; sign-ups have nothing to read. */
     public record Inbox(long unread, long contacts, long signups, List<MessageView> messages) {}
 
     private final SiteService sites;
@@ -73,7 +74,7 @@ public class SiteMessageService {
         List<MessageView> list = messages.findTop200ByBusinessIdOrderByCreatedAtDesc(businessId).stream()
             .map(m -> new MessageView(m.id, m.kind, m.name, m.email, m.phone, m.message, m.page, m.createdAt, m.readAt != null))
             .toList();
-        return new Inbox(messages.countByBusinessIdAndReadAtIsNull(businessId), messages.countByBusinessIdAndKind(businessId, "contact"),
+        return new Inbox(messages.countByBusinessIdAndKindAndReadAtIsNull(businessId, "contact"), messages.countByBusinessIdAndKind(businessId, "contact"),
             messages.countByBusinessIdAndKind(businessId, "signup"), list);
     }
 

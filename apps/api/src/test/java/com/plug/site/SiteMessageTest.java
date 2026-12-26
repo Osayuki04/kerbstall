@@ -84,12 +84,12 @@ class SiteMessageTest extends IntegrationTest {
         var inbox = messages.inbox(id);
         assertThat(inbox.contacts()).isEqualTo(1);
         assertThat(inbox.signups()).isEqualTo(1);
-        assertThat(inbox.unread()).isEqualTo(2);
+        assertThat(inbox.unread()).isEqualTo(1);
         var contact = inbox.messages().stream().filter(m -> m.kind().equals("contact")).findFirst().orElseThrow();
         assertThat(contact.name()).isEqualTo("Ade");
         assertThat(contact.page()).isEqualTo("contact");
 
-        assertThat(messages.markRead(id, contact.id(), true).unread()).isEqualTo(1);
+        assertThat(messages.markRead(id, contact.id(), true).unread()).isZero();
         assertThat(messages.delete(id, contact.id()).contacts()).isZero();
         // Another business cannot touch these.
         UUID other = fx.liveBusiness("service").businessId();

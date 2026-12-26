@@ -51,6 +51,11 @@ const EMPTY_NOTES: Record<string, string> = {
   location: "Your area and opening hours show here.",
   faq: "Add questions and answers in the panel.",
   text: "Click to add a title and some text.",
+  links: "Add your links in the panel: socials, playlists, anything.",
+  pricing: "Add prices in the panel.",
+  video: "Paste a YouTube, Vimeo or TikTok link in the panel.",
+  beforeafter: "Choose a before photo and an after photo in the panel.",
+  countdown: "Pick the date and time to count down to in the panel.",
 };
 
 /**
@@ -235,7 +240,15 @@ export function Builder({ site }: { site: Site }) {
   const select = (id: string | null, scroll = false) => {
     setSelected(id);
     if (id) setTab("sections");
-    if (id && scroll) requestAnimationFrame(() => frame.current?.querySelector(`[data-block="${CSS.escape(id)}"]`)?.scrollIntoView({ block: "center", behavior: "smooth" }));
+    if (id && scroll) requestAnimationFrame(() => {
+      // Scroll the canvas only. scrollIntoView would also scroll the dashboard page, sliding the panel away.
+      const f = frame.current;
+      const el = f?.querySelector<HTMLElement>(`[data-block="${CSS.escape(id)}"]`);
+      if (!f || !el) return;
+      const box = el.getBoundingClientRect();
+      const top = box.top - f.getBoundingClientRect().top + f.scrollTop - Math.max(0, (f.clientHeight - box.height) / 2);
+      f.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+    });
   };
 
   const openPage = (p: PageRef) => {

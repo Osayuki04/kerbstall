@@ -1,8 +1,9 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
-import { BadgeCheck, Clock, Instagram, MapPin, Menu, Star } from "lucide-react";
+import { ArrowUpRight, BadgeCheck, Clock, Instagram, MapPin, Menu, Star } from "lucide-react";
 import type { Schemas } from "@plug/api-client";
 import { duration, money, time } from "@/lib/format";
+import { BeforeAfter, Countdown, SiteForm } from "./SiteBlocks";
 
 /**
  * Draws a business's site from its document: the live site at /{slug}, its pages at /{slug}/{page} and the builder's
@@ -53,6 +54,8 @@ type Ctx = {
   cta: { href: string; label: string } | null;
   tz: string;
   edit?: EditApi;
+  /** The page being drawn, so a form knows where it was sent from. */
+  page?: string | null;
 };
 
 export function withRef(path: string, ref?: string) {
@@ -157,7 +160,7 @@ export function mainAction(p: Profile, slug: string, ref?: string) {
   return { href: withRef(all.length === 1 ? `/${slug}/book/${all[0].id}` : `/${slug}#services`, ref), label: "Book now" };
 }
 
-const NAV: Record<string, string> = { services: "Services", drops: "Menu", shop: "Shop", gallery: "Gallery", reviews: "Reviews", about: "About", location: "Find us", faq: "Questions" };
+const NAV: Record<string, string> = { services: "Services", drops: "Menu", shop: "Shop", gallery: "Gallery", reviews: "Reviews", about: "About", location: "Find us", faq: "Questions", pricing: "Prices", contact: "Contact" };
 
 export function SiteRenderer({ profile: p, doc, slug, page = null, refParam, showPoweredBy, preview = false, edit }: {
   profile: Profile;
@@ -170,7 +173,7 @@ export function SiteRenderer({ profile: p, doc, slug, page = null, refParam, sho
   preview?: boolean;
   edit?: EditApi;
 }) {
-  const ctx: Ctx = { p, slug, ref: refParam, cta: mainAction(p, slug, refParam), tz: "Europe/London", edit };
+  const ctx: Ctx = { p, slug, ref: refParam, cta: mainAction(p, slug, refParam), tz: "Europe/London", edit, page };
   const look = styleOf(doc);
   const blocks = (pageBlocks(doc, page) ?? []).filter((b) => edit || b.enabled !== false);
   const menuPages = (doc.pages ?? []).filter((x) => x.inNav && x.slug);
@@ -286,6 +289,10 @@ export function hasContent(b: Block, p: Profile) {
     case "location": return !!(p.place || p.hours?.length);
     case "faq": return Array.isArray(b.props?.items) && (b.props.items as unknown[]).length > 0;
     case "text": return !!(str(b.props?.title) || str(b.props?.body));
+    case "links": case "pricing": return Array.isArray(b.props?.items) && (b.props.items as unknown[]).length > 0;
+    case "video": return !!videoEmbed(str(b.props?.url));
+    case "beforeafter": return !!(str(b.props?.before) && str(b.props?.after));
+    case "countdown": return !!str(b.props?.until);
     default: return true;
   }
 }
@@ -508,9 +515,122 @@ function BlockView({ b, ctx }: { b: Block; ctx: Ctx }) {
           </div>
         </section>
       );
+    case "links":
+      return (
+        <Section b={b} ctx={ctx} fallback="Links" intro={false}>
+          <ul className="s-links-list">
+            {(props.items as { label?: string; url?: string }[]).map((it, i) => (
+              <li key={i}>
+                <a href={linkHref(it.url)} target={/^(mailto|tel):/i.test(it.url ?? "") ? undefined : "_blank"} rel="noreferrer" className="s-link-btn">
+                  <span>{it.label}</span>
+                  <ArrowUpRight size={18} strokeWidth={1.6} aria-hidden="true" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      );
+    case "pricing":
+      return (
+        <Section b={b} ctx={ctx} fallback="Prices">
+          <ul className="s-prices">
+            {(props.items as { name?: string; price?: string; note?: string }[]).map((it, i) => (
+              <li key={i} className="s-price">
+                <div className="stack gap-2">
+                  <strong>{it.name}</strong>
+                  {it.note && <span className="s-price-note">{it.note}</span>}
+                </div>
+                <span className="s-price-amount">{it.price}</span>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      );
+    case "video": {
+      const v = videoEmbed(str(props.url))!;
+      return (
+        <Section b={b} ctx={ctx} fallback="Watch" intro={false}>
+          <div className={`s-video ${v.tall ? "s-video-tall" : ""}`}>
+            <iframe src={v.src} title={str(props.title) ?? `Video from ${p.name}`} loading="lazy"
+              allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
+          </div>
+          {(str(props.body) || ctx.edit) && <Txt ctx={ctx} b={b} k="body" value={str(props.body)} placeholder="Add a caption" as="p" className="s-caption" multiline />}
+        </Section>
+      );
+    }
+    case "beforeafter":
+      return (
+        <Section b={b} ctx={ctx} fallback="Before and after" intro={false}>
+          <BeforeAfter before={str(props.before)!} after={str(props.after)!} label={str(props.caption) ?? str(props.title) ?? "Before and after"} />
+          {(str(props.caption) || ctx.edit) && <Txt ctx={ctx} b={b} k="caption" value={str(props.caption)} placeholder="Add a caption" as="p" className="s-caption" />}
+        </Section>
+      );
+    case "countdown":
+      return (
+        <section id={b.id} className={`s-band s-countdown ${look.className}`} style={look.style} aria-labelledby={`${b.id}-h`}>
+          <div className="s-wrap s-count-inner">
+            <span id={`${b.id}-h`} className="s-h2-wrap"><Txt ctx={ctx} b={b} k="title" value={str(props.title)} fallback="Coming soon" as="h2" className="s-h2" /></span>
+            {(str(props.body) || ctx.edit) && <Txt ctx={ctx} b={b} k="body" value={str(props.body)} placeholder="Add a line of text" as="p" multiline />}
+            <Countdown until={str(props.until)!} doneText={str(props.doneText) ?? "It's here"} />
+          </div>
+        </section>
+      );
+    case "contact":
+      return (
+        <Section b={b} ctx={ctx} fallback={`Message ${p.name}`}>
+          <SiteForm kind="contact" slug={slug} page={ctx.page} button={str(props.buttonLabel) ?? "Send"} preview={!!ctx.edit} />
+        </Section>
+      );
+    case "signup":
+      return (
+        <section id={b.id} className={`s-band s-signup ${look.className}`} style={look.style} aria-labelledby={`${b.id}-h`}>
+          <div className="s-wrap s-signup-inner">
+            <div className="stack gap-8">
+              <span id={`${b.id}-h`} className="s-h2-wrap"><Txt ctx={ctx} b={b} k="title" value={str(props.title)} fallback="Stay in the loop" as="h2" className="s-h2" /></span>
+              {(str(props.body) || ctx.edit) && <Txt ctx={ctx} b={b} k="body" value={str(props.body)} placeholder="Say what people will get" as="p" multiline />}
+            </div>
+            <SiteForm kind="signup" slug={slug} page={ctx.page} button={str(props.buttonLabel) ?? "Sign up"} preview={!!ctx.edit} light />
+          </div>
+        </section>
+      );
     default:
       return null;
   }
+}
+
+/** A link button's address as the API stores it: "instagram.com/me" becomes https://instagram.com/me. Matches SiteDocument.linkUrl. */
+export function linkHref(raw?: string) {
+  const s = (raw ?? "").trim();
+  if (/^(https?:\/\/|mailto:|tel:)/i.test(s)) return s;
+  if (/^[a-z][a-z0-9+.-]*:(?!\d)/i.test(s)) return undefined;
+  return s ? `https://${s}` : undefined;
+}
+
+/** Where a YouTube, Vimeo or TikTok link plays inside the page. Null for anything else. Matches SiteDocument.VIDEO. */
+export function videoEmbed(url?: string | null): { src: string; tall: boolean } | null {
+  if (!url) return null;
+  let u: URL;
+  try { u = new URL(url); } catch { return null; }
+  if (u.protocol !== "https:") return null;
+  const host = u.hostname.replace(/^(www|m)\./, "");
+  const id = (s?: string | null) => (s && /^[\w-]{6,20}$/.test(s) ? s : null);
+  if (host === "youtube.com") {
+    const yt = u.pathname === "/watch" ? id(u.searchParams.get("v")) : id(u.pathname.match(/^\/(?:shorts|embed)\/([\w-]+)/)?.[1]);
+    return yt ? { src: `https://www.youtube-nocookie.com/embed/${yt}`, tall: u.pathname.startsWith("/shorts") } : null;
+  }
+  if (host === "youtu.be") {
+    const yt = id(u.pathname.slice(1).split("/")[0]);
+    return yt ? { src: `https://www.youtube-nocookie.com/embed/${yt}`, tall: false } : null;
+  }
+  if (host === "vimeo.com") {
+    const v = u.pathname.match(/^\/(\d{5,12})/)?.[1];
+    return v ? { src: `https://player.vimeo.com/video/${v}`, tall: false } : null;
+  }
+  if (host === "tiktok.com") {
+    const t = u.pathname.match(/^\/@[\w.]{1,30}\/video\/(\d{8,25})/)?.[1];
+    return t ? { src: `https://www.tiktok.com/embed/v2/${t}`, tall: true } : null;
+  }
+  return null;
 }
 
 function Hero({ b, ctx }: { b: Block; ctx: Ctx }) {
