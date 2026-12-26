@@ -4,7 +4,7 @@ import { ArrowRight, Search } from "lucide-react";
 import { MarketingFooter } from "@/components/marketing/MarketingFooter";
 import { MarketingHeader } from "@/components/marketing/MarketingHeader";
 import { PhotoRail } from "@/components/marketing/PhotoRail";
-import { BusinessCard } from "@/components/explore/BusinessCard";
+import { TopRated } from "@/components/marketing/TopRated";
 import { demoPhoto } from "@/lib/photos";
 import { publicApi, unwrap } from "@/lib/server-api";
 
@@ -44,16 +44,6 @@ const CATEGORIES = [
   { key: "photography", label: "Photography", note: "Graduation and portraits", photo: "framebytobi/2.jpg" },
 ];
 
-const QUICK = [
-  ["", "All"],
-  ["hair", "Hair"],
-  ["barber", "Barbers"],
-  ["nails", "Nails"],
-  ["tutoring", "Tutoring"],
-  ["meal_prep", "Meal prep"],
-  ["cakes", "Cakes"],
-  ["clothing", "Clothing"],
-];
 
 const BENEFITS = [
   { title: "Get booked while you are in lectures", body: "Customers pick a time you are free and pay a deposit upfront. You get a notification, not a long DM thread.", img: demoPhoto("fadefactory/2.jpg") },
@@ -126,12 +116,7 @@ export default async function Home() {
               </div>
               <Link href="/explore" className="btn btn-secondary">See all businesses</Link>
             </div>
-            <nav className="hx-chips" aria-label="Browse by category">
-              {QUICK.map(([key, label]) => (
-                <Link key={label} href={key ? `/explore?category=${key}` : "/explore"} className="hx-chip">{label}</Link>
-              ))}
-            </nav>
-            <div className="cards">{top.slice(0, 8).map((b) => <BusinessCard key={b.id} b={b} />)}</div>
+            <TopRated businesses={top.slice(0, 40)} />
           </section>
         ) : null}
 

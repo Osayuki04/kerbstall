@@ -184,10 +184,13 @@ ol.mk-steps { margin: 0; padding: 0; }
 @media (max-width: 760px) { .hx-rail-card { height: clamp(300px, calc(100svh - 420px), 560px); } }
 @keyframes hx-slide { to { transform: translateX(-50%); } }
 
-/* category shortcuts above the top rated list */
-.hx-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
-.hx-chip { height: 38px; padding: 0 16px; display: inline-flex; align-items: center; border: 1px solid var(--line-strong); border-radius: 999px; font-size: 14px; font-weight: 600; transition: border-color var(--fast) var(--ease), background var(--fast) var(--ease), color var(--fast) var(--ease); }
-.hx-chip:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+/* filters: underline tabs, no pills; the line slides to the chosen tab */
+.ut { position: relative; display: flex; gap: 28px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; scrollbar-width: none; }
+.ut-tab { flex: none; background: none; border: 0; padding: 0 0 14px; font: inherit; font-size: 15px; font-weight: 600; color: var(--ink3); cursor: pointer; white-space: nowrap; transition: color var(--fast) var(--ease); }
+.ut-tab:hover { color: var(--ink2); }
+.ut-tab[aria-selected="true"] { color: var(--ink); }
+.ut-line { position: absolute; left: 0; bottom: -1px; height: 2px; background: var(--ink); transition: transform 0.35s var(--ease), width 0.35s var(--ease); }
+@media (prefers-reduced-motion: reduce) { .ut-line { transition: none; } }
 
 /* book or sell */
 .hx-roles { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
