@@ -35,6 +35,8 @@ public class RateLimiter {
     public static final Limit CHECKOUT = new Limit("checkout", 20, Duration.ofMinutes(1));
     public static final Limit ASSISTANT = new Limit("assistant", 10, Duration.ofMinutes(1));
     public static final Limit UPLOAD = new Limit("upload", 30, Duration.ofMinutes(10));
+    /** Contact forms and sign-ups on sites, per visitor address. */
+    public static final Limit SITE_FORM = new Limit("site-form", 5, Duration.ofMinutes(10), true);
 
     private final RedisClient client;
     private final StatefulRedisConnection<String, byte[]> connection;

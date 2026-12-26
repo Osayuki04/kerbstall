@@ -134,7 +134,7 @@ public class SiteService {
         boolean changed = s.draft != null && !s.draft.equals(s.content);
         return new SiteView(b.id(), b.slug(), url, host() + "/" + b.slug(), live.template(), colour, colourName, b.showPoweredBy(),
             SiteDocument.headline(live), sections(s), s.published, domain, b.isPro(), THEMES, PALETTE,
-            draft, changed, s.publishedAt, s.draftSavedAt, SiteDocument.TEMPLATES, SiteDocument.BLOCK_TYPES,
+            draft, changed, s.publishedAt, s.draftSavedAt, SiteDocument.ALL_TEMPLATES, SiteDocument.BLOCK_TYPES,
             SiteDocument.STYLE_OPTIONS, SiteDocument.BLOCK_STYLE_OPTIONS, pageLimit(b), SiteDocument.RESERVED_SLUGS.stream().sorted().toList());
     }
 
@@ -240,8 +240,14 @@ public class SiteService {
         s.headline = SiteDocument.headline(d);
         sites.save(s);
         businesses.update(businessId, new BusinessService.UpdateBusiness(null, null, null, null, null, null, null, null, null, null,
-            null, null, d.brandColour(), d.template(), null, null));
+            null, null, d.brandColour(), baseTheme(d.template()), null, null));
         evictHosts(s);
+    }
+
+    /** The business record keeps one of the four base looks, which older readers know; starters map to the look they build on. */
+    private static String baseTheme(String template) {
+        SiteDocument.Template t = SiteDocument.template(template);
+        return t == null ? "studio" : t.theme();
     }
 
     private static List<Section> sections(Site s) {

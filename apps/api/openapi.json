@@ -5321,7 +5321,19 @@
             },
             "type" : "array"
           },
+          "content" : {
+            "additionalProperties" : {
+              "additionalProperties" : {
+                "type" : "object"
+              },
+              "type" : "object"
+            },
+            "type" : "object"
+          },
           "description" : {
+            "type" : "string"
+          },
+          "group" : {
             "type" : "string"
           },
           "heroLayout" : {
@@ -5335,6 +5347,99 @@
           },
           "style" : {
             "$ref" : "#/components/schemas/SiteDocumentStyle"
+          },
+          "theme" : {
+            "type" : "string"
+          }
+        }
+      },
+      "SiteMessageServiceInbox" : {
+        "properties" : {
+          "contacts" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "messages" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SiteMessageServiceMessageView"
+            },
+            "type" : "array"
+          },
+          "signups" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "unread" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }
+      },
+      "SiteMessageServiceMessageView" : {
+        "properties" : {
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "kind" : {
+            "type" : "string"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "page" : {
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : "string"
+          },
+          "read" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "SiteMessageServiceSent" : {
+        "properties" : {
+          "kind" : {
+            "type" : "string"
+          },
+          "ok" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "SiteMessageServiceSubmission" : {
+        "properties" : {
+          "email" : {
+            "type" : "string"
+          },
+          "kind" : {
+            "type" : "string"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "page" : {
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : "string"
+          },
+          "website" : {
+            "type" : "string"
           }
         }
       },
@@ -11282,6 +11387,113 @@
         "tags" : [ "Site" ]
       }
     },
+    "/v1/business/{businessId}/site/messages" : {
+      "get" : {
+        "operationId" : "inbox",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "businessId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SiteMessageServiceInbox"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Messages and sign-ups from the site, newest first",
+        "tags" : [ "Site" ]
+      }
+    },
+    "/v1/business/{businessId}/site/messages/{id}" : {
+      "delete" : {
+        "operationId" : "delete_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "businessId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SiteMessageServiceInbox"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Site" ]
+      }
+    },
+    "/v1/business/{businessId}/site/messages/{id}/read" : {
+      "post" : {
+        "operationId" : "markRead",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "businessId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "read",
+          "required" : false,
+          "schema" : {
+            "default" : true,
+            "type" : "boolean"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SiteMessageServiceInbox"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Mark a site message read, or unread with read=false",
+        "tags" : [ "Site" ]
+      }
+    },
     "/v1/business/{businessId}/site/publish" : {
       "post" : {
         "operationId" : "publish",
@@ -12766,7 +12978,7 @@
     },
     "/v1/conversations/{id}/messages" : {
       "post" : {
-        "operationId" : "send",
+        "operationId" : "send_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -14201,6 +14413,43 @@
           }
         },
         "summary" : "Look and layout for kerbstall.com/{slug} or a custom domain (B19)",
+        "tags" : [ "Site" ]
+      }
+    },
+    "/v1/sites/{slug}/messages" : {
+      "post" : {
+        "operationId" : "send",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "slug",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SiteMessageServiceSubmission"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SiteMessageServiceSent"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Send a site's contact form or email sign-up. Anyone may call it; it is rate limited.",
         "tags" : [ "Site" ]
       }
     },

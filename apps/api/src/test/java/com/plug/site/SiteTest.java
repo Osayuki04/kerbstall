@@ -42,7 +42,7 @@ class SiteTest extends IntegrationTest {
         var before = sites.view(id);
         assertThat(before.draft().blocks().getFirst().type()).isEqualTo("hero");
         assertThat(before.unpublishedChanges()).isFalse();
-        assertThat(before.templates()).extracting(SiteDocument.Template::key).containsExactly("studio", "editorial", "evening", "market");
+        assertThat(before.templates()).extracting(SiteDocument.Template::key).startsWith("studio", "editorial", "evening", "market").contains("braids", "tutor", "linkinbio");
 
         // Start from the Editorial template: a service business gets services but no shop.
         var fresh = sites.applyTemplate(id, new SiteService.TemplateRequest("editorial", true));

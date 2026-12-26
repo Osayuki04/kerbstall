@@ -92,4 +92,74 @@ class SiteDocumentTest {
         var bad = new SiteDocument.Doc("studio", "#000000", HOME, List.of(), null, List.of("ftp://a/1.jpg"));
         assertThat(code(() -> SiteDocument.clean(bad))).isEqualTo("bad-image");
     }
+
+    private static SiteDocument.Doc withBlock(String type, Map<String, Object> props) {
+        return new SiteDocument.Doc("studio", "#0B0B0B", List.of(new SiteDocument.Block("hero", "hero", true, Map.of()),
+            new SiteDocument.Block("x", type, true, props)), List.of(), null, List.of());
+    }
+
+    private static Map<String, Object> propsOf(SiteDocument.Doc d) { return d.blocks().get(1).props(); }
+
+    @Test
+    void linkButtonsGainHttpsAndRefuseOddAddresses() {
+        var d = SiteDocument.clean(withBlock("links", Map.of("items", List.of(
+            Map.of("label", "Instagram", "url", "instagram.com/ivyhair"),
+            Map.of("label", "", "url", "https://open.spotify.com/x"),
+            Map.of("label", "Email me", "url", "mailto:hi@example.com"),
+            Map.of("label", "", "url", "")))));
+        assertThat(propsOf(d).get("items")).isEqualTo(List.of(
+            Map.of("label", "Instagram", "url", "https://instagram.com/ivyhair"),
+            Map.of("label", "https://open.spotify.com/x", "url", "https://open.spotify.com/x"),
+            Map.of("label", "Email me", "url", "mailto:hi@example.com")));
+        assertThat(code(() -> SiteDocument.clean(withBlock("links", Map.of("items", List.of(Map.of("label", "x", "url", "javascript:alert(1)")))))))
+            .isEqualTo("bad-link");
+        assertThat(code(() -> SiteDocument.clean(withBlock("links", Map.of("items", List.of(Map.of("label", "Shop", "url", "")))))))
+            .isEqualTo("bad-link");
+    }
+
+    @Test
+    void videosMustBeFromYouTubeVimeoOrTikTok() {
+        for (String ok : List.of("https://www.youtube.com/watch?v=dQw4w9WgXcQ", "https://youtu.be/dQw4w9WgXcQ?t=3",
+                "https://youtube.com/shorts/abcdefghijk", "https://vimeo.com/76979871", "https://www.tiktok.com/@ivy.hair/video/7212345678901234567")) {
+            assertThat(propsOf(SiteDocument.clean(withBlock("video", Map.of("url", ok)))).get("url")).isEqualTo(ok);
+        }
+        for (String bad : List.of("http://youtube.com/watch?v=dQw4w9WgXcQ", "https://evil.example/youtube.com/watch?v=dQw4w9WgXcQ",
+                "https://youtube.com.evil.example/watch?v=dQw4w9WgXcQ")) {
+            assertThat(code(() -> SiteDocument.clean(withBlock("video", Map.of("url", bad))))).isEqualTo("bad-video");
+        }
+    }
+
+    @Test
+    void priceListsCountdownsAndBeforeAndAfterKeepWhatTheyNeed() {
+        var prices = SiteDocument.clean(withBlock("pricing", Map.of("items", List.of(
+            Map.of("name", "GCSE", "price", "£25", "note", ""), Map.of("name", "", "price", "", "note", "")))));
+        assertThat(propsOf(prices).get("items")).isEqualTo(List.of(Map.of("name", "GCSE", "price", "£25")));
+
+        var countdown = SiteDocument.clean(withBlock("countdown", Map.of("until", "2027-01-15T18:00:00.000Z", "title", "Drop")));
+        assertThat(propsOf(countdown)).containsEntry("until", "2027-01-15T18:00:00Z");
+        assertThat(code(() -> SiteDocument.clean(withBlock("countdown", Map.of("until", "next friday"))))).isEqualTo("bad-date");
+
+        var ba = SiteDocument.clean(withBlock("beforeafter", Map.of("before", "https://img.example/a.jpg", "after", "https://img.example/b.jpg")));
+        assertThat(propsOf(ba)).containsKeys("before", "after");
+        // Contact forms and sign-ups appear once a page; price lists and videos can repeat.
+        assertThat(SiteDocument.type("contact").repeatable()).isFalse();
+        assertThat(SiteDocument.type("pricing").repeatable()).isTrue();
+    }
+
+    @Test
+    void everyStarterTemplateMakesAValidSiteForEveryKindOfBusiness() {
+        assertThat(SiteDocument.ALL_TEMPLATES).hasSizeGreaterThanOrEqualTo(14);
+        for (var t : SiteDocument.ALL_TEMPLATES) {
+            assertThat(List.of("studio", "editorial", "evening", "market")).contains(t.theme());
+            for (String kind : List.of("service", "food", "products", "mixed")) {
+                var d = SiteDocument.fromTemplate(t.key(), "#0B0B0B", kind);
+                assertThat(SiteDocument.clean(d)).isEqualTo(d);
+                assertThat(d.style()).isEqualTo(t.style());
+            }
+            if ("starter".equals(t.group())) {
+                var hero = SiteDocument.fromTemplate(t.key(), "#0B0B0B", "service").blocks().getFirst();
+                assertThat(hero.props()).containsKey("subheadline");
+            }
+        }
+    }
 }

@@ -59,6 +59,7 @@ public class SecurityConfig {
                 .requestMatchers(PUBLIC_ANY).permitAll()
                 .requestMatchers(HttpMethod.GET, PUBLIC_GET).permitAll()
                 .requestMatchers(HttpMethod.POST, "/v1/s/*/click").permitAll()
+                .requestMatchers(HttpMethod.POST, "/v1/sites/*/messages").permitAll()
                 .requestMatchers("/v1/admin/**").hasRole("ADMIN")
                 .anyRequest().authenticated())
             .oauth2ResourceServer(o -> o

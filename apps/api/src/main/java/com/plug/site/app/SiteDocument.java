@@ -9,7 +9,10 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.time.Instant;
+import java.time.format.DateTimeParseException;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 /**
  * The site builder's document: a template, a brand colour, a design style, the home page's blocks and any further
@@ -50,7 +53,17 @@ public final class SiteDocument {
 
     public record BlockType(String type, String name, String description, boolean repeatable, List<Field> fields) {}
 
-    public record Template(String key, String name, String description, String heroLayout, List<String> blocks, Style style) {}
+    /**
+     * A starting point. Looks (group "look") set the style and keep your words; starters (group "starter") also bring
+     * sections and words written for one kind of student business. theme is the base look stored on the business for
+     * older readers, one of studio, editorial, evening and market. content holds starter props by block type.
+     */
+    public record Template(String key, String name, String description, String heroLayout, List<String> blocks, Style style,
+                           String group, String theme, Map<String, Map<String, Object>> content) {
+        public Template(String key, String name, String description, String heroLayout, List<String> blocks, Style style) {
+            this(key, name, description, heroLayout, blocks, style, "look", key, Map.of());
+        }
+    }
 
     public static final int MAX_BLOCKS = 24;
     /** Pages after the home page: two on the free plan, up to nine on Pro. */
@@ -82,6 +95,16 @@ public final class SiteDocument {
     private static Field image(String key, String label) { return new Field(key, label, "image", 500, List.of()); }
     private static Field choice(String key, String label, String... options) { return new Field(key, label, "choice", 20, List.of(options)); }
     private static Field faq() { return new Field("items", "Questions", "faq", 12, List.of()); }
+    private static Field links() { return new Field("items", "Links", "links", 12, List.of()); }
+    private static Field prices() { return new Field("items", "Prices", "prices", 20, List.of()); }
+    private static Field video() { return new Field("url", "Video link", "video", 300, List.of()); }
+    private static Field datetime(String key, String label) { return new Field(key, label, "datetime", 40, List.of()); }
+    private static Field button(String label) { return text("buttonLabel", label, 30); }
+
+    /** YouTube, Vimeo and TikTok links the site can play in place. */
+    static final Pattern VIDEO = Pattern.compile(
+        "^https://(?:(?:www\\.|m\\.)?youtube\\.com/(?:watch\\?v=|shorts/|embed/)[\\w-]{6,20}|youtu\\.be/[\\w-]{6,20}"
+            + "|(?:www\\.)?vimeo\\.com/\\d{5,12}|(?:www\\.)?tiktok\\.com/@[\\w.]{1,30}/video/\\d{8,25})(?:[?&#/].*)?$");
 
     private static final Field TITLE = text("title", "Title", 60);
     private static final Field INTRO = longText("intro", "Intro", 240);
@@ -101,7 +124,17 @@ public final class SiteDocument {
         new BlockType("faq", "Questions", "Answers to what people ask", false, List.of(TITLE, faq())),
         new BlockType("text", "Text", "A title and a paragraph", true, List.of(TITLE, longText("body", "Text", 2000))),
         new BlockType("cta", "Call to action", "A bold band with one button", true, List.of(
-            text("title", "Title", 80), longText("body", "Text", 240), text("buttonLabel", "Button", 30))));
+            text("title", "Title", 80), longText("body", "Text", 240), text("buttonLabel", "Button", 30))),
+        new BlockType("links", "Links", "Buttons to your socials, playlists and anything else, like a link in bio", false, List.of(TITLE, links())),
+        new BlockType("pricing", "Price list", "Prices you type yourself, for packages, lessons or extras", true, List.of(TITLE, INTRO, prices())),
+        new BlockType("video", "Video", "A YouTube, Vimeo or TikTok video that plays on the page", true, List.of(TITLE, video(), longText("body", "Caption", 240))),
+        new BlockType("beforeafter", "Before and after", "Two photos side by side with a slider", true, List.of(
+            TITLE, image("before", "Before"), image("after", "After"), text("caption", "Caption", 120))),
+        new BlockType("countdown", "Countdown", "Counts down to a drop, a launch or an event", false, List.of(
+            text("title", "Title", 80), datetime("until", "Counts down to"), longText("body", "Text", 240), text("doneText", "When it reaches zero", 60))),
+        new BlockType("contact", "Contact form", "People send you a message without leaving the page", false, List.of(TITLE, INTRO, button("Button"))),
+        new BlockType("signup", "Email sign-up", "Collects emails for drops and news", false, List.of(
+            text("title", "Title", 80), longText("body", "Text", 240), button("Button"))));
 
     public static final List<Template> TEMPLATES = List.of(
         new Template("studio", "Studio", "Clean and light, your photo beside your name", "split",
@@ -113,12 +146,15 @@ public final class SiteDocument {
         new Template("market", "Market", "Bold and bright, for food, bakes and shops", "full",
             List.of("hero", "drops", "shop", "gallery", "reviews", "about", "location"), new Style("bold", "light", "round", "solid")));
 
+    /** Every template: the four looks, then starters for student businesses. */
+    public static final List<Template> ALL_TEMPLATES = Stream.concat(TEMPLATES.stream(), StarterTemplates.ALL.stream()).toList();
+
     public static BlockType type(String type) {
         return BLOCK_TYPES.stream().filter(t -> t.type().equals(type)).findFirst().orElse(null);
     }
 
     public static Template template(String key) {
-        return TEMPLATES.stream().filter(t -> t.key().equals(key)).findFirst().orElse(null);
+        return ALL_TEMPLATES.stream().filter(t -> t.key().equals(key)).findFirst().orElse(null);
     }
 
     /** Sections a business of this type has content for, in the template's order. */
@@ -141,12 +177,12 @@ public final class SiteDocument {
     /** A fresh document from a template, with empty props so it shows the business's own details. */
     public static Doc fromTemplate(String templateKey, String brandColour, String businessType) {
         Template t = template(templateKey);
-        if (t == null) throw ApiException.badRequest("bad-template", "Choose Studio, Editorial, Evening or Market");
+        if (t == null) throw ApiException.badRequest("bad-template", "Choose one of the templates");
         List<Block> blocks = new ArrayList<>();
         for (String type : starterBlocks(t, businessType)) {
-            Map<String, Object> props = new LinkedHashMap<>();
+            Map<String, Object> props = new LinkedHashMap<>(t.content().getOrDefault(type, Map.of()));
             if ("hero".equals(type)) props.put("layout", t.heroLayout());
-            blocks.add(new Block(type, type, true, props));
+            blocks.add(new Block(type, type, true, cleanProps(type(type), props)));
         }
         return new Doc(t.key(), brandColour, blocks, List.of(), t.style(), List.of());
     }
@@ -176,7 +212,7 @@ public final class SiteDocument {
     public static Doc clean(Doc in, int maxPages) {
         if (in == null || in.blocks() == null) throw ApiException.badRequest("bad-site", "Send the site's blocks");
         Template template = template(in.template());
-        if (template == null) throw ApiException.badRequest("bad-template", "Choose Studio, Editorial, Evening or Market");
+        if (template == null) throw ApiException.badRequest("bad-template", "Choose one of the templates");
         String colour = in.brandColour() == null ? null : in.brandColour().toUpperCase(Locale.ROOT);
         if (colour == null || !COLOUR.matcher(colour).matches()) throw ApiException.badRequest("bad-colour", "Use a colour like #0B0B0B");
         if (in.blocks().isEmpty() || !"hero".equals(in.blocks().getFirst().type())) {
@@ -318,10 +354,80 @@ public final class SiteDocument {
                     }
                     if (!items.isEmpty()) out.put(f.key(), items);
                 }
+                case "links" -> {
+                    List<Map<String, String>> items = list(v, f, "links", (m) -> {
+                        String label = str(m.get("label")), url = linkUrl(str(m.get("url")));
+                        if (label.length() > 60) throw ApiException.badRequest("too-long", "Keep link names under 60 characters");
+                        if (label.isEmpty() && url.isEmpty()) return null;
+                        if (url.isEmpty()) throw ApiException.badRequest("bad-link", "Add a web address for " + label);
+                        return new LinkedHashMap<>(Map.of("label", label.isEmpty() ? url : label, "url", url));
+                    });
+                    if (!items.isEmpty()) out.put(f.key(), items);
+                }
+                case "prices" -> {
+                    List<Map<String, String>> items = list(v, f, "prices", (m) -> {
+                        String name = str(m.get("name")), price = str(m.get("price")), note = str(m.get("note"));
+                        if (name.length() > 60 || price.length() > 20 || note.length() > 160) {
+                            throw ApiException.badRequest("too-long", "Keep names under 60, prices under 20 and notes under 160 characters");
+                        }
+                        if (name.isEmpty() && price.isEmpty() && note.isEmpty()) return null;
+                        Map<String, String> item = new LinkedHashMap<>();
+                        item.put("name", name);
+                        item.put("price", price);
+                        if (!note.isEmpty()) item.put("note", note);
+                        return item;
+                    });
+                    if (!items.isEmpty()) out.put(f.key(), items);
+                }
+                case "video" -> {
+                    String s = String.valueOf(v).strip();
+                    if (s.isEmpty()) continue;
+                    if (s.length() > f.max() || !VIDEO.matcher(s).matches()) {
+                        throw ApiException.badRequest("bad-video", "Paste a YouTube, Vimeo or TikTok video link");
+                    }
+                    out.put(f.key(), s);
+                }
+                case "datetime" -> {
+                    String s = String.valueOf(v).strip();
+                    if (s.isEmpty()) continue;
+                    try {
+                        out.put(f.key(), Instant.parse(s).toString());
+                    } catch (DateTimeParseException e) {
+                        throw ApiException.badRequest("bad-date", "Choose a date and time for " + t.name());
+                    }
+                }
                 default -> { }
             }
         }
         return out;
+    }
+
+    private static String str(Object o) { return o == null ? "" : String.valueOf(o).strip(); }
+
+    /** A link button's address: web addresses, email and phone links. "instagram.com/me" gains https://. */
+    static String linkUrl(String s) {
+        if (s.isEmpty()) return s;
+        String lower = s.toLowerCase(Locale.ROOT);
+        if (lower.startsWith("mailto:") || lower.startsWith("tel:")) return s.length() <= 300 ? s : bad();
+        if (!lower.contains("://")) s = "https://" + s;
+        else if (!lower.startsWith("https://") && !lower.startsWith("http://")) return bad();
+        if (s.length() > 300 || s.contains(" ") || !s.substring(s.indexOf("://") + 3).contains(".")) return bad();
+        return s;
+    }
+
+    private static String bad() { throw ApiException.badRequest("bad-link", "Check the web address of each link"); }
+
+    private static List<Map<String, String>> list(Object v, Field f, String what,
+                                                  java.util.function.Function<Map<?, ?>, Map<String, String>> each) {
+        if (!(v instanceof List<?> raw)) throw ApiException.badRequest("bad-" + what, f.label() + " must be a list");
+        if (raw.size() > f.max()) throw ApiException.badRequest("too-many-" + what, "Up to " + f.max() + " " + f.label().toLowerCase(Locale.ROOT));
+        List<Map<String, String>> items = new ArrayList<>();
+        for (Object o : raw) {
+            if (!(o instanceof Map<?, ?> m)) throw ApiException.badRequest("bad-" + what, "Each of the " + f.label().toLowerCase(Locale.ROOT) + " needs its details");
+            Map<String, String> item = each.apply(m);
+            if (item != null) items.add(item);
+        }
+        return items;
     }
 
     /** The headline the older endpoints and the share card read. */

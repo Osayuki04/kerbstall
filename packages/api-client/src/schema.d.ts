@@ -1938,6 +1938,56 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/business/{businessId}/site/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Messages and sign-ups from the site, newest first */
+        get: operations["inbox"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/business/{businessId}/site/messages/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["delete_1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/business/{businessId}/site/messages/{id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark a site message read, or unread with read=false */
+        post: operations["markRead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/business/{businessId}/site/publish": {
         parameters: {
             query?: never;
@@ -2499,7 +2549,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["send"];
+        post: operations["send_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3185,6 +3235,23 @@ export interface paths {
         get: operations["publicSite"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/sites/{slug}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send a site's contact form or email sign-up. Anyone may call it; it is rate limited. */
+        post: operations["send"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5249,11 +5316,53 @@ export interface components {
         };
         SiteDocumentTemplate: {
             blocks?: string[];
+            content?: {
+                [key: string]: {
+                    [key: string]: Record<string, never>;
+                };
+            };
             description?: string;
+            group?: string;
             heroLayout?: string;
             key?: string;
             name?: string;
             style?: components["schemas"]["SiteDocumentStyle"];
+            theme?: string;
+        };
+        SiteMessageServiceInbox: {
+            /** Format: int64 */
+            contacts?: number;
+            messages?: components["schemas"]["SiteMessageServiceMessageView"][];
+            /** Format: int64 */
+            signups?: number;
+            /** Format: int64 */
+            unread?: number;
+        };
+        SiteMessageServiceMessageView: {
+            /** Format: date-time */
+            createdAt?: string;
+            email?: string;
+            /** Format: uuid */
+            id?: string;
+            kind?: string;
+            message?: string;
+            name?: string;
+            page?: string;
+            phone?: string;
+            read?: boolean;
+        };
+        SiteMessageServiceSent: {
+            kind?: string;
+            ok?: boolean;
+        };
+        SiteMessageServiceSubmission: {
+            email?: string;
+            kind?: string;
+            message?: string;
+            name?: string;
+            page?: string;
+            phone?: string;
+            website?: string;
         };
         SiteServiceDomainView: {
             /** Format: date-time */
@@ -9076,6 +9185,76 @@ export interface operations {
             };
         };
     };
+    inbox: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteMessageServiceInbox"];
+                };
+            };
+        };
+    };
+    delete_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteMessageServiceInbox"];
+                };
+            };
+        };
+    };
+    markRead: {
+        parameters: {
+            query?: {
+                read?: boolean;
+            };
+            header?: never;
+            path: {
+                businessId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteMessageServiceInbox"];
+                };
+            };
+        };
+    };
     publish: {
         parameters: {
             query?: never;
@@ -10071,7 +10250,7 @@ export interface operations {
             };
         };
     };
-    send: {
+    send_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -11212,6 +11391,32 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SiteServicePublicSite"];
+                };
+            };
+        };
+    };
+    send: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SiteMessageServiceSubmission"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteMessageServiceSent"];
                 };
             };
         };
