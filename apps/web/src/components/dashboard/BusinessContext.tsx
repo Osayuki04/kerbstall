@@ -4,7 +4,8 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import { useQuery } from "@tanstack/react-query";
 import { unwrap, type Schemas } from "@plug/api-client";
 import { useAuth } from "@/lib/auth";
-import { Empty, ErrorState, Loading } from "@/components/ui";
+import Link from "next/link";
+import { ErrorState, Loading } from "@/components/ui";
 
 type Info = Schemas["BusinessDirectoryBusinessInfo"];
 interface Membership {
@@ -26,20 +27,34 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
   if (mine.isLoading) return <Loading label="Loading your business" />;
   if (mine.isError) return <ErrorState retry={() => mine.refetch()} />;
   const all = mine.data ?? [];
-  if (all.length === 0)
-    return (
-      <Empty
-        title="You do not have a business on Kerbstall yet"
-        body="Set one up in the Kerbstall app: it takes about five minutes. Then come back here to run it from a bigger screen."
-        action={<a className="btn btn-primary" href="https://kerbstall.com/app">Get the app</a>}
-      />
-    );
+  if (all.length === 0) return <NoBusiness />;
   const membership = all.find((m) => m.business.id === chosen) ?? all[0]!;
   const choose = (id: string) => {
     window.localStorage.setItem(KEY, id);
     setChosen(id);
   };
   return <Ctx.Provider value={{ business: membership.business, membership, all, choose }}>{children}</Ctx.Provider>;
+}
+
+/** Signed in, but no business yet: set one up here, or carry on as a customer. */
+function NoBusiness() {
+  const { me, signOut } = useAuth();
+  return (
+    <main className="page on-bg">
+      <div className="pad stack gap-16" style={{ paddingTop: 72 }}>
+        <h1 className="display">Set up your business</h1>
+        <p className="body muted">
+          {me?.name ? `${me.name.split(" ")[0]}, you` : "You"} do not have a business on Kerbstall yet. Setting one up takes about five
+          minutes, and nothing goes public until we have checked it.
+        </p>
+        <Link href="/start/setup" className="btn btn-primary btn-block" data-testid="start-setup">Set up a business</Link>
+        <Link href="/explore" className="btn btn-secondary btn-block">Book and order as a customer</Link>
+        <button type="button" className="btn btn-ghost btn-block" onClick={() => void signOut()} data-testid="sign-out">
+          Sign out{me?.username ? ` of @${me.username}` : ""}
+        </button>
+      </div>
+    </main>
+  );
 }
 
 export function useBusiness() {

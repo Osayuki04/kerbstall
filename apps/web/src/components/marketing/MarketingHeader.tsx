@@ -1,0 +1,76 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Menu, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useAuth } from "@/lib/auth";
+
+const NAV = [
+  { href: "/explore", label: "Explore" },
+  { href: "/start", label: "For businesses" },
+  { href: "/pricing", label: "Pricing" },
+  { href: "/about", label: "About" },
+];
+
+/** The header on every public page: the wordmark, the main pages, and sign in or the way back to your account. */
+export function MarketingHeader() {
+  const { signedIn, me, loading, signOut } = useAuth();
+  const path = usePathname();
+  const [open, setOpen] = useState(false);
+  useEffect(() => setOpen(false), [path]);
+  const business = me?.defaultMode === "business";
+
+  const account = loading ? null : signedIn ? (
+    <>
+      <Link href={business ? "/dashboard" : "/bookings"} className="btn btn-secondary btn-small">
+        {business ? "Dashboard" : "Your bookings"}
+      </Link>
+      <button type="button" className="btn btn-ghost btn-small" onClick={() => void signOut()}>
+        Sign out
+      </button>
+    </>
+  ) : (
+    <>
+      <Link href="/sign-in" className="btn btn-ghost btn-small" data-testid="nav-sign-in">
+        Sign in
+      </Link>
+      <Link href="/start/setup" className="btn btn-primary btn-small" data-testid="nav-start">
+        Start selling
+      </Link>
+    </>
+  );
+
+  return (
+    <header className="mk-header">
+      <div className="wide mk-header-inner">
+        <Link href="/" className="logo" aria-label="Kerbstall home">
+          kerbstall
+        </Link>
+        <nav className="mk-nav" aria-label="Main">
+          {NAV.map((n) => (
+            <Link key={n.href} href={n.href} aria-current={path === n.href ? "page" : undefined}>
+              {n.label}
+            </Link>
+          ))}
+        </nav>
+        <div className="mk-account">{account}</div>
+        <button type="button" className="icon-btn mk-menu-btn" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+          {open ? <X size={18} strokeWidth={1.6} /> : <Menu size={18} strokeWidth={1.6} />}
+        </button>
+      </div>
+      {open && (
+        <div className="mk-sheet">
+          <nav className="stack" aria-label="Main">
+            {NAV.map((n) => (
+              <Link key={n.href} href={n.href} className="mk-sheet-link">
+                {n.label}
+              </Link>
+            ))}
+          </nav>
+          <div className="stack gap-8">{account}</div>
+        </div>
+      )}
+    </header>
+  );
+}

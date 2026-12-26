@@ -4,6 +4,7 @@ import { Providers } from "@/components/Providers";
 import { config } from "@/lib/config";
 import "./globals.css";
 import "./site.css";
+import "./marketing.css";
 
 const geist = Geist({ subsets: ["latin"], weight: ["400", "500", "600", "700"], display: "swap", variable: "--font-geist" });
 // Only business sites on the Editorial template use the serif.
