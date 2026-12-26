@@ -5188,6 +5188,12 @@
             },
             "type" : "object"
           },
+          "style" : {
+            "additionalProperties" : {
+              "type" : "object"
+            },
+            "type" : "object"
+          },
           "type" : {
             "type" : "string"
           }
@@ -5226,6 +5232,21 @@
           "brandColour" : {
             "type" : "string"
           },
+          "media" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "pages" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SiteDocumentPage"
+            },
+            "type" : "array"
+          },
+          "style" : {
+            "$ref" : "#/components/schemas/SiteDocumentStyle"
+          },
           "template" : {
             "type" : "string"
           }
@@ -5254,6 +5275,44 @@
           }
         }
       },
+      "SiteDocumentPage" : {
+        "properties" : {
+          "blocks" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SiteDocumentBlock"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "inNav" : {
+            "type" : "boolean"
+          },
+          "slug" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        }
+      },
+      "SiteDocumentStyle" : {
+        "properties" : {
+          "buttons" : {
+            "type" : "string"
+          },
+          "corners" : {
+            "type" : "string"
+          },
+          "font" : {
+            "type" : "string"
+          },
+          "palette" : {
+            "type" : "string"
+          }
+        }
+      },
       "SiteDocumentTemplate" : {
         "properties" : {
           "blocks" : {
@@ -5273,6 +5332,9 @@
           },
           "name" : {
             "type" : "string"
+          },
+          "style" : {
+            "$ref" : "#/components/schemas/SiteDocumentStyle"
           }
         }
       },
@@ -5323,6 +5385,12 @@
           "name" : {
             "type" : "string"
           },
+          "pages" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SiteDocumentPage"
+            },
+            "type" : "array"
+          },
           "publishedAt" : {
             "format" : "date-time",
             "type" : "string"
@@ -5338,6 +5406,9 @@
           },
           "slug" : {
             "type" : "string"
+          },
+          "style" : {
+            "$ref" : "#/components/schemas/SiteDocumentStyle"
           },
           "theme" : {
             "type" : "string"
@@ -5381,6 +5452,15 @@
       },
       "SiteServiceSiteView" : {
         "properties" : {
+          "blockStyleOptions" : {
+            "additionalProperties" : {
+              "items" : {
+                "type" : "string"
+              },
+              "type" : "array"
+            },
+            "type" : "object"
+          },
           "blockTypes" : {
             "items" : {
               "$ref" : "#/components/schemas/SiteDocumentBlockType"
@@ -5410,6 +5490,10 @@
           "headline" : {
             "type" : "string"
           },
+          "pageLimit" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
           "palette" : {
             "additionalProperties" : {
               "type" : "string"
@@ -5426,6 +5510,12 @@
             "format" : "date-time",
             "type" : "string"
           },
+          "reservedSlugs" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
           "sections" : {
             "items" : {
               "$ref" : "#/components/schemas/SiteServiceSection"
@@ -5440,6 +5530,15 @@
           },
           "slug" : {
             "type" : "string"
+          },
+          "styleOptions" : {
+            "additionalProperties" : {
+              "items" : {
+                "type" : "string"
+              },
+              "type" : "array"
+            },
+            "type" : "object"
           },
           "templates" : {
             "items" : {
@@ -5961,7 +6060,7 @@
             "type" : "string"
           },
           "purpose" : {
-            "enum" : [ "avatar", "business_photo", "service_photo", "product_photo", "review_photo", "message_attachment", "id_document", "selfie", "licence", "food_registration" ],
+            "enum" : [ "avatar", "business_photo", "site_photo", "service_photo", "product_photo", "review_photo", "message_attachment", "id_document", "selfie", "licence", "food_registration" ],
             "type" : "string"
           },
           "size" : {

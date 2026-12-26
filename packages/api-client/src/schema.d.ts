@@ -5206,6 +5206,9 @@ export interface components {
             props?: {
                 [key: string]: Record<string, never>;
             };
+            style?: {
+                [key: string]: Record<string, never>;
+            };
             type?: string;
         };
         SiteDocumentBlockType: {
@@ -5218,6 +5221,9 @@ export interface components {
         SiteDocumentDoc: {
             blocks?: components["schemas"]["SiteDocumentBlock"][];
             brandColour?: string;
+            media?: string[];
+            pages?: components["schemas"]["SiteDocumentPage"][];
+            style?: components["schemas"]["SiteDocumentStyle"];
             template?: string;
         };
         SiteDocumentField: {
@@ -5228,12 +5234,26 @@ export interface components {
             max?: number;
             options?: string[];
         };
+        SiteDocumentPage: {
+            blocks?: components["schemas"]["SiteDocumentBlock"][];
+            id?: string;
+            inNav?: boolean;
+            slug?: string;
+            title?: string;
+        };
+        SiteDocumentStyle: {
+            buttons?: string;
+            corners?: string;
+            font?: string;
+            palette?: string;
+        };
         SiteDocumentTemplate: {
             blocks?: string[];
             description?: string;
             heroLayout?: string;
             key?: string;
             name?: string;
+            style?: components["schemas"]["SiteDocumentStyle"];
         };
         SiteServiceDomainView: {
             /** Format: date-time */
@@ -5251,11 +5271,13 @@ export interface components {
             canonicalUrl?: string;
             headline?: string;
             name?: string;
+            pages?: components["schemas"]["SiteDocumentPage"][];
             /** Format: date-time */
             publishedAt?: string;
             sections?: string[];
             showPoweredBy?: boolean;
             slug?: string;
+            style?: components["schemas"]["SiteDocumentStyle"];
             theme?: string;
         };
         SiteServiceSection: {
@@ -5271,6 +5293,9 @@ export interface components {
             theme?: string;
         };
         SiteServiceSiteView: {
+            blockStyleOptions?: {
+                [key: string]: string[];
+            };
             blockTypes?: components["schemas"]["SiteDocumentBlockType"][];
             brandColour?: string;
             brandColourName?: string;
@@ -5281,6 +5306,8 @@ export interface components {
             /** Format: date-time */
             draftSavedAt?: string;
             headline?: string;
+            /** Format: int32 */
+            pageLimit?: number;
             palette?: {
                 [key: string]: string;
             };
@@ -5288,10 +5315,14 @@ export interface components {
             published?: boolean;
             /** Format: date-time */
             publishedAt?: string;
+            reservedSlugs?: string[];
             sections?: components["schemas"]["SiteServiceSection"][];
             shortUrl?: string;
             showPoweredBy?: boolean;
             slug?: string;
+            styleOptions?: {
+                [key: string]: string[];
+            };
             templates?: components["schemas"]["SiteDocumentTemplate"][];
             theme?: string;
             themes?: components["schemas"]["SiteServiceTheme"][];
@@ -5478,7 +5509,7 @@ export interface components {
         UploadControllerUploadRequest: {
             contentType: string;
             /** @enum {string} */
-            purpose: "avatar" | "business_photo" | "service_photo" | "product_photo" | "review_photo" | "message_attachment" | "id_document" | "selfie" | "licence" | "food_registration";
+            purpose: "avatar" | "business_photo" | "site_photo" | "service_photo" | "product_photo" | "review_photo" | "message_attachment" | "id_document" | "selfie" | "licence" | "food_registration";
             /** Format: int64 */
             size?: number;
         };
