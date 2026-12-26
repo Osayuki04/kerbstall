@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
-import { Alert, Pressable, View } from "react-native";
+import { Alert, Platform, Pressable, View } from "react-native";
 import { Check } from "lucide-react-native";
 import { FONT_LABELS, PALETTES, addMedia, styleOf, type SiteDoc, type SiteStyle } from "@plug/api-client";
 import { errorText } from "./biz";
@@ -121,6 +121,8 @@ export function useUploadSitePhoto() {
 
 /** Asks camera or library, then uploads. */
 export function choosePhotoSource(run: (camera: boolean) => void) {
+  // The web has no camera choice and no native alert: go straight to choosing a file.
+  if (Platform.OS === "web") return run(false);
   Alert.alert("Add a photo", undefined, [
     { text: "Take a photo", onPress: () => run(true) },
     { text: "Choose from library", onPress: () => run(false) },

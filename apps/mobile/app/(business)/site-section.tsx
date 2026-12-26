@@ -6,6 +6,7 @@ import { Image } from "expo-image";
 import { ArrowUp, Copy, Eye, EyeOff, ImagePlus, Plus, Trash2 } from "lucide-react-native";
 import { duplicateBlock, findBlock, removeBlock, updateBlock, videoEmbed, type Block } from "@plug/api-client";
 import { errorText } from "@/components/biz";
+import { DateTimeField } from "@/components/DateTimePicker";
 import { choosePhotoSource, sitePhotos, useSaveDraft, useSite, useUploadSitePhoto, type BlockType, type Site, type SiteDoc } from "@/components/SiteDesign";
 import { Async, Button, Field, Header, Screen, Section, Segmented, T, colors } from "@/components/ui";
 import { useBiz } from "@/lib/biz";
@@ -229,7 +230,8 @@ function FieldEditor({ field: f, value, photos, uploading, onChange, onUpload }:
     case "video":
       return <VideoField label={f.label ?? "Video"} max={f.max} value={(value as string) ?? ""} onChange={onChange} />;
     case "datetime":
-      return <DateTimeField label={f.label ?? "Date and time"} value={value as string | undefined} onChange={onChange} />;
+      return <DateTimeField label={f.label ?? "Date and time"} value={value as string | undefined} onChange={onChange}
+        hint={typeof value === "string" && new Date(value).getTime() < Date.now() ? "This time has passed, so the site shows the line below instead." : "In your phone's time zone. Visitors anywhere count down to the same moment."} />;
     default:
       return null;
   }
@@ -248,53 +250,6 @@ function VideoField({ label, max, value, onChange }: { label: string; max?: numb
         if (!v) onChange(undefined);
         else if (videoEmbed(v)) onChange(v);
       }} />
-  );
-}
-
-const pad = (n: number) => String(n).padStart(2, "0");
-
-/** A date and a time in the phone's own time zone. The site keeps the exact moment, so visitors anywhere count down to it. */
-function DateTimeField({ label, value, onChange }: { label: string; value?: string; onChange: (v: unknown) => void }) {
-  const start = value ? new Date(value) : null;
-  const valid = start && !Number.isNaN(start.getTime());
-  const [date, setDate] = useState(valid ? `${start.getFullYear()}-${pad(start.getMonth() + 1)}-${pad(start.getDate())}` : "");
-  const [time, setTime] = useState(valid ? `${pad(start.getHours())}:${pad(start.getMinutes())}` : "18:00");
-  const parse = (d: string, t: string): Date | null => {
-    const dm = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(d.trim());
-    const tm = /^(\d{1,2}):(\d{2})$/.exec(t.trim());
-    if (!dm || !tm) return null;
-    const at = new Date(+dm[1]!, +dm[2]! - 1, +dm[3]!, +tm[1]!, +tm[2]!);
-    return Number.isNaN(at.getTime()) || at.getMonth() !== +dm[2]! - 1 || +tm[1]! > 23 ? null : at;
-  };
-  const at = parse(date, time);
-  const update = (d: string, t: string) => {
-    if (!d.trim()) return onChange(undefined);
-    const next = parse(d, t);
-    if (next) onChange(next.toISOString());
-  };
-  const bad = !!date.trim() && !at;
-  return (
-    <View style={{ gap: 8 }}>
-      <T v="smallStrong">{label}</T>
-      <View style={{ flexDirection: "row", gap: 8 }}>
-        <View style={{ flex: 3 }}>
-          <Field placeholder="2027-03-14" value={date} keyboardType="numbers-and-punctuation" maxLength={10} accessibilityLabel={`${label}: date, year then month then day`}
-            onChangeText={(v) => { setDate(v); update(v, time); }} />
-        </View>
-        <View style={{ flex: 2 }}>
-          <Field placeholder="18:00" value={time} keyboardType="numbers-and-punctuation" maxLength={5} accessibilityLabel={`${label}: time`}
-            onChangeText={(v) => { setTime(v); update(date, v); }} />
-        </View>
-      </View>
-      {bad ? (
-        <T v="small" tone="danger">Write the date as year-month-day, like 2027-03-14, and the time like 18:00.</T>
-      ) : at ? (
-        <T v="caption" tone="ink3">
-          {at.toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}
-          {at.getTime() < Date.now() ? ". This time has passed, so the site shows the line below instead." : ""}
-        </T>
-      ) : null}
-    </View>
   );
 }
 
