@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { MarketingFooter } from "@/components/marketing/MarketingFooter";
 import { MarketingHeader } from "@/components/marketing/MarketingHeader";
 import { FeatureTabs } from "@/components/marketing/FeatureTabs";
+import { SiteShowcase } from "@/components/marketing/SiteShowcase";
 import { demoPhoto } from "@/lib/photos";
 
 export const metadata: Metadata = {
@@ -55,11 +56,10 @@ export default function Start() {
             </div>
           </div>
           <div className="wide" style={{ marginTop: 56 }}>
-            <figure className="hx-browser">
-              <div className="hx-browser-bar" aria-hidden="true"><span /><span /><span /><p>kerbstall.com/sugarrushbakes</p></div>
+            <div className="hx-shot">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/marketing/site-sugarrushbakes.jpg" alt="Sugar Rush Bakes' website, made on Kerbstall" fetchPriority="high" />
-            </figure>
+              <img src="/marketing/site-sharplines.jpg" alt="Sharp Lines Barbers' website, made on Kerbstall" fetchPriority="high" />
+            </div>
           </div>
         </section>
 
@@ -86,31 +86,20 @@ export default function Start() {
             <div className="stack gap-12">
               <h2 id="websites-title" className="hx-h2">Your own website, live today.</h2>
               <p className="hx-sub">
-                Pick a design made for your kind of business. The sections and words are already written, so you change your photos and prices, click any text to
-                edit it, and publish. Bookings, your shop and your reviews are built in.
+                Ten designs for every kind of business, with the sections and words already written. Add your photos and prices, click any text to change it,
+                and publish. Bookings, your shop and your reviews are built in. Click a site below to look around it.
               </p>
             </div>
             <Link href="/start/setup" className="btn btn-primary">Build your website</Link>
           </div>
-          <div className="hx-sites">
-            <figure className="hx-browser">
-              <div className="hx-browser-bar" aria-hidden="true"><span /><span /><span /><p>kerbstall.com/ivyhair</p></div>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/marketing/site-ivyhair.jpg" alt="Ivy Hair Studio's website" loading="lazy" />
-            </figure>
-            <div className="hx-sites-side">
-              <figure className="hx-browser">
-                <div className="hx-browser-bar" aria-hidden="true"><span /><span /><span /><p>kerbstall.com/framebytobi</p></div>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/marketing/site-framebytobi.jpg" alt="Frame by Tobi's website" loading="lazy" />
-              </figure>
-              <figure className="hx-browser">
-                <div className="hx-browser-bar" aria-hidden="true"><span /><span /><span /><p>kerbstall.com/northstitch</p></div>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/marketing/site-northstitch.jpg" alt="Northstitch's website" loading="lazy" />
-              </figure>
-            </div>
-          </div>
+          <SiteShowcase
+            sites={[
+              { slug: "ivyhair", name: "Ivy Hair Studio", trade: "Braids", template: "Soft" },
+              { slug: "sharplines", name: "Sharp Lines Barbers", trade: "Barber", template: "After dark" },
+              { slug: "mamats", name: "Mama T's Kitchen", trade: "Home cooking", template: "Bold" },
+              { slug: "crumbandco", name: "Crumb & Co", trade: "Bakery", template: "Classic" },
+            ]}
+          />
           <div className="hx-site-points">
             {[
               ["Designs for your trade", "Starters for hair, nails, barbers, tutors, photographers, food and shops."],
