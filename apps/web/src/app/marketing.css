@@ -162,30 +162,26 @@ ol.mk-steps { margin: 0; padding: 0; }
 @media (max-width: 760px) { .hx-block { padding-top: 80px; } }
 .hx-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; margin-bottom: 32px; }
 
-/* hero: centred words, search, then two rows of real businesses */
-.hx-hero { padding-top: clamp(56px, 8vw, 104px); overflow: hidden; }
-.hx-hero-copy { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 22px; }
-.hx-hero-copy .hx-display { max-width: 15ch; }
-.hx-search { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 560px; background: var(--white); border: 1px solid var(--line-strong); border-radius: 999px; padding: 6px 6px 6px 20px; margin-top: 6px; box-shadow: 0 10px 40px rgba(0,0,0,0.06); transition: border-color var(--fast) var(--ease); }
+/* hero: a short headline and search, then photographs fill the rest of the first screen (about 70% of it) */
+.hx-hero { padding-top: clamp(24px, 3.5vh, 40px); overflow: hidden; }
+.hx-hero-copy { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; flex: none; }
+.hx-hero-copy .hx-display { font-size: clamp(32px, 3.6vw, 50px); line-height: 1.04; letter-spacing: -0.04em; max-width: 20ch; }
+.hx-hero-copy .hx-lede { font-size: 17px; line-height: 26px; }
+.hx-search { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 560px; background: var(--white); border: 1px solid var(--line-strong); border-radius: 999px; padding: 5px 5px 5px 20px; margin-top: 4px; transition: border-color var(--fast) var(--ease); }
 .hx-search:focus-within { border-color: var(--ink); }
-.hx-search input { flex: 1; min-width: 0; border: 0; outline: 0; font: inherit; font-size: 16px; height: 44px; background: transparent; }
-.hx-search .btn { border-radius: 999px; height: 44px; padding: 0 22px; }
+.hx-search input { flex: 1; min-width: 0; border: 0; outline: 0; font: inherit; font-size: 16px; height: 42px; background: transparent; }
+.hx-search .btn { border-radius: 999px; height: 42px; padding: 0 22px; }
 
-.hx-rail { margin-top: clamp(48px, 6vw, 72px); display: flex; flex-direction: column; gap: 12px; }
-.hx-rail-row { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
-.hx-rail-track { display: flex; gap: 12px; width: max-content; margin: 0; padding: 0; list-style: none; animation: hx-slide 70s linear infinite; }
-.hx-rail-row.reverse .hx-rail-track { animation-direction: reverse; animation-duration: 80s; }
+.hx-rail { margin-top: clamp(20px, 3vh, 32px); }
+.hx-rail-track { display: flex; gap: 12px; width: max-content; margin: 0; padding: 0; list-style: none; animation: hx-slide 90s linear infinite; }
 .hx-rail:hover .hx-rail-track { animation-play-state: paused; }
-.hx-rail-card { position: relative; width: 260px; height: 320px; border-radius: 20px; overflow: hidden; background: var(--surface); flex: none; }
-.hx-rail-row.reverse .hx-rail-card { width: 300px; height: 220px; }
+/* the photos take what is left of the first screen once the headline and search are drawn */
+.hx-rail-card { position: relative; height: clamp(340px, calc(100svh - 384px), 760px); aspect-ratio: 3 / 4; border-radius: 20px; overflow: hidden; background: var(--surface); flex: none; }
 .hx-rail-card img { width: 100%; height: 100%; object-fit: cover; }
-.hx-rail-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 55%, rgba(0,0,0,0.65) 100%); }
-.hx-rail-label { position: absolute; left: 16px; right: 16px; bottom: 14px; z-index: 1; display: flex; flex-direction: column; color: #fff; }
-.hx-rail-label .caption { color: rgba(255,255,255,0.82); }
-@media (max-width: 760px) {
-  .hx-rail-card { width: 200px; height: 250px; }
-  .hx-rail-row.reverse .hx-rail-card { width: 230px; height: 170px; }
-}
+.hx-rail-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 60%, rgba(0,0,0,0.6) 100%); }
+.hx-rail-label { position: absolute; left: 18px; right: 18px; bottom: 16px; z-index: 1; display: flex; flex-direction: column; color: #fff; }
+.hx-rail-label .small { color: rgba(255,255,255,0.85); }
+@media (max-width: 760px) { .hx-rail-card { height: clamp(300px, calc(100svh - 420px), 560px); } }
 @keyframes hx-slide { to { transform: translateX(-50%); } }
 
 /* category shortcuts above the top rated list */
@@ -200,7 +196,7 @@ ol.mk-steps { margin: 0; padding: 0; }
 .hx-role::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(0,0,0,0) 15%, rgba(0,0,0,0.88) 100%); }
 .hx-role:hover img { transform: scale(1.04); filter: grayscale(0); }
 .hx-role-body { position: absolute; inset: auto 0 0 0; padding: clamp(24px, 3vw, 40px); display: flex; flex-direction: column; gap: 14px; }
-.hx-role .hx-eyebrow { color: rgba(255,255,255,0.8); }
+.hx-role-for { font-size: 15px; font-weight: 600; margin: 0; color: rgba(255,255,255,0.85); }
 .hx-role-word { font-size: clamp(72px, 10vw, 140px); line-height: 0.85; font-weight: 600; letter-spacing: -0.06em; margin: 0; }
 .hx-role ul { list-style: none; margin: 4px 0 0; padding: 0; border-top: 1px solid rgba(255,255,255,0.3); }
 .hx-role li { padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.3); font-size: 15px; color: rgba(255,255,255,0.9); }
@@ -279,7 +275,7 @@ ol.mk-steps { margin: 0; padding: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   .hx-rail-track { animation: none; }
-  .hx-rail-row { overflow-x: auto; }
+  .hx-rail { overflow-x: auto; }
   .hx-role img, .hx-cat img { transition: none; }
 }
 
@@ -311,3 +307,30 @@ ol.mk-steps { margin: 0; padding: 0; }
 .hx-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 0; padding: 0; }
 .hx-steps > li { list-style: none; background: var(--surface); border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 10px; }
 @media (max-width: 760px) { .hx-steps { grid-template-columns: 1fr; } }
+
+/* what a business gets: three photo cards, then the plain facts and one button */
+.hx-benefits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.hx-benefit { display: flex; flex-direction: column; gap: 10px; }
+.hx-benefit-img { aspect-ratio: 4 / 3; border-radius: 20px; overflow: hidden; background: var(--surface); border: 1px solid var(--line); margin-bottom: 6px; }
+.hx-benefit-img img { width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+.hx-proof { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; margin-top: 40px; padding: 24px 28px; border-radius: 20px; background: var(--surface); }
+.hx-proof ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 12px 28px; flex-wrap: wrap; }
+.hx-proof li { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; }
+@media (max-width: 860px) { .hx-benefits { grid-template-columns: 1fr; } .hx-proof .btn { width: 100%; } }
+
+/* business page: tools as a plain grid of cards on white */
+.hx-tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.hx-tools li { border: 1px solid var(--line); border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 8px; }
+.hx-tools li svg { margin-bottom: 8px; }
+@media (max-width: 860px) { .hx-tools { grid-template-columns: 1fr; } }
+.hx-facts.light > div { border-color: var(--line); }
+.hx-facts.light .small { color: var(--ink2); }
+
+/* sign in: many kinds of business, not one */
+.auth-side { display: flex; flex-direction: column; gap: 16px; padding: 16px 16px 24px 0; }
+.auth-mosaic { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr; gap: 10px; min-height: 0; }
+.auth-mosaic figure { position: relative; margin: 0; border-radius: 18px; overflow: hidden; background: var(--surface); }
+.auth-mosaic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.auth-mosaic figcaption { position: absolute; left: 10px; bottom: 10px; background: rgba(255,255,255,0.95); color: var(--ink); border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 600; }
+.auth-side-line { margin: 0; font-size: 17px; line-height: 24px; font-weight: 600; letter-spacing: -0.01em; max-width: 40ch; }
+@media (max-width: 900px) { .auth-side { display: none; } }

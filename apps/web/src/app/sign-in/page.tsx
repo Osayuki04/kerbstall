@@ -16,19 +16,31 @@ export default function SignIn() {
             <Form />
           </Suspense>
         </div>
-        <div className="auth-photo" aria-hidden="true">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={demoPhoto("lashedbyzara/cover.jpg")} alt="" />
-          <div className="scrim" />
-          <div className="quote stack gap-8">
-            <p className="title" style={{ color: "var(--white)" }}>“My lashes have never looked this good. Booked my infills already.”</p>
-            <p className="small" style={{ color: "rgba(255,255,255,0.8)" }}>A customer of Lashed by Zara, Fallowfield</p>
+        <div className="auth-side" aria-hidden="true">
+          <div className="auth-mosaic">
+            {AUTH_PHOTOS.map((p) => (
+              <figure key={p.src}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={demoPhoto(p.src)} alt="" />
+                <figcaption>{p.label}</figcaption>
+              </figure>
+            ))}
           </div>
+          <p className="auth-side-line">Food, hair, nails, tutoring, photos, clothing and more, from students near you.</p>
         </div>
       </main>
     </>
   );
 }
+
+const AUTH_PHOTOS = [
+  { src: "prepbydami/cover.jpg", label: "Meal prep" },
+  { src: "fadefactory/cover.jpg", label: "Barbers" },
+  { src: "sugarrushbakes/cover.jpg", label: "Cakes" },
+  { src: "northstitch/cover.jpg", label: "Clothing" },
+  { src: "topmarkstutoring/cover.jpg", label: "Tutoring" },
+  { src: "glosstheory/cover.jpg", label: "Nails" },
+];
 
 function Form() {
   const router = useRouter();

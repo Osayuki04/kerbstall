@@ -55,7 +55,6 @@ export default function Start() {
       <main className="hx">
         <section className="hx-hero" aria-labelledby="hero-title">
           <div className="wide hx-hero-copy">
-            <p className="hx-eyebrow">Kerbstall for business</p>
             <h1 id="hero-title" className="hx-display">Run your business on Kerbstall.</h1>
             <p className="hx-lede">
               Take bookings and deposits, sell products and food, create your own packages and get a website with your name on it. Built for students who
@@ -101,7 +100,6 @@ export default function Start() {
         <section id="websites" className="wide hx-block" aria-labelledby="websites-title">
           <div className="hx-head">
             <div className="stack gap-12">
-              <p className="hx-eyebrow">Websites</p>
               <h2 id="websites-title" className="hx-h2">Your own website, live today.</h2>
               <p className="hx-sub">
                 Pick a design made for your kind of business. The sections and words are already written, so you change your photos and prices, click any text to
@@ -147,7 +145,6 @@ export default function Start() {
         <section id="packages" className="wide hx-block" aria-labelledby="packages-title">
           <div className="hx-head">
             <div className="stack gap-12">
-              <p className="hx-eyebrow">Packages</p>
               <h2 id="packages-title" className="hx-h2">Create your own packages.</h2>
               <p className="hx-sub">Decide how people pay you. Sell sessions in blocks, bundle things together, offer extras and keep regulars on a monthly plan.</p>
             </div>
@@ -167,23 +164,20 @@ export default function Start() {
           </div>
         </section>
 
-        <section className="hx-dark" aria-labelledby="tools">
-          <div className="wide">
-            <p className="hx-eyebrow">Everything else</p>
-            <h2 id="tools" className="hx-h2">The whole business, in one app.</h2>
-            <ul className="hx-rows hx-rows-grid">
-              {TOOLS.map((t) => (
-                <li key={t.title}>
-                  <t.icon size={20} strokeWidth={1.5} aria-hidden="true" />
-                  <div>
-                    <p className="heading">{t.title}</p>
-                    <p className="small">{t.body}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
+        <section className="wide hx-block" aria-labelledby="tools">
+          <div className="hx-head">
+            <h2 id="tools" className="hx-h2">Everything else you need, already included.</h2>
           </div>
-          <div className="wide hx-facts">
+          <ul className="hx-tools">
+            {TOOLS.map((t) => (
+              <li key={t.title}>
+                <t.icon size={22} strokeWidth={1.5} aria-hidden="true" />
+                <p className="heading">{t.title}</p>
+                <p className="small muted">{t.body}</p>
+              </li>
+            ))}
+          </ul>
+          <div className="hx-facts light">
             {[["£0", "to start, no card needed"], ["5 min", "to set up your business"], ["1 day", "for most checks to clear"], ["£12", "a month for Pro, if you want it"]].map(([n, l]) => (
               <div key={l}>
                 <p className="hx-fact">{n}</p>

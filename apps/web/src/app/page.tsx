@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, CalendarCheck, Globe, Layers, MessageCircle, PoundSterling, Search, ShoppingBag } from "lucide-react";
+import { ArrowRight, Check, Search } from "lucide-react";
 import { MarketingFooter } from "@/components/marketing/MarketingFooter";
 import { MarketingHeader } from "@/components/marketing/MarketingHeader";
 import { PhotoRail } from "@/components/marketing/PhotoRail";
@@ -16,26 +16,22 @@ export const metadata: Metadata = {
     "Book student barbers, nail techs, tutors and photographers, and order meal prep, cakes and clothing from student businesses near you. Run a business? Take bookings, sell and get your own website on Kerbstall.",
 };
 
-/** Real businesses on Kerbstall, shown in the moving gallery under the headline. */
-const RAIL_TOP = [
-  { photo: "fadefactory/cover.jpg", name: "Fade Factory", type: "Barber" },
-  { photo: "glosstheory/cover.jpg", name: "Gloss Theory", type: "Nails" },
+/** Real businesses on Kerbstall, shown in the moving gallery that fills the first screen. */
+const RAIL = [
   { photo: "prepbydami/cover.jpg", name: "Prep by Dami", type: "Meal prep" },
-  { photo: "topmarkstutoring/cover.jpg", name: "Top Marks", type: "Tutoring" },
-  { photo: "northstitch/cover.jpg", name: "Northstitch", type: "Clothing" },
-  { photo: "lashedbyzara/cover.jpg", name: "Lashed by Zara", type: "Lashes" },
-  { photo: "fixitcampus/cover.jpg", name: "FixIt Campus", type: "Phone repair" },
-  { photo: "kikigems/cover.jpg", name: "Kiki Gems", type: "Jewellery" },
-];
-const RAIL_BOTTOM = [
+  { photo: "fadefactory/cover.jpg", name: "Fade Factory", type: "Barber" },
   { photo: "sugarrushbakes/cover.jpg", name: "Sugar Rush Bakes", type: "Cakes" },
+  { photo: "glosstheory/cover.jpg", name: "Gloss Theory", type: "Nails" },
+  { photo: "topmarkstutoring/cover.jpg", name: "Top Marks", type: "Tutoring" },
+  { photo: "spiceroute/cover.jpg", name: "Spice Route", type: "Home cooking" },
+  { photo: "northstitch/cover.jpg", name: "Northstitch", type: "Clothing" },
   { photo: "framebytobi/1.jpg", name: "Frame by Tobi", type: "Photography" },
   { photo: "curlhouse/cover.jpg", name: "Curl House", type: "Hair" },
+  { photo: "fixitcampus/cover.jpg", name: "FixIt Campus", type: "Phone repair" },
   { photo: "liftlab/cover.jpg", name: "Lift Lab", type: "Personal training" },
+  { photo: "kikigems/cover.jpg", name: "Kiki Gems", type: "Jewellery" },
+  { photo: "lashedbyzara/cover.jpg", name: "Lashed by Zara", type: "Lashes" },
   { photo: "wickandwhim/cover.jpg", name: "Wick & Whim", type: "Candles" },
-  { photo: "theglowroom/cover.jpg", name: "The Glow Room", type: "Skincare" },
-  { photo: "spiceroute/cover.jpg", name: "Spice Route", type: "Home cooking" },
-  { photo: "loopandlily/cover.jpg", name: "Loop & Lily", type: "Crochet" },
 ];
 
 const CATEGORIES = [
@@ -55,16 +51,14 @@ const QUICK = [
   ["nails", "Nails"],
   ["tutoring", "Tutoring"],
   ["meal_prep", "Meal prep"],
+  ["cakes", "Cakes"],
   ["clothing", "Clothing"],
 ];
 
-const TOOLS = [
-  { icon: CalendarCheck, title: "Bookings and deposits", body: "Customers pick a time you are free and pay a deposit, so no-shows cost them, not you." },
-  { icon: Globe, title: "Your own website", body: "Pick a design for your kind of business, change the words and photos, and publish it today." },
-  { icon: Layers, title: "Packages you design", body: "Session packs, bundles, add-ons and memberships, priced how you want." },
-  { icon: ShoppingBag, title: "A shop and food orders", body: "Sell what you make with stock that counts down, or post a weekly menu with collection slots." },
-  { icon: MessageCircle, title: "One inbox", body: "Questions from your page, your website and your bookings in one place." },
-  { icon: PoundSterling, title: "Paid to your bank", body: "Card and Pay by Bank go straight to your account. Every payment and payout in one list." },
+const BENEFITS = [
+  { title: "Get booked while you are in lectures", body: "Customers pick a time you are free and pay a deposit upfront. You get a notification, not a long DM thread.", img: demoPhoto("fadefactory/2.jpg") },
+  { title: "Your own website in an afternoon", body: "Pick a design made for your trade, add your photos and prices, and publish at kerbstall.com/yourname.", img: "/marketing/site-ivyhair.jpg" },
+  { title: "Sell packages, products and food", body: "Session packs, bundles and add-ons, a shop that tracks stock, or a weekly menu with collection times.", img: demoPhoto("prepbydami/3.jpg") },
 ];
 
 const QUESTIONS = [
@@ -112,21 +106,15 @@ export default async function Home() {
         <section className="hx-hero" aria-labelledby="hero-title">
           <div className="wide hx-hero-copy">
             <h1 id="hero-title" className="hx-display">Book and buy from student businesses near you.</h1>
-            <p className="hx-lede">
-              Haircuts, nails, lashes, tutoring, photoshoots, meal prep, cakes and clothing, from students who run it properly. Find them, book them and pay
-              them in one place.
-            </p>
+            <p className="hx-lede">Food, haircuts, nails, tutoring, photos, cakes and clothing, booked and paid for in one place.</p>
             <form action="/explore" role="search" className="hx-search">
               <Search size={18} strokeWidth={1.6} aria-hidden="true" />
               <label htmlFor="hero-q" className="sr-only">Search Kerbstall</label>
               <input id="hero-q" name="q" placeholder="Search fades, BIAB, maths tutor, meal prep" />
               <button className="btn btn-primary btn-small">Search</button>
             </form>
-            <p className="small muted">
-              Run a business? <Link href="/start" className="accent">List it on Kerbstall for free</Link>
-            </p>
           </div>
-          <PhotoRail top={RAIL_TOP} bottom={RAIL_BOTTOM} />
+          <PhotoRail items={RAIL} />
         </section>
 
         {top.length ? (
@@ -151,7 +139,6 @@ export default async function Home() {
           <div className="hx-head">
             <div className="stack gap-12">
               <h2 id="ways-in" className="hx-h2">Book from student businesses, or run your own.</h2>
-              <p className="hx-sub">Kerbstall works both ways. Pick the one that is you.</p>
             </div>
           </div>
           <div className="hx-roles">
@@ -159,7 +146,7 @@ export default async function Home() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={demoPhoto("glosstheory/cover.jpg")} alt="" loading="lazy" />
               <div className="hx-role-body">
-                <p className="hx-eyebrow">If you want to book or buy</p>
+                <p className="hx-role-for">For customers</p>
                 <p className="hx-role-word">Book.</p>
                 <ul>
                   <li>See their work, prices and reviews first</li>
@@ -173,7 +160,7 @@ export default async function Home() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={demoPhoto("prepbydami/cover.jpg")} alt="" loading="lazy" />
               <div className="hx-role-body">
-                <p className="hx-eyebrow">If you run a business</p>
+                <p className="hx-role-for">For business owners</p>
                 <p className="hx-role-word">Sell.</p>
                 <ul>
                   <li>Take bookings, deposits and orders</li>
@@ -208,33 +195,33 @@ export default async function Home() {
           </div>
         </section>
 
-        <section className="hx-dark" aria-labelledby="for-business">
-          <div className="wide hx-dark-grid">
-            <div>
-              <p className="hx-eyebrow">For students who run a business</p>
-              <h2 id="for-business" className="hx-h2">Everything you need to run your business, in one app.</h2>
-              <ul className="hx-rows">
-                {TOOLS.map((t) => (
-                  <li key={t.title}>
-                    <t.icon size={20} strokeWidth={1.5} aria-hidden="true" />
-                    <div>
-                      <p className="heading">{t.title}</p>
-                      <p className="small">{t.body}</p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-              <div className="hx-actions">
-                <Link href="/start/setup" className="btn btn-inverse">List your business free</Link>
-                <Link href="/start" className="hx-link-light">See everything for businesses <ArrowRight size={16} strokeWidth={1.8} /></Link>
-              </div>
+        <section className="wide hx-block" aria-labelledby="for-business">
+          <div className="hx-head">
+            <div className="stack gap-12">
+              <h2 id="for-business" className="hx-h2">Run a business? Kerbstall does the admin.</h2>
+              <p className="hx-sub">Stop taking bookings in DMs and chasing people for money. Here is what you get when you list your business.</p>
             </div>
-            <figure className="hx-browser">
-              <div className="hx-browser-bar" aria-hidden="true"><span /><span /><span /><p>kerbstall.com/ivyhair</p></div>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/marketing/site-ivyhair.jpg" alt="Ivy Hair Studio's website, made on Kerbstall" loading="lazy" />
-              <figcaption className="small">Ivy Hair Studio&apos;s website, made with the Kerbstall website builder.</figcaption>
-            </figure>
+            <Link href="/start" className="btn btn-secondary">How it works for businesses</Link>
+          </div>
+          <div className="hx-benefits">
+            {BENEFITS.map((b) => (
+              <article key={b.title} className="hx-benefit">
+                <div className="hx-benefit-img">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={b.img} alt="" loading="lazy" />
+                </div>
+                <h3 className="title">{b.title}</h3>
+                <p className="body muted">{b.body}</p>
+              </article>
+            ))}
+          </div>
+          <div className="hx-proof">
+            <ul>
+              {["Free to start", "Live within a day", "Paid straight to your bank", "No Kerbstall fee on payments"].map((t) => (
+                <li key={t}><Check size={18} strokeWidth={2} aria-hidden="true" />{t}</li>
+              ))}
+            </ul>
+            <Link href="/start/setup" className="btn btn-primary">List your business free</Link>
           </div>
         </section>
 
