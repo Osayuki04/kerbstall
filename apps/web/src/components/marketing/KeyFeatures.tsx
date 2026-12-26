@@ -1,93 +1,102 @@
+import Link from "next/link";
 import { demoPhoto } from "@/lib/photos";
 
 /**
- * The Pro features that do work for the owner: a phone agent, a WhatsApp agent and analytics.
- * Each row is a photo with the feature shown working on top of it, text beside, sides alternating.
+ * Everything a business gets, laid out like a services list: each tile is a picture, a title, one line and a link.
+ * The three Pro features come first and larger, with the feature shown working on the picture.
  */
-const ROWS = [
+const PRO = [
   {
     id: "phone",
-    title: "A phone number with an agent that takes bookings",
-    body: "Customers call your Kerbstall number. The agent answers, asks what they want and when, checks your calendar and books them in. The booking appears in your dashboard and the customer gets a text to pay the deposit.",
-    points: ["Answers when you are busy or asleep", "Knows your services, prices and hours", "Every call written up for you to read"],
+    title: "Phone agent",
+    line: "Answers your calls, checks your calendar and books customers in.",
     photo: "fadefactory/cover.jpg",
-    alt: "A barber cutting a client's hair",
     panel: (
-      <div className="kf-call">
-        <p className="kf-label">Call from 07700 900481 · 1 min 12 s</p>
-        <p className="kf-say them">Hi, can I get a skin fade on Saturday?</p>
-        <p className="kf-say agent">I have 11:00 or 14:30 on Saturday. Which works for you?</p>
+      <>
+        <p className="kf-label">Call from 07700 900481</p>
+        <p className="kf-say them">Can I get a skin fade on Saturday?</p>
+        <p className="kf-say agent">I have 11:00 or 14:30. Which works?</p>
         <p className="kf-say them">14:30, please.</p>
-        <div className="kf-done">
-          <p className="kf-done-title">Booking made</p>
-          <p className="kf-row"><span>Skin fade</span><span>Sat 14:30</span></p>
-          <p className="kf-row"><span>Deposit link sent by text</span><span>£5</span></p>
-        </div>
-      </div>
+        <p className="kf-row strong"><span>Booked: Sat 14:30</span><span>Deposit sent</span></p>
+      </>
     ),
   },
   {
     id: "whatsapp",
-    title: "Run your business from WhatsApp",
-    body: "Message your Kerbstall agent like you would a friend. Ask what is booked tomorrow, how much stock is left or how the week went, and move or cancel bookings without opening the app.",
-    points: ["Your calendar, bookings and stock in one chat", "Move, cancel or add bookings by message", "A summary every morning, if you want one"],
+    title: "WhatsApp agent",
+    line: "Your bookings, stock and calendar in one chat. Ask it anything.",
     photo: "sugarrushbakes/cover.jpg",
-    alt: "Cupcakes with pink icing",
     panel: (
-      <div className="kf-chat">
+      <>
         <p className="kf-label">Kerbstall agent · WhatsApp</p>
         <p className="kf-msg me">What&apos;s booked tomorrow?</p>
-        <p className="kf-msg bot">3 collections: 2 red velvet boxes at 11:00 and a birthday cake at 16:00.</p>
-        <p className="kf-msg me">How many red velvet boxes are left?</p>
-        <p className="kf-msg bot">4 left this week. Want me to close orders when they sell out?</p>
-        <p className="kf-msg me">Yes</p>
-      </div>
+        <p className="kf-msg bot">3 collections: 2 red velvet boxes at 11:00 and a cake at 16:00.</p>
+        <p className="kf-msg me">How many boxes are left?</p>
+        <p className="kf-msg bot">4 left this week.</p>
+      </>
     ),
   },
   {
     id: "analytics",
-    title: "Run your business on real data, not vibes",
-    body: "See what you took, which days are busiest, what sells best and which regulars have stopped coming. Every number comes from your real bookings and orders.",
-    points: ["Takings by day, week and month", "Best sellers and busiest times", "Regulars who have not been back"],
+    title: "Analytics",
+    line: "Run your business on real data, not vibes.",
     photo: "prepbydami/2.jpg",
-    alt: "Meal prep boxes laid out on a counter",
     panel: (
-      <div className="kf-stats">
+      <>
         <p className="kf-label">This week</p>
-        <p className="kf-big num">£642 <span>up 18% on last week</span></p>
+        <p className="kf-big num">£642 <span>up 18%</span></p>
         <div className="kf-chart" aria-hidden="true">
           {[["M", 40], ["T", 55], ["W", 35], ["T", 70], ["F", 100], ["S", 90], ["S", 30]].map(([d, h], i) => (
             <div key={i}><span style={{ height: `${h}%` }} className={h === 100 ? "top" : undefined} /><small>{d}</small></div>
           ))}
         </div>
         <p className="kf-row"><span>Busiest day</span><span>Friday</span></p>
-        <p className="kf-row"><span>Best seller</span><span>Chicken and rice bowl</span></p>
-        <p className="kf-row"><span>Regulars not back in 6 weeks</span><span>3</span></p>
-      </div>
+      </>
     ),
   },
 ];
 
+const ALL = [
+  { title: "Your own website", line: "Ten designs, your words and photos, live today.", photo: "/marketing/site-sharplines.jpg?v=3", local: true, link: ["See the designs", "#websites"] },
+  { title: "Bookings and deposits", line: "Customers pick a free time and pay to hold it.", photo: "ivyhair/1.jpg", link: ["Set up free", "/start/setup"] },
+  { title: "Paid to your bank", line: "Card and Pay by Bank, straight to your account.", photo: "fadefactory/2.jpg", link: ["Set up free", "/start/setup"] },
+  { title: "Shop and food orders", line: "Products with stock, weekly menus and collection times.", photo: "prepbydami/1.jpg", link: ["Set up free", "/start/setup"] },
+  { title: "Packages and memberships", line: "Sell sessions in blocks, bundles, extras and monthly plans.", photo: "topmarkstutoring/2.jpg", link: ["See packages", "#packages"] },
+  { title: "Clients and messages", line: "Every customer, their visits and every message in one place.", photo: "topmarkstutoring/1.jpg", link: ["Set up free", "/start/setup"] },
+  { title: "Verified and reviewed", line: "A Verified badge and reviews only from real bookings.", photo: "theglowroom/1.jpg", link: ["Set up free", "/start/setup"] },
+  { title: "Found in search", line: "Students near you find your business on Kerbstall.", photo: "glosstheory/1.jpg", link: ["Set up free", "/start/setup"] },
+];
+
 export function KeyFeatures() {
   return (
-    <div className="kf">
-      {ROWS.map((r) => (
-        <article key={r.id} id={r.id} className="kf-item">
-          <div className="kf-art">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={demoPhoto(r.photo)} alt={r.alt} loading="lazy" />
-            <div className="kf-panel">{r.panel}</div>
-          </div>
-          <div className="kf-copy">
-            <p className="kf-pro">On Pro</p>
-            <h3 className="kf-title">{r.title}</h3>
-            <p className="kf-body">{r.body}</p>
-            <ul className="kf-points">
-              {r.points.map((p) => <li key={p}>{p}</li>)}
-            </ul>
-          </div>
-        </article>
-      ))}
-    </div>
+    <>
+      <div className="sv-pro">
+        {PRO.map((p) => (
+          <Link key={p.id} id={p.id} href="/pricing" className="sv-tile">
+            <div className="sv-art big">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={demoPhoto(p.photo)} alt="" loading="lazy" />
+              <div className="kf-panel">{p.panel}</div>
+            </div>
+            <h3 className="sv-title">{p.title} <span className="sv-pro-tag">Pro</span></h3>
+            <p className="sv-line">{p.line}</p>
+            <span className="sv-link">See Pro</span>
+          </Link>
+        ))}
+      </div>
+      <div className="sv-all">
+        {ALL.map((t) => (
+          <Link key={t.title} href={t.link[1]} className="sv-tile">
+            <div className="sv-art">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={t.local ? t.photo : demoPhoto(t.photo)} alt="" loading="lazy" />
+            </div>
+            <h3 className="sv-title">{t.title}</h3>
+            <p className="sv-line">{t.line}</p>
+            <span className="sv-link">{t.link[0]}</span>
+          </Link>
+        ))}
+      </div>
+    </>
   );
 }

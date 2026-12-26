@@ -2,7 +2,6 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { MarketingFooter } from "@/components/marketing/MarketingFooter";
 import { MarketingHeader } from "@/components/marketing/MarketingHeader";
-import { FeatureTabs } from "@/components/marketing/FeatureTabs";
 import { GetStarted } from "@/components/marketing/GetStarted";
 import { KeyFeatures } from "@/components/marketing/KeyFeatures";
 import { PhotoRail, RAIL } from "@/components/marketing/PhotoRail";
@@ -95,10 +94,9 @@ export default function Start() {
         <section id="agents" className="wide hx-block" aria-labelledby="agents-title">
           <div className="hx-head">
             <div className="stack gap-12">
-              <h2 id="agents-title" className="hx-h2">Kerbstall answers the phone, so you can get on with the work.</h2>
-              <p className="hx-sub">A phone agent that books customers in, a WhatsApp agent that knows your bookings and stock, and numbers that show how the business is really doing.</p>
+              <h2 id="agents-title" className="hx-h2">Our services</h2>
+              <p className="hx-sub">Everything Kerbstall does for your business.</p>
             </div>
-            <Link href="/pricing" className="btn btn-secondary">See Pro</Link>
           </div>
           <KeyFeatures />
         </section>
@@ -177,21 +175,6 @@ export default function Start() {
                 <h3 className="title">{p.title}</h3>
                 <p className="small muted">{p.body}</p>
               </article>
-            ))}
-          </div>
-        </section>
-
-        <section className="wide hx-block" aria-labelledby="tools">
-          <div className="hx-head">
-            <h2 id="tools" className="hx-h2">Everything else you need to run it, already included.</h2>
-          </div>
-          <FeatureTabs />
-          <div className="hx-facts light">
-            {[["£0", "to start, no card needed"], ["5 min", "to set up your business"], ["1 day", "for most checks to clear"]].map(([n, l]) => (
-              <div key={l}>
-                <p className="hx-fact">{n}</p>
-                <p className="small">{l}</p>
-              </div>
             ))}
           </div>
         </section>
