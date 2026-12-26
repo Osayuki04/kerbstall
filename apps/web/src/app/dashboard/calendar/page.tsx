@@ -28,7 +28,7 @@ export default function Calendar() {
 
   const q = useQuery({
     queryKey: ["calendar", business.id, iso(week)],
-    queryFn: () => unwrap(api.GET("/v1/business/{businessId}/calendar", { params: { path: { businessId: business.id! }, query: { from: iso(week), to: iso(end) } } })),
+    queryFn: () => unwrap(api.GET("/v1/business/{businessId}/calendar", { params: { path: { businessId: business.id! }, query: { from: week.toISOString(), to: end.toISOString() } } })),
   });
   const act = useMutation({
     mutationFn: ({ id, action }: { id: string; action: "complete" | "no-show" }) =>

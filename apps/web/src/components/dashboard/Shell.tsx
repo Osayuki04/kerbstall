@@ -28,7 +28,7 @@ export function Shell({ children }: { children: ReactNode }) {
   return (
     <div className="shell">
       <nav className="side" aria-label="Dashboard">
-        <span className="brand">plug</span>
+        <span className="brand">kerbstall</span>
         {all.length > 1 ? (
           <select className="select" style={{ height: 40, marginBottom: 12, background: "rgba(255,255,255,0.08)", color: "white", border: 0 }} value={business.id} onChange={(e) => choose(e.target.value)} aria-label="Business">
             {all.map((m) => <option key={m.business.id} value={m.business.id}>{m.business.name}</option>)}
