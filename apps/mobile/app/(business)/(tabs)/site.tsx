@@ -3,13 +3,13 @@ import { router } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { useState } from "react";
 import { Alert, Share, View } from "react-native";
-import { Check, Copy, Eye, FileText, Globe, Image as ImageIcon, Inbox, Link2, Palette, QrCode, Star } from "lucide-react-native";
+import { Check, Copy, Eye, FileText, Globe, Image as ImageIcon, Inbox, LayoutTemplate, Link2, Palette, QrCode, Star } from "lucide-react-native";
 import { TabTitle, errorText } from "@/components/biz";
 import { useSaveDraft, useSaveSite, useSite, useSiteAction, useSiteMessages, useSitePreview, type SiteDoc } from "@/components/SiteDesign";
 import { Async, Badge, Button, Card, IconButton, List, Row, Screen, T, Toggle, colors } from "@/components/ui";
 import { useBiz } from "@/lib/biz";
 
-/** B18 The site: its link, preview and publish, and the way into pages, style, photos and messages. */
+/** B18 The site: its link, preview and publish, and the way into templates, pages, style, photos and messages. */
 export default function SiteTab() {
   const { food } = useBiz();
   const site = useSite();
@@ -68,9 +68,11 @@ export default function SiteTab() {
               )}
 
               <List>
+                <Row testID="site-templates" left={I(LayoutTemplate)} title="Templates" sub={`Ten designs for ${s.familyName ? `${s.familyName.toLowerCase()} businesses` : "your business"}, with your photos`}
+                  onPress={() => router.push("/(business)/site-templates")} chevron />
                 <Row testID="site-pages" left={I(FileText)} title="Pages and sections" sub={`Home${pages.length ? ` and ${pages.length} more ${pages.length === 1 ? "page" : "pages"}` : ""} · ${sections} sections`}
                   onPress={() => router.push("/(business)/site-pages")} chevron />
-                <Row testID="site-style" left={I(Palette)} title="Style" sub="Look, starters, font, colours and buttons" onPress={() => router.push("/(business)/site-style")} chevron />
+                <Row testID="site-style" left={I(Palette)} title="Style" sub="Brand colour, buttons, font and background" onPress={() => router.push("/(business)/site-style")} chevron />
                 <Row left={I(ImageIcon)} title="Photos" sub={doc.media?.length ? `${doc.media.length} on your site` : "Upload photos for your sections"} onPress={() => router.push("/(business)/site-photos")} chevron />
                 <Row left={I(Inbox)} title="Messages" sub="From your contact and sign-up forms" right={unread > 0 ? <Badge label={`${unread} new`} kind="solid" /> : undefined}
                   onPress={() => router.push("/(business)/site-messages")} chevron />

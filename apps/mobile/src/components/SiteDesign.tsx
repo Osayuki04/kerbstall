@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { Alert, Platform, Pressable, View } from "react-native";
 import { Check } from "lucide-react-native";
-import { FONT_LABELS, PALETTES, addMedia, styleOf, type SiteDoc, type SiteStyle } from "@plug/api-client";
+import { BUTTON_STYLES, FONT_LABELS, PALETTES, addMedia, styleOf, type SiteDoc, type SiteStyle } from "@plug/api-client";
 import { errorText } from "./biz";
 import { Badge, List, Section, Segmented, T, Toggle, colors } from "./ui";
 import { api, unwrap, type Schemas } from "@/lib/api";
@@ -72,7 +72,58 @@ export function useSiteAction() {
 /** A private link to the draft, for 30 minutes, so the owner sees their changes on the real site before publishing. */
 export function useSitePreview() {
   const { p } = useBiz();
-  return useMutation({ mutationFn: () => unwrap(api.POST("/v1/business/{businessId}/site/preview", { params: p() })) });
+  return useMutation({
+    mutationFn: (template?: string) =>
+      unwrap(api.POST("/v1/business/{businessId}/site/preview", { params: { ...p(), query: template ? { template } : undefined } })),
+  });
+}
+
+/** The ten templates for this kind of business, each filled with the business's own photos, services and words. */
+export function useTemplatePreviews() {
+  const { id, p } = useBiz();
+  return useQuery({
+    queryKey: ["site-templates", id],
+    queryFn: () => unwrap(api.GET("/v1/business/{businessId}/site/templates", { params: p() })),
+    enabled: !!id,
+    staleTime: 5 * 60_000,
+  });
+}
+
+/** The brand colour swatches. Every template and section uses the colour picked here. */
+export function BrandColours({ site }: { site: Site }) {
+  const draft = useSaveDraft();
+  const doc = (site.draft ?? {}) as SiteDoc;
+  const palette = Object.entries((site.palette ?? {}) as Record<string, string>);
+  return (
+    <View style={{ gap: 8 }}>
+      <View style={{ flexDirection: "row", gap: 10, flexWrap: "wrap" }} accessibilityRole="radiogroup">
+        {palette.map(([name, hex]) => {
+          const on = doc.brandColour?.toUpperCase() === hex.toUpperCase();
+          return (
+            <Pressable key={hex} testID={`brand-${name}`} accessibilityRole="radio" accessibilityLabel={name} accessibilityState={{ checked: on }} onPress={() => draft.mutate({ ...doc, brandColour: hex })}
+              style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: hex, alignItems: "center", justifyContent: "center", borderWidth: on ? 3 : 0, borderColor: colors.ink }}>
+              {on && <Check size={16} color={colors.white} strokeWidth={2.2} />}
+            </Pressable>
+          );
+        })}
+      </View>
+      {!site.pro && <T v="caption" tone="ink2">Any colour with Pro</T>}
+      {draft.isError && <T v="small" tone="danger" accessibilityRole="alert">{errorText(draft.error)}</T>}
+    </View>
+  );
+}
+
+/** A small "Book now" drawn in each button style, so the choice shows rather than tells. */
+function ButtonSample({ kind, colour }: { kind: string; colour: string }) {
+  const base = { height: 30, paddingHorizontal: 12, alignItems: "center" as const, justifyContent: "center" as const, borderRadius: 6 };
+  const box =
+    kind === "outline" ? { ...base, borderWidth: 1.5, borderColor: colour }
+    : kind === "soft" ? { ...base, backgroundColor: colour + "26" }
+    : kind === "pill" ? { ...base, borderRadius: 999, backgroundColor: colour }
+    : kind === "underline" ? { ...base, paddingHorizontal: 2, borderBottomWidth: 1.5, borderColor: colour, borderRadius: 0 }
+    : { ...base, backgroundColor: colour };
+  const ink = kind === "solid" || kind === "pill" ? colors.white : colour;
+  return <View style={box}><T v="caption" style={{ color: ink, fontWeight: "600" }}>Book now</T></View>;
 }
 
 /** Messages and sign-ups sent from the site's forms. */
@@ -164,7 +215,7 @@ function TemplateGrid({ items, current, busy, onPick }: { items: Schemas["SiteDo
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** The whole site's look: template, ready-made starters, font, background, brand colour, corners, buttons and the "Powered by" line. */
+/** The whole site's look: brand colour first, then style presets, buttons, font, background, corners and the "Powered by" line. */
 export function SiteDesign({ site }: { site: Site }) {
   const save = useSaveSite();
   const draft = useSaveDraft();
@@ -173,36 +224,37 @@ export function SiteDesign({ site }: { site: Site }) {
   const look = styleOf(doc);
   const opts = (site.styleOptions ?? {}) as Record<string, string[]>;
   const setStyle = (key: keyof SiteStyle, v: string) => draft.mutate({ ...doc, style: { ...look, [key]: v } });
-  const palette = Object.entries((site.palette ?? {}) as Record<string, string>);
-  const templates = site.templates ?? [];
-  const looks = templates.filter((t) => t.group !== "starter");
-  const starters = templates.filter((t) => t.group === "starter");
+  const looks = (site.templates ?? []).filter((t) => t.group !== "starter" && t.group !== "template");
   const error = save.error ?? draft.error ?? action.error;
-  const reset = (key: string, name: string, message: string) =>
-    Alert.alert(`Start from ${name}?`, message, [
-      { text: "Cancel", style: "cancel" },
-      { text: "Start", style: "destructive", onPress: () => action.mutate({ kind: "template", template: key, reset: true }) },
-    ]);
+  const brand = doc.brandColour ?? colors.ink;
 
   return (
     <View style={{ gap: 22 }}>
-      <Section title="Look">
-        <T v="small" tone="ink2">Changes the whole look. Your pages and words stay.</T>
+      <Section title="Brand colour">
+        <T v="small" tone="ink2">Buttons, highlights and coloured sections use it.</T>
+        <BrandColours site={site} />
+      </Section>
+
+      <Section title="Style presets">
+        <T v="small" tone="ink2">Changes the font, background, corners and buttons in one go. Your pages and words stay. For a whole new site, see Templates.</T>
         <TemplateGrid items={looks} current={doc.template} busy={action.isPending}
           onPick={(t) => doc.template !== t.key && action.mutate({ kind: "template", template: t.key!, reset: false })} />
       </Section>
 
-      {starters.length > 0 && (
-        <Section title="Start from a ready-made site">
-          <T v="small" tone="ink2">Sections and words written for your kind of business, ready to type over. Your photos stay.</T>
-          <TemplateGrid items={starters} current={doc.template} busy={action.isPending}
-            onPick={(t) => reset(t.key!, t.name ?? "this starter", `Your pages, sections and their words are replaced with the ${t.name} starter. Your photos stay.`)} />
-        </Section>
-      )}
-
-      <Pressable accessibilityRole="button" onPress={() => reset(doc.template ?? "studio", "this template again", "Your pages, sections and their text are replaced. Your photos stay.")}>
-        <T v="smallStrong" style={{ textDecorationLine: "underline" }}>Start again from this template</T>
-      </Pressable>
+      <Section title="Buttons">
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }} accessibilityRole="radiogroup">
+          {(opts.buttons ?? Object.keys(BUTTON_STYLES)).map((k) => {
+            const on = look.buttons === k;
+            return (
+              <Pressable key={k} testID={`buttons-${k}`} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={BUTTON_STYLES[k] ?? cap(k)} onPress={() => setStyle("buttons", k)}
+                style={{ width: "31%", paddingVertical: 12, alignItems: "center", gap: 8, borderRadius: 10, borderWidth: on ? 2 : 1, borderColor: on ? colors.ink : colors.lineStrong }}>
+                <ButtonSample kind={k} colour={brand} />
+                <T v="caption">{BUTTON_STYLES[k] ?? cap(k)}</T>
+              </Pressable>
+            );
+          })}
+        </View>
+      </Section>
 
       <Section title="Font">
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }} accessibilityRole="radiogroup">
@@ -236,32 +288,11 @@ export function SiteDesign({ site }: { site: Site }) {
         </View>
       </Section>
 
-      <Section title="Brand colour">
-        <T v="small" tone="ink2">Buttons and coloured sections use it.</T>
-        <View style={{ flexDirection: "row", gap: 10, flexWrap: "wrap" }} accessibilityRole="radiogroup">
-          {palette.map(([name, hex]) => {
-            const on = doc.brandColour?.toUpperCase() === hex.toUpperCase();
-            return (
-              <Pressable key={hex} accessibilityRole="radio" accessibilityLabel={name} accessibilityState={{ checked: on }} onPress={() => draft.mutate({ ...doc, brandColour: hex })}
-                style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: hex, alignItems: "center", justifyContent: "center", borderWidth: on ? 3 : 0, borderColor: colors.ink }}>
-                {on && <Check size={16} color={colors.white} strokeWidth={2.2} />}
-              </Pressable>
-            );
-          })}
-        </View>
-      </Section>
-
       <View style={{ gap: 8 }}>
         <T v="smallStrong">Corners</T>
         <Segmented options={(opts.corners ?? ["square", "soft", "round"]).map((k) => ({ key: k, label: ({ square: "Sharp", soft: "Soft", round: "Round" } as Record<string, string>)[k] ?? cap(k) }))}
           value={look.corners} onChange={(k) => setStyle("corners", k)} />
       </View>
-      <View style={{ gap: 8 }}>
-        <T v="smallStrong">Buttons</T>
-        <Segmented options={(opts.buttons ?? ["solid", "outline"]).map((k) => ({ key: k, label: ({ solid: "Filled", outline: "Outline" } as Record<string, string>)[k] ?? cap(k) }))}
-          value={look.buttons} onChange={(k) => setStyle("buttons", k)} />
-      </View>
-
       <List>
         <View>
           <Toggle label={'Show "Powered by Kerbstall"'} sub={site.pro ? undefined : "Removing it is part of Kerbstall Pro"} value={site.showPoweredBy !== false} disabled={!site.pro} onChange={(v) => save.mutate({ showPoweredBy: v })} />

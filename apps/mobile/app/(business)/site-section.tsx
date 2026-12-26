@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Alert, Pressable, View } from "react-native";
 import { Image } from "expo-image";
 import { ArrowUp, Copy, Eye, EyeOff, ImagePlus, Plus, Trash2 } from "lucide-react-native";
-import { duplicateBlock, findBlock, removeBlock, updateBlock, videoEmbed, type Block } from "@plug/api-client";
+import { DESIGN_NAMES, buttonTargets, duplicateBlock, findBlock, removeBlock, updateBlock, videoEmbed, type Block } from "@plug/api-client";
 import { errorText } from "@/components/biz";
 import { DateTimeField } from "@/components/DateTimePicker";
 import { choosePhotoSource, sitePhotos, useSaveDraft, useSite, useUploadSitePhoto, type BlockType, type Site, type SiteDoc } from "@/components/SiteDesign";
@@ -93,6 +93,10 @@ function Editor({ site, doc, block, type, removable }: { site: Site; doc: SiteDo
   const opts = (site.blockStyleOptions ?? {}) as Record<string, string[]>;
   const bg = (style.background as string) ?? "default";
   const hidden = block.enabled === false;
+  const layoutField = type.fields?.find((f) => f.key === "layout" && f.kind === "choice");
+  const contentFields = (type.fields ?? []).filter((f) => f !== layoutField);
+  const typeNames = Object.fromEntries((site.blockTypes ?? []).map((t) => [t.type ?? "", t.name ?? ""]));
+  const targets = buttonTargets(doc, id, typeNames);
   const uploadTo = (apply: (url: string) => void) =>
     choosePhotoSource((camera) => upload.mutate({ camera }, { onSuccess: (url) => url && apply(url), onError: (e) => Alert.alert("Photo did not upload", errorText(e)) }));
 
@@ -101,9 +105,17 @@ function Editor({ site, doc, block, type, removable }: { site: Site; doc: SiteDo
       <Header title={type.name ?? "Section"} />
       {type.description && <T v="small" tone="ink2">{type.description}. Leave a field empty to use your business details.</T>}
 
+      {layoutField && (
+        <Section title="Design">
+          <T v="small" tone="ink2">How this section is laid out. Your words and photos stay when you switch.</T>
+          <DesignPicker options={layoutField.options ?? []} names={DESIGN_NAMES[block.type ?? ""] ?? {}} value={(props.layout as string) ?? layoutField.options?.[0] ?? ""}
+            onChange={(v) => setProp("layout", v === layoutField.options?.[0] ? undefined : v)} />
+        </Section>
+      )}
+
       <Section title="Content">
-        {type.fields?.length ? type.fields.map((f) => (
-          <FieldEditor key={f.key} field={f} value={props[f.key!]} photos={photos} uploading={upload.isPending}
+        {contentFields.length ? contentFields.map((f) => (
+          <FieldEditor key={f.key} field={f} value={props[f.key!]} photos={photos} uploading={upload.isPending} targets={targets}
             onChange={(v) => setProp(f.key!, v)} onUpload={() => uploadTo((url) => setProp(f.key!, url))} />
         )) : <T v="small" tone="ink2">This section fills itself from your details.</T>}
       </Section>
@@ -151,8 +163,8 @@ function Choice({ label, options, names, value, onChange }: { label: string; opt
   );
 }
 
-function FieldEditor({ field: f, value, photos, uploading, onChange, onUpload }: {
-  field: FieldDef; value: unknown; photos: string[]; uploading: boolean; onChange: (v: unknown) => void; onUpload: () => void;
+function FieldEditor({ field: f, value, photos, uploading, targets, onChange, onUpload }: {
+  field: FieldDef; value: unknown; photos: string[]; uploading: boolean; targets: { value: string; label: string }[]; onChange: (v: unknown) => void; onUpload: () => void;
 }) {
   switch (f.kind) {
     case "text":
@@ -227,6 +239,8 @@ function FieldEditor({ field: f, value, photos, uploading, onChange, onUpload }:
         </View>
       );
     }
+    case "buttons":
+      return <ButtonsField label={f.label ?? "More buttons"} max={f.max ?? 6} value={(Array.isArray(value) ? value : []) as ButtonItem[]} targets={targets} onChange={onChange} />;
     case "video":
       return <VideoField label={f.label ?? "Video"} max={f.max} value={(value as string) ?? ""} onChange={onChange} />;
     case "datetime":
@@ -235,6 +249,77 @@ function FieldEditor({ field: f, value, photos, uploading, onChange, onUpload }:
     default:
       return null;
   }
+}
+
+/** Cards for each layout of a section, named the same as on the web builder. */
+function DesignPicker({ options, names, value, onChange }: { options: string[]; names: Record<string, string>; value: string; onChange: (v: string) => void }) {
+  return (
+    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }} accessibilityRole="radiogroup">
+      {options.map((o) => {
+        const on = value === o;
+        return (
+          <Pressable key={o} testID={`design-${o}`} accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => onChange(o)}
+            style={{ width: "48%", minHeight: 52, paddingHorizontal: 12, justifyContent: "center", borderRadius: 10, borderWidth: on ? 2 : 1, borderColor: on ? colors.ink : colors.lineStrong, backgroundColor: on ? colors.surface : colors.white }}>
+            <T v="smallStrong">{names[o] ?? cap(o)}</T>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+type ButtonItem = { label?: string; url?: string };
+
+/**
+ * Extra buttons: words, and where each goes (booking, another section on this page, or a link).
+ * Only finished buttons are saved, so a half-typed link never fails the autosave.
+ */
+function ButtonsField({ label, max, value, targets, onChange }: { label: string; max: number; value: ButtonItem[]; targets: { value: string; label: string }[]; onChange: (v: unknown) => void }) {
+  const [items, setItems] = useState<ButtonItem[]>(value);
+  const isLink = (url?: string) => url !== undefined && url !== "book" && !url.startsWith("#");
+  const done = (it: ButtonItem) => !!it.label?.trim() && !!it.url && (!isLink(it.url) || looksLikeAddress(it.url));
+  const put = (next: ButtonItem[]) => {
+    setItems(next);
+    const ready = next.filter(done).map((it) => ({ label: it.label!.trim(), url: it.url!.trim() }));
+    onChange(ready.length ? ready : undefined);
+  };
+  const set = (k: number, patch: ButtonItem) => put(items.map((x, j) => (j === k ? { ...x, ...patch } : x)));
+  const chip = (on: boolean) => ({ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, borderWidth: on ? 2 : 1, borderColor: on ? colors.ink : colors.lineStrong });
+  return (
+    <View style={{ gap: 14 }}>
+      <T v="smallStrong">{label}</T>
+      {items.map((it, k) => {
+        const link = isLink(it.url);
+        return (
+          <View key={k} style={{ gap: 8, paddingBottom: 14, borderBottomWidth: 1, borderBottomColor: colors.line }}>
+            <Field label={`Button ${k + 1}`} placeholder="Words, like See prices" maxLength={30} value={it.label ?? ""} onChangeText={(v) => set(k, { label: v })} />
+            <T v="caption" tone="ink2">Goes to</T>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }} accessibilityRole="radiogroup">
+              {targets.map((t) => (
+                <Pressable key={t.value} accessibilityRole="radio" accessibilityState={{ checked: it.url === t.value }} onPress={() => set(k, { url: t.value })} style={chip(it.url === t.value)}>
+                  <T v="small">{t.value === "book" ? "Book or order" : t.label}</T>
+                </Pressable>
+              ))}
+              <Pressable accessibilityRole="radio" accessibilityState={{ checked: link }} onPress={() => !link && set(k, { url: "" })} style={chip(link)}>
+                <T v="small">A link</T>
+              </Pressable>
+            </View>
+            {link && (
+              <Field placeholder="instagram.com/yourname" maxLength={300} keyboardType="url" autoCapitalize="none" autoCorrect={false} value={it.url ?? ""} onChangeText={(v) => set(k, { url: v })}
+                hint={it.url?.trim() && !looksLikeAddress(it.url) ? "Finish the address, like instagram.com/yourname" : undefined} />
+            )}
+            {!it.label?.trim() && <T v="caption" tone="ink2">Add words to show this button.</T>}
+            <View style={{ flexDirection: "row", gap: 10 }}>
+              <Button small kind="ghost" title="Remove" onPress={() => put(items.filter((_, j) => j !== k))} />
+              {k > 0 && <Button small kind="ghost" icon={ArrowUp} title="Move up" onPress={() => { const n = [...items]; [n[k - 1], n[k]] = [n[k]!, n[k - 1]!]; put(n); }} />}
+            </View>
+          </View>
+        );
+      })}
+      {items.length < max && <Button small kind="secondary" icon={Plus} title="Add a button" testID="add-button" onPress={() => put([...items, { label: "", url: "book" }])} />}
+      <T v="caption" tone="ink2">The button look is set for the whole site under Style.</T>
+    </View>
+  );
 }
 
 /** A video link saves only once it is one the site can play, so a half-pasted link never fails to save. */
