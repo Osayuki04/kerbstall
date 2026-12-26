@@ -32,7 +32,7 @@ export function MarketingFooter() {
         <p className="caption faint">© {new Date().getFullYear()} Kerbstall. Made in the UK.</p>
         <a className="caption faint" href="mailto:admin@kerbstall.com">admin@kerbstall.com</a>
       </div>
-      <div className="pw-wrap" aria-hidden="true">
+      <div className="wide pw-wrap" aria-hidden="true">
         <ParticleWordmark text="kerbstall" />
       </div>
     </footer>
