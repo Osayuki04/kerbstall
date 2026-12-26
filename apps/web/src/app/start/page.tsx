@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { MarketingFooter } from "@/components/marketing/MarketingFooter";
 import { MarketingHeader } from "@/components/marketing/MarketingHeader";
 import { FeatureTabs } from "@/components/marketing/FeatureTabs";
+import { PricingPlans } from "@/components/marketing/PricingPlans";
 import { SiteShowcase } from "@/components/marketing/SiteShowcase";
 import { demoPhoto } from "@/lib/photos";
 
@@ -26,7 +27,7 @@ const STARTERS = [
 const QUESTIONS = [
   { q: "How long does it take to set up?", a: "About five minutes to set up, then we check your details. Most businesses are live within a day. You can add services and design your site while you wait." },
   { q: "What do you check?", a: "Your phone and email, an ID check with a selfie (done inside Stripe Identity, so the images never pass through Kerbstall), and a payout account. Food sellers also give their council food registration." },
-  { q: "Does Kerbstall take a cut?", a: "There is no Kerbstall fee on payments right now. The payment provider charges its normal card fee. Pro is £12 a month if you want the extra features." },
+  { q: "Does Kerbstall take a cut?", a: "There is no Kerbstall fee on payments right now. The payment provider charges its normal card fee. Pro is from £10 a month if you want the extra features." },
   { q: "Can I use it if I am not a student?", a: "Yes. Kerbstall is built around student businesses, but any small local business can join." },
   { q: "Can I bring my existing clients?", a: "Yes. Share your link and they book you directly. Bookings from your own link are yours, and you can message your clients from the app." },
 ];
@@ -143,13 +144,23 @@ export default function Start() {
           </div>
           <FeatureTabs />
           <div className="hx-facts light">
-            {[["£0", "to start, no card needed"], ["5 min", "to set up your business"], ["1 day", "for most checks to clear"], ["£12", "a month for Pro, if you want it"]].map(([n, l]) => (
+            {[["£0", "to start, no card needed"], ["5 min", "to set up your business"], ["1 day", "for most checks to clear"]].map(([n, l]) => (
               <div key={l}>
                 <p className="hx-fact">{n}</p>
                 <p className="small">{l}</p>
               </div>
             ))}
           </div>
+        </section>
+
+        <section id="pricing" className="wide hx-block" aria-labelledby="pricing-title">
+          <div className="hx-head">
+            <div className="stack gap-12">
+              <h2 id="pricing-title" className="hx-h2">Pricing that grows with your business.</h2>
+              <p className="hx-sub">Start free. Move to Pro when you want your own domain, a team or more than one location. Pay monthly, every three months or once a year.</p>
+            </div>
+          </div>
+          <PricingPlans />
         </section>
 
         <section className="wide hx-block" aria-labelledby="steps">

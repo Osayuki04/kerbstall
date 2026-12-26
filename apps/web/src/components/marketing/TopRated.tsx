@@ -28,8 +28,13 @@ export function TopRated({ businesses }: { businesses: Biz[] }) {
   const bar = useRef<HTMLDivElement>(null);
   const [line, setLine] = useState({ left: 0, width: 0 });
   useLayoutEffect(() => {
-    const el = bar.current?.querySelector<HTMLElement>(`[data-tab="${active}"]`);
-    if (el) setLine({ left: el.offsetLeft, width: el.offsetWidth });
+    const place = () => {
+      const el = bar.current?.querySelector<HTMLElement>(`[data-tab="${active}"]`);
+      if (el) setLine({ left: el.offsetLeft, width: el.offsetWidth });
+    };
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
   }, [active]);
 
   return (
