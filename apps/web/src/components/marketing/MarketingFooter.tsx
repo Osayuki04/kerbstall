@@ -13,7 +13,7 @@ export function MarketingFooter() {
         <div className="stack gap-12">
           <span className="logo">kerbstall</span>
           <p className="small muted" style={{ maxWidth: 280 }}>
-            The student business network. Book, order from and back the people building something near you.
+            Book and buy from student businesses near you, or run your own on Kerbstall.
           </p>
         </div>
         {COLUMNS.map((c) => (

@@ -36,7 +36,7 @@ export function MarketingHeader() {
         Sign in
       </Link>
       <Link href="/start/setup" className="btn btn-primary btn-small" data-testid="nav-start">
-        Start selling
+        List your business
       </Link>
     </>
   );

@@ -6,7 +6,7 @@ import { demoPhoto } from "@/lib/photos";
 
 export const metadata: Metadata = {
   title: "About",
-  description: "Kerbstall is the student business network: a place for students who cut hair, cook, tutor and make things to run a real business.",
+  description: "Kerbstall is where students book and buy from student businesses, and where students who cut hair, cook, tutor and make things run a real business.",
 };
 
 const CITIES = ["Birmingham", "Manchester", "Leeds", "London", "Nottingham", "Bristol", "Coventry"];

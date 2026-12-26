@@ -8,7 +8,7 @@ import "./marketing.css";
 
 const geist = Geist({ subsets: ["latin"], weight: ["400", "500", "600", "700"], display: "swap", variable: "--font-geist" });
 // Only business sites on the Editorial template use the serif.
-const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], display: "swap", variable: "--font-serif", preload: false });
+const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", display: "swap", variable: "--font-serif", preload: false });
 // Fonts a business can choose for its site in the builder. Not preloaded: a page only downloads the one it uses.
 const classic = Fraunces({ subsets: ["latin"], weight: ["400", "500", "600"], display: "swap", variable: "--font-classic", preload: false });
 const bold = Bricolage_Grotesque({ subsets: ["latin"], weight: ["600", "700", "800"], display: "swap", variable: "--font-bold", preload: false });
