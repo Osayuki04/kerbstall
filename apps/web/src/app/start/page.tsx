@@ -32,11 +32,35 @@ const QUESTIONS = [
   { q: "Can I bring my existing clients?", a: "Yes. Share your link and they book you directly. Bookings from your own link are yours, and you can message your clients from the app." },
 ];
 
-const PACKAGES = [
-  { kind: "Session packs", title: "Sell sessions upfront", body: "Customers buy a block of sessions and book each one when they want it.", example: "5 maths sessions", price: "£100" },
-  { kind: "Bundles", title: "Put things together", body: "Combine services and products into one price and show the saving.", example: "Lash set + refill", price: "£55" },
-  { kind: "Add-ons", title: "Grow every booking", body: "Offer extras at checkout. Extra time is added to the booking for you.", example: "Extra length", price: "+£10" },
-  { kind: "Memberships", title: "Get paid every month", body: "Regulars pay monthly for a set number of visits or a discount. On Pro.", example: "Monthly trim", price: "£20/mo", dark: true },
+// Each package shows the receipt a customer would see, on a photo of the kind of business that sells it.
+const PACKAGES: {
+  photo: string; alt: string; title: string; body: string;
+  receipt: { name: string; lines: [string, string][]; total: [string, string]; note?: string; uses?: [number, number] };
+}[] = [
+  {
+    photo: "topmarkstutoring/2.jpg", alt: "A tutor going through work with a student",
+    title: "Sell five lessons at once",
+    body: "The customer pays once, then books each lesson when it suits them. Kerbstall counts how many are left.",
+    receipt: { name: "Maths tutoring, 5 lessons", lines: [["One at a time", "£125"]], total: ["Paid upfront", "£100"], uses: [2, 5], note: "2 of 5 lessons used" },
+  },
+  {
+    photo: "lashedbyzara/cover.jpg", alt: "A close-up of lashes and eye make-up",
+    title: "Sell two things together for less",
+    body: "Put a service and a follow-up, or a service and a product, at one lower price.",
+    receipt: { name: "Lash set and refill", lines: [["Full lash set", "£40"], ["Refill in 2 weeks", "£25"]], total: ["Together", "£55"], note: "You save £10" },
+  },
+  {
+    photo: "ivyhair/2.jpg", alt: "A stylist blow-drying a client's hair",
+    title: "Let customers add extras",
+    body: "Offer extras when someone books. If an extra takes longer, the time is added to the booking.",
+    receipt: { name: "Silk press", lines: [["Silk press", "£45"], ["Added: trim", "+£10"]], total: ["Total", "£55"], note: "Booking now 1 h 45 min" },
+  },
+  {
+    photo: "liftlab/cover.jpg", alt: "A personal training session in a gym",
+    title: "Charge regulars every month",
+    body: "Regulars pay a monthly fee for a set number of visits. Payments go out on their own. On Pro.",
+    receipt: { name: "Personal training", lines: [["4 sessions a month", "£60"]], total: ["Paid monthly", "£60"], note: "Next payment 1 February" },
+  },
 ];
 
 export default function Start() {
@@ -120,20 +144,31 @@ export default function Start() {
           <div className="hx-head">
             <div className="stack gap-12">
               <h2 id="packages-title" className="hx-h2">Create your own packages.</h2>
-              <p className="hx-sub">Decide how people pay you. Sell sessions in blocks, bundle things together, offer extras and keep regulars on a monthly plan.</p>
+              <p className="hx-sub">Four ways to sell more than one booking at a time. Here is what your customer sees for each.</p>
             </div>
           </div>
           <div className="hx-packages">
             {PACKAGES.map((p) => (
-              <div key={p.kind} className={`hx-package${p.dark ? " dark" : ""}`}>
-                <p className="kind">{p.kind}</p>
-                <p className="title">{p.title}</p>
-                <p className="small muted">{p.body}</p>
-                <div className="example">
-                  <span className="small">{p.example}</span>
-                  <span className="price">{p.price}</span>
+              <article key={p.title} className="hx-package">
+                <div className="pk-art">
+                  <img src={demoPhoto(p.photo)} alt={p.alt} loading="lazy" />
+                  <div className="pk-receipt" aria-label={`Example: ${p.receipt.name}`}>
+                    <p className="pk-name">{p.receipt.name}</p>
+                    {p.receipt.lines.map(([l, v]) => (
+                      <p key={l} className="pk-line"><span>{l}</span><span className="num">{v}</span></p>
+                    ))}
+                    <p className="pk-total"><span>{p.receipt.total[0]}</span><span className="num">{p.receipt.total[1]}</span></p>
+                    {p.receipt.uses && (
+                      <div className="pk-uses" aria-hidden="true">
+                        {Array.from({ length: p.receipt.uses[1] }, (_, i) => <span key={i} className={i < p.receipt.uses![0] ? "used" : ""} />)}
+                      </div>
+                    )}
+                    {p.receipt.note && <p className="pk-note">{p.receipt.note}</p>}
+                  </div>
                 </div>
-              </div>
+                <h3 className="title">{p.title}</h3>
+                <p className="small muted">{p.body}</p>
+              </article>
             ))}
           </div>
         </section>

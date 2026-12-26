@@ -27,8 +27,8 @@ const FEATURES: Feature[] = [
   },
   {
     id: "payments",
-    title: "Paid straight to your bank",
-    body: "Take card and Pay by Bank. Money goes to your own account, and every payment, refund and payout is in one list.",
+    title: "Connect your bank and get paid straight to it",
+    body: "Add your bank once. Customers pay by card or Pay by Bank, and the money goes to your own account, not ours.",
     photo: "fadefactory/2.jpg",
     panel: (
       <>
@@ -36,7 +36,27 @@ const FEATURES: Feature[] = [
         <div className="ft-row"><span>Skin fade · Card</span><span>£15.00</span></div>
         <div className="ft-row"><span>Line-up · Pay by Bank</span><span>£8.00</span></div>
         <div className="ft-row"><span>Beard trim · Card</span><span>£10.00</span></div>
-        <div className="ft-row strong"><span>Next payout to your bank</span><span>£33.00</span></div>
+        <div className="ft-row strong"><span>Paid to your bank ••4821</span><span>£33.00</span></div>
+      </>
+    ),
+  },
+  {
+    id: "analytics",
+    title: "Run your business on real data, not vibes",
+    body: "See what you took this week, your busiest days, your best sellers and which regulars have not been back.",
+    photo: "sugarrushbakes/cover.jpg",
+    panel: (
+      <>
+        <p className="ft-panel-label">This week</p>
+        <p className="heading">£642 taken <span className="small muted">up 18% on last week</span></p>
+        <div className="ft-chart" aria-hidden="true">
+          {[["M", 40], ["T", 55], ["W", 35], ["T", 70], ["F", 100], ["S", 90], ["S", 30]].map(([d, h], i) => (
+            <div key={i}><span style={{ height: `${h}%` }} className={h === 100 ? "top" : undefined} /><small>{d}</small></div>
+          ))}
+        </div>
+        <div className="ft-row"><span>Busiest day</span><span>Friday</span></div>
+        <div className="ft-row"><span>Best seller</span><span>Red velvet box</span></div>
+        <div className="ft-row strong"><span>Regulars not back in 6 weeks</span><span>3</span></div>
       </>
     ),
   },
