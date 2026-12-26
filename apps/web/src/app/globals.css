@@ -339,7 +339,7 @@ a.list-row:hover, button.list-row:hover { opacity: 0.72; }
 .overline { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink2); }
 .seg-fill { width: 100%; }
 .seg-fill button { padding-inline: 6px; }
-.builder-tabs { position: sticky; top: 0; z-index: 2; box-shadow: 0 0 0 6px var(--bg); }
+.builder-tabs { position: sticky; top: 0; z-index: 3; background: var(--bg); box-shadow: 0 6px 0 var(--bg); }
 .danger { color: #B42318; }
 .select-small { height: 34px; font-size: 14px; padding-block: 0; }
 .check { display: flex; align-items: center; gap: 10px; font-size: 14px; cursor: pointer; }
