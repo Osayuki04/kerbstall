@@ -72,13 +72,16 @@ function Setup() {
   if (!signedIn)
     return (
       <Frame>
-        <AccountForm
-          initialMode="sign-up"
-          title="Create your account first"
-          intro="Then set up your business. It takes about five minutes, and nothing goes public until we have checked it."
-          oauthNext="/start/setup"
-          onDone={() => undefined}
-        />
+        <Steps current={0} />
+        <div className="setup-account">
+          <AccountForm
+            initialMode="sign-up"
+            title="Set up your business"
+            intro="Start with your own account. Setting up takes about five minutes, and nothing goes public until we have checked it."
+            oauthNext="/start/setup"
+            onDone={() => undefined}
+          />
+        </div>
       </Frame>
     );
   if (live && !draft)
@@ -94,13 +97,7 @@ function Setup() {
 
   return (
     <Frame>
-      <ol className="setup-steps" aria-label="Steps">
-        {STEPS.map((s, i) => (
-          <li key={s} aria-current={i === step ? "step" : undefined} className={i < step ? "done" : ""}>
-            <span className="num">{i + 1}</span> {s}
-          </li>
-        ))}
-      </ol>
+      <Steps current={step + 1} />
       {step === 0 && (
         <Sell type={type} setType={setType} categories={categories} setCategories={setCategories} setup={setup} setSetup={setSetup} next={() => setStep(1)} />
       )}
@@ -120,6 +117,19 @@ function Setup() {
       {step === 3 && draft && <Checks business={draft} edit={() => setStep(1)} where={() => setStep(2)} />}
       {step >= 2 && !draft && <Loading label="Saving" />}
     </Frame>
+  );
+}
+
+/** Your account, then the four steps of the business itself, as a bar split into parts. */
+function Steps({ current }: { current: number }) {
+  return (
+    <ol className="setup-steps" aria-label={`Step ${current + 1} of ${STEPS.length + 1}`}>
+      {["Your account", ...STEPS].map((s, i) => (
+        <li key={s} aria-current={i === current ? "step" : undefined} className={i < current ? "done" : ""}>
+          {s}
+        </li>
+      ))}
+    </ol>
   );
 }
 

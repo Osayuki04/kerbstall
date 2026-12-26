@@ -12,7 +12,7 @@ export function GetStarted() {
         </div>
       </div>
       <div className="hx-join">
-        <Link href="/sign-in?mode=sign-up" className="hx-join-card">
+        <Link href="/sign-in?role=customer&mode=sign-up" className="hx-join-card">
           <div className="hx-join-photo">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={demoPhoto("prepbydami/cover.jpg")} alt="A meal prep bowl" loading="lazy" />

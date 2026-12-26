@@ -7,7 +7,8 @@ import { config } from "@/lib/config";
 import { useAuth } from "@/lib/auth";
 import { toE164 } from "@/lib/format";
 
-type Mode = "sign-in" | "sign-up";
+export type AccountMode = "sign-in" | "sign-up";
+type Mode = AccountMode;
 
 /** sessionStorage key for the page to return to after Google or Microsoft sign-in. */
 export const OAUTH_NEXT = "plug.oauth.next";
@@ -26,6 +27,7 @@ export function AccountForm({
   country = "GB",
   onDone,
   oauthNext,
+  switchLine,
 }: {
   title?: string;
   intro?: string;
@@ -37,9 +39,11 @@ export function AccountForm({
   askPhone?: boolean;
   country?: string;
   /** Gets the account that just signed in, when there is one. */
-  onDone: (me?: { defaultMode?: string } | null) => void;
+  onDone: (me?: { defaultMode?: string } | null, mode?: Mode) => void;
   /** Where Google or Microsoft sign-in comes back to. Defaults to this page. */
   oauthNext?: string;
+  /** Replaces the line under the form that switches between signing in and creating an account. */
+  switchLine?: React.ReactNode;
 }) {
   const { api, signIn, signUp, refresh } = useAuth();
   const [mode, setMode] = useState<Mode>(initialMode);
@@ -91,7 +95,7 @@ export function AccountForm({
           await refresh();
         }
       }
-      onDone(who);
+      onDone(who, mode);
     } catch (err) {
       if (err instanceof ApiError && err.code === "username-taken") setErrors({ username: err.message });
       else if (err instanceof ApiError && err.code === "email-taken") setErrors({ email: err.message });
@@ -201,7 +205,7 @@ export function AccountForm({
           By creating an account, you agree to our <Link href="/terms" className="link-quiet">terms</Link> and <Link href="/privacy" className="link-quiet">privacy policy</Link>.
         </p>
       )}
-      {allowSignUp && (
+      {switchLine ? <p className="auth-switch">{switchLine}</p> : allowSignUp && (
         <p className="auth-switch">
           {signingIn ? "New to Kerbstall?" : "Already have an account?"}{" "}
           <button type="button" onClick={() => { setMode(signingIn ? "sign-up" : "sign-in"); setErrors({}); }} data-testid={signingIn ? "tab-sign-up" : "tab-sign-in"}>
