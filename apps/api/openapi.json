@@ -5333,6 +5333,9 @@
           "description" : {
             "type" : "string"
           },
+          "family" : {
+            "type" : "string"
+          },
           "group" : {
             "type" : "string"
           },
@@ -5347,6 +5350,15 @@
           },
           "style" : {
             "$ref" : "#/components/schemas/SiteDocumentStyle"
+          },
+          "styles" : {
+            "additionalProperties" : {
+              "additionalProperties" : {
+                "type" : "string"
+              },
+              "type" : "object"
+            },
+            "type" : "object"
           },
           "theme" : {
             "type" : "string"
@@ -5606,6 +5618,12 @@
             "format" : "date-time",
             "type" : "string"
           },
+          "family" : {
+            "type" : "string"
+          },
+          "familyName" : {
+            "type" : "string"
+          },
           "headline" : {
             "type" : "string"
           },
@@ -5678,6 +5696,22 @@
             "type" : "boolean"
           },
           "url" : {
+            "type" : "string"
+          }
+        }
+      },
+      "SiteServiceTemplatePreview" : {
+        "properties" : {
+          "description" : {
+            "type" : "string"
+          },
+          "doc" : {
+            "$ref" : "#/components/schemas/SiteDocumentDoc"
+          },
+          "key" : {
+            "type" : "string"
+          },
+          "name" : {
             "type" : "string"
           }
         }
@@ -11519,6 +11553,13 @@
             "format" : "uuid",
             "type" : "string"
           }
+        }, {
+          "in" : "query",
+          "name" : "template",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
         } ],
         "responses" : {
           "200" : {
@@ -11599,6 +11640,37 @@
           }
         },
         "summary" : "Switch the draft to another template. With reset, start again from the template's sections.",
+        "tags" : [ "Site" ]
+      }
+    },
+    "/v1/business/{businessId}/site/templates" : {
+      "get" : {
+        "operationId" : "templates",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "businessId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/SiteServiceTemplatePreview"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The ten templates for this kind of business, each as the document it would make, to preview with the business's own details",
         "tags" : [ "Site" ]
       }
     },

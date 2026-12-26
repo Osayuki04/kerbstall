@@ -65,6 +65,13 @@ public class SiteController {
         return sites.saveDraft(businessId, in);
     }
 
+    @GetMapping("/v1/business/{businessId}/site/templates")
+    @PreAuthorize("@access.can(#businessId, 'edit_services')")
+    @Operation(summary = "The ten templates for this kind of business, each as the document it would make, to preview with the business's own details")
+    public List<SiteService.TemplatePreview> templates(@PathVariable UUID businessId) {
+        return sites.templatePreviews(businessId);
+    }
+
     @PostMapping("/v1/business/{businessId}/site/template")
     @PreAuthorize("@access.can(#businessId, 'edit_services')")
     @Operation(summary = "Switch the draft to another template. With reset, start again from the template's sections.")

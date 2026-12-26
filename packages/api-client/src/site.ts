@@ -320,3 +320,27 @@ export class History<T> {
   get canUndo() { return this.past.length > 0; }
   get canRedo() { return this.future.length > 0; }
 }
+
+/** What each section design is called in the builders, by section type then design. Matches SiteDocument.LAYOUTS. */
+export const DESIGN_NAMES: Record<string, Record<string, string>> = {
+  hero: { split: "Photo beside", full: "Full photo", minimal: "Big words", centered: "Centred", banner: "Photo banner" },
+  services: { list: "List", cards: "Cards", menu: "Menu" },
+  gallery: { grid: "Grid", strip: "Strip", mosaic: "Mosaic" },
+  reviews: { cards: "Cards", quote: "Big quote", list: "List" },
+  about: { side: "Photo beside", centered: "Centred", photo: "Wide photo" },
+  cta: { band: "Band", card: "Card", split: "With photo" },
+  faq: { list: "List", columns: "Two columns" },
+};
+
+/** The five button styles for the whole site. */
+export const BUTTON_STYLES: Record<string, string> = { solid: "Filled", outline: "Outline", soft: "Soft", pill: "Pill", underline: "Underline" };
+
+/** Where a section's extra button can go: the main booking button, a section on the same page, or a link. */
+export function buttonTargets(doc: SiteDoc, blockId: string, names: Record<string, string>): { value: string; label: string }[] {
+  const at = findBlock(doc, blockId);
+  const siblings = at ? blocksOf(doc, at.page).filter((b) => b.id !== blockId && b.enabled !== false) : [];
+  return [
+    { value: "book", label: "Book or order (your main button)" },
+    ...siblings.map((b) => ({ value: `#${b.id}`, label: `Go to ${(b.props?.title as string) || names[b.type ?? ""] || b.type}` })),
+  ];
+}

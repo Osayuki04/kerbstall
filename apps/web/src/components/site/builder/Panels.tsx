@@ -5,8 +5,9 @@ import { ArrowLeft, Copy, Eye, EyeOff, FileText, GripVertical, Home, ImagePlus, 
 import type { Schemas } from "@plug/api-client";
 import type { Block, SiteDoc } from "../SiteRenderer";
 import { styleOf, videoEmbed } from "../SiteRenderer";
+import { Scaled } from "./Templates";
 import {
-  PAGE_PRESETS, addMedia, addPage, blocksOf, canAdd, moveBlock, movePage, removePage, setBlockStyle, setProp, slugProblem, slugify, updatePage,
+  BUTTON_STYLES, DESIGN_NAMES, buttonTargets, PAGE_PRESETS, addMedia, addPage, blocksOf, canAdd, moveBlock, movePage, removePage, setBlockStyle, setProp, slugProblem, slugify, updatePage,
   type PageRef, type PresetKey,
 } from "@plug/api-client";
 
@@ -220,10 +221,14 @@ function SectionPicker({ types, onPick, onClose }: { types: BlockType[]; onPick:
 
 // ---- the selected section ----
 
-export function Inspector({ doc, block, type, photos, change, onBack, onDuplicate, onRemove, removable, styleOptions, onUpload }: {
+export function Inspector({ doc, block, type, photos, change, onBack, onDuplicate, onRemove, removable, styleOptions, onUpload, renderBlock, typeNames }: {
   doc: SiteDoc; block: Block; type?: BlockType; photos: string[]; change: Change; onBack: () => void; onDuplicate?: () => void; onRemove?: () => void;
   removable: boolean; styleOptions: Record<string, string[]>; onUpload: (files: File[]) => Promise<string[]>;
+  /** Draws one section on its own, for the pictures of each design. */
+  renderBlock?: (b: Block) => ReactNode;
+  typeNames?: Record<string, string>;
 }) {
+  const layoutField = type?.fields?.find((f) => f.key === "layout" && f.kind === "choice");
   const id = block.id!;
   const st = block.style ?? {};
   const bg = (st.background as string) ?? "default";
@@ -235,11 +240,19 @@ export function Inspector({ doc, block, type, photos, change, onBack, onDuplicat
         {type?.description && <p className="caption muted">{type.description}</p>}
       </div>
 
+      {layoutField && (
+        <section className="stack gap-12" aria-label="Design">
+          <h3 className="overline">Design</h3>
+          <DesignPicker block={block} options={layoutField.options ?? []} renderBlock={renderBlock}
+            onPick={(v) => change(setProp(doc, id, "layout", v))} />
+        </section>
+      )}
+
       <section className="stack gap-14" aria-label="Content">
         <h3 className="overline">Content</h3>
         <p className="caption faint">You can also click any text on the page and type over it.</p>
-        {type?.fields?.map((f) => (
-          <FieldEditor key={f.key} field={f} block={block} photos={photos} onUpload={onUpload}
+        {type?.fields?.filter((f) => f !== layoutField).map((f) => (
+          <FieldEditor key={f.key} field={f} block={block} photos={photos} onUpload={onUpload} targets={buttonTargets(doc, id, typeNames ?? {})}
             onChange={(v) => change(setProp(doc, id, f.key!, v), `${id}.${f.key}`)} />
         ))}
         {!type?.fields?.length && <p className="small muted">This section fills itself from your details.</p>}
@@ -275,7 +288,9 @@ function updateEnabled(doc: SiteDoc, id: string, enabled: boolean): SiteDoc {
   return { ...doc, blocks: touch(doc.blocks), pages: doc.pages?.map((p) => ({ ...p, blocks: touch(p.blocks) })) };
 }
 
-function FieldEditor({ field: f, block, photos, onChange, onUpload }: { field: Field; block: Block; photos: string[]; onChange: (v: unknown) => void; onUpload: (files: File[]) => Promise<string[]> }) {
+function FieldEditor({ field: f, block, photos, onChange, onUpload, targets }: {
+  field: Field; block: Block; photos: string[]; onChange: (v: unknown) => void; onUpload: (files: File[]) => Promise<string[]>; targets: { value: string; label: string }[];
+}) {
   const props = block.props ?? {};
   const id = `${block.id}-${f.key}`;
   const value = props[f.key!];
@@ -365,6 +380,8 @@ function FieldEditor({ field: f, block, photos, onChange, onUpload }: { field: F
         </div>
       );
     }
+    case "buttons":
+      return <ButtonsField label={f.label ?? "Buttons"} max={f.max ?? 6} value={(Array.isArray(value) ? value : []) as ButtonItem[]} targets={targets} onChange={onChange} />;
     case "video":
       return <VideoField id={id} label={f.label!} max={f.max} value={(value as string) ?? ""} onChange={onChange} />;
     case "datetime": {
@@ -383,6 +400,64 @@ function FieldEditor({ field: f, block, photos, onChange, onUpload }: { field: F
     default:
       return null;
   }
+}
+
+/** Each design of a section, drawn with this section's own words and the business's photos. */
+function DesignPicker({ block, options, renderBlock, onPick }: { block: Block; options: string[]; renderBlock?: (b: Block) => ReactNode; onPick: (v: string) => void }) {
+  const names = DESIGN_NAMES[block.type ?? ""] ?? {};
+  const current = (block.props?.layout as string | undefined) ?? options[0];
+  return (
+    <div className="design-grid" role="radiogroup" aria-label="Design">
+      {options.map((o) => (
+        <button key={o} type="button" role="radio" aria-checked={current === o} className={`design-card ${current === o ? "on" : ""}`} onClick={() => onPick(o)} data-testid={`design-${o}`}>
+          {renderBlock && (
+            <Scaled height={block.type === "hero" ? 760 : 620}>
+              {renderBlock({ ...block, props: { ...(block.props ?? {}), layout: o } })}
+            </Scaled>
+          )}
+          <span className="caption">{names[o] ?? cap(o)}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+type ButtonItem = { label?: string; url?: string };
+
+/** Any number of buttons, up to the limit: each goes to booking, a section on this page, or a link. */
+function ButtonsField({ label, max, value, targets, onChange }: { label: string; max: number; value: ButtonItem[]; targets: { value: string; label: string }[]; onChange: (v: unknown) => void }) {
+  const put = (next: ButtonItem[]) => onChange(next.length ? next : undefined);
+  const set = (k: number, patch: ButtonItem) => put(value.map((x, j) => (j === k ? { ...x, ...patch } : x)));
+  const isLink = (url?: string) => !!url && url !== "book" && !url.startsWith("#") || url === "";
+  return (
+    <div className="stack gap-12">
+      <span className="label-like">{label}</span>
+      {value.map((it, k) => {
+        const link = isLink(it.url);
+        return (
+          <div key={k} className="stack gap-6 faq-edit">
+            <input className="input" aria-label={`Button ${k + 1} words`} placeholder="Button words, like See prices" maxLength={30} value={it.label ?? ""} onChange={(e) => set(k, { label: e.target.value })} />
+            <select className="select" aria-label={`Button ${k + 1} goes to`} value={link ? "link" : it.url ?? "book"}
+              onChange={(e) => set(k, { url: e.target.value === "link" ? "" : e.target.value })}>
+              {targets.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
+              <option value="link">A link to another site</option>
+            </select>
+            {link && (
+              <input className="input" aria-label={`Button ${k + 1} link`} placeholder="instagram.com/yourname" maxLength={300} inputMode="url" value={it.url ?? ""} onChange={(e) => set(k, { url: e.target.value })} />
+            )}
+            <div className="row gap-12">
+              <button className="link-btn small" onClick={() => put(value.filter((_, j) => j !== k))}>Remove</button>
+              {k > 0 && <button className="link-btn small" onClick={() => { const n = [...value]; [n[k - 1], n[k]] = [n[k]!, n[k - 1]!]; put(n); }}>Move up</button>}
+            </div>
+          </div>
+        );
+      })}
+      {value.length < max && (
+        <button className="btn btn-secondary btn-small" onClick={() => put([...value, { label: "", url: "book" }])}><Plus size={15} strokeWidth={1.6} aria-hidden="true" /> Add a button</button>
+      )}
+      <p className="caption faint">Button style is set for the whole site under Style.</p>
+    </div>
+  );
 }
 
 /** A video link saves only once it is one the site can play, so autosave never trips over a half-pasted link. */
@@ -478,13 +553,30 @@ export function DesignPanel({ doc, change, templates, onTemplate, templateBusy, 
 }) {
   const look = styleOf(doc);
   const setStyle = (key: keyof typeof look, v: string) => change({ ...doc, style: { ...look, [key]: v } });
-  const looks = templates.filter((t) => t.group !== "starter");
-  const starters = templates.filter((t) => t.group === "starter");
+  const looks = templates.filter((t) => t.group === "look");
   return (
     <div className="stack gap-28">
       <section className="stack gap-12">
-        <h2 className="label-strong">Look</h2>
-        <p className="caption muted">Changes the whole look. Your pages and words stay.</p>
+        <h2 className="label-strong">Brand colour</h2>
+        <p className="caption muted">Buttons, highlights and coloured sections use it.</p>
+        <div className="row gap-8" style={{ flexWrap: "wrap" }}>
+          {palette.map(([name, hex]) => (
+            <button key={name} className="swatch" style={{ background: hex }} aria-label={name} title={name} aria-pressed={doc.brandColour?.toUpperCase() === hex.toUpperCase()} onClick={() => change({ ...doc, brandColour: hex })} />
+          ))}
+          {pro ? (
+            <label className="swatch swatch-custom" title="Any colour">
+              <span className="sr-only">Any colour</span>
+              <input type="color" value={doc.brandColour ?? "#0B0B0B"} onChange={(e) => change({ ...doc, brandColour: e.target.value.toUpperCase() }, "brand-colour")} />
+            </label>
+          ) : (
+            <span className="caption muted">Any colour with Pro</span>
+          )}
+        </div>
+      </section>
+
+      <section className="stack gap-12">
+        <h2 className="label-strong">Style presets</h2>
+        <p className="caption muted">Changes the font, background, corners and buttons in one go. Your pages and words stay.</p>
         <div className="tpl-grid">
           {looks.map((t) => (
             <button key={t.key} className="tpl" aria-pressed={doc.template === t.key} onClick={() => doc.template !== t.key && onTemplate(t.key!, false)} disabled={templateBusy}>
@@ -496,26 +588,17 @@ export function DesignPanel({ doc, change, templates, onTemplate, templateBusy, 
         </div>
       </section>
 
-      {starters.length > 0 && (
-        <section className="stack gap-12">
-          <h2 className="label-strong">Start from a ready-made site</h2>
-          <p className="caption muted">Sections and words written for your kind of business, ready to type over. Your photos stay.</p>
-          <div className="tpl-grid">
-            {starters.map((t) => (
-              <button key={t.key} className="tpl" aria-pressed={doc.template === t.key} disabled={templateBusy}
-                onClick={() => window.confirm(`Start from ${t.name}? Your pages, sections and their words are replaced with the ${t.name} starter. Your photos stay, and you can undo this.`) && onTemplate(t.key!, true)}>
-                <TemplateSwatch t={t} />
-                <strong>{t.name}</strong>
-                <span className="caption muted">{t.description}</span>
-              </button>
-            ))}
-          </div>
-        </section>
-      )}
-
-      <button className="link-btn small" style={{ alignSelf: "flex-start" }} onClick={() => window.confirm("Start again from this template? Your pages, sections and their text are replaced. Your photos stay.") && onTemplate(doc.template ?? "studio", true)}>
-        Start again from this template
-      </button>
+      <section className="stack gap-12">
+        <h2 className="label-strong">Buttons</h2>
+        <div className="btn-styles" role="radiogroup" aria-label="Button style">
+          {(styleOptions.buttons ?? Object.keys(BUTTON_STYLES)).map((k) => (
+            <button key={k} type="button" role="radio" aria-checked={look.buttons === k} className={`btn-style ${look.buttons === k ? "on" : ""}`} onClick={() => setStyle("buttons", k)} data-testid={`buttons-${k}`}>
+              <span className={`btn-style-sample btn-style-${k}`} style={{ "--brand": doc.brandColour ?? "#0B0B0B" } as React.CSSProperties}>Book now</span>
+              <span className="caption">{BUTTON_STYLES[k] ?? cap(k)}</span>
+            </button>
+          ))}
+        </div>
+      </section>
 
       <section className="stack gap-12">
         <h2 className="label-strong">Font</h2>
@@ -542,26 +625,7 @@ export function DesignPanel({ doc, change, templates, onTemplate, templateBusy, 
       </section>
 
       <section className="stack gap-12">
-        <h2 className="label-strong">Brand colour</h2>
-        <p className="caption muted">Buttons and coloured sections use it.</p>
-        <div className="row gap-8" style={{ flexWrap: "wrap" }}>
-          {palette.map(([name, hex]) => (
-            <button key={name} className="swatch" style={{ background: hex }} aria-label={name} title={name} aria-pressed={doc.brandColour?.toUpperCase() === hex.toUpperCase()} onClick={() => change({ ...doc, brandColour: hex })} />
-          ))}
-          {pro ? (
-            <label className="swatch swatch-custom" title="Any colour">
-              <span className="sr-only">Any colour</span>
-              <input type="color" value={doc.brandColour ?? "#0B0B0B"} onChange={(e) => change({ ...doc, brandColour: e.target.value.toUpperCase() }, "brand-colour")} />
-            </label>
-          ) : (
-            <span className="caption muted">Any colour with Pro</span>
-          )}
-        </div>
-      </section>
-
-      <section className="stack gap-12">
         <Segmented label="Corners" options={styleOptions.corners ?? ["square", "soft", "round"]} value={look.corners} names={{ square: "Sharp", soft: "Soft", round: "Round" }} onChange={(v) => setStyle("corners", v)} />
-        <Segmented label="Buttons" options={styleOptions.buttons ?? ["solid", "outline"]} value={look.buttons} names={{ solid: "Filled", outline: "Outline" }} onChange={(v) => setStyle("buttons", v)} />
       </section>
     </div>
   );

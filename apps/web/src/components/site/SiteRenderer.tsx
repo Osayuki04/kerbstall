@@ -89,6 +89,30 @@ function blockLook(b: Block): { className: string; style?: CSSProperties } {
   return { className: cls, style: img ? ({ "--bs-img": `url("${img.replace(/["\\]/g, "")}")` } as CSSProperties) : undefined };
 }
 
+/** Where a button goes: "book" is the main booking or order button, "#id" a section on this page, anything else a link. */
+function buttonHref(url: string, ctx: Ctx) {
+  if (url === "book") return ctx.cta?.href ?? "#";
+  if (url.startsWith("#")) return url;
+  return linkHref(url) ?? "#";
+}
+
+/** The extra buttons a section can carry, after its main one. */
+function MoreButtons({ b, ctx }: { b: Block; ctx: Ctx }) {
+  const items = (Array.isArray(b.props?.buttons) ? b.props.buttons : []) as { label?: string; url?: string }[];
+  if (!items.length) return null;
+  return (
+    <>
+      {items.map((it, i) => {
+        const href = buttonHref(it.url ?? "", ctx);
+        const external = /^https?:/i.test(href);
+        return (
+          <a key={i} href={href} className="s-btn s-btn-2" target={external ? "_blank" : undefined} rel={external ? "noreferrer" : undefined}>{it.label}</a>
+        );
+      })}
+    </>
+  );
+}
+
 /** Text the owner can type over in the builder; plain text everywhere else. */
 function Txt({ ctx, b, k, value, fallback, placeholder, as: Tag = "span", className, multiline = false }: {
   ctx: Ctx; b: Block; k: string; value?: string;
@@ -149,7 +173,7 @@ export function mainAction(p: Profile, slug: string, ref?: string) {
 
 const NAV: Record<string, string> = { services: "Services", drops: "Menu", shop: "Shop", gallery: "Gallery", reviews: "Reviews", about: "About", location: "Find us", faq: "Questions", pricing: "Prices", contact: "Contact" };
 
-export function SiteRenderer({ profile: p, doc, slug, page = null, refParam, showPoweredBy, preview = false, edit, previewCode: rawPreview }: {
+export function SiteRenderer({ profile: p, doc, slug, page = null, refParam, showPoweredBy, preview = false, edit, previewCode: rawPreview, bare = false }: {
   profile: Profile;
   doc: SiteDoc;
   slug: string;
@@ -161,6 +185,8 @@ export function SiteRenderer({ profile: p, doc, slug, page = null, refParam, sho
   edit?: EditApi;
   /** Set on a preview link: the draft is shown, links between pages keep the code, and forms do not send. */
   previewCode?: string;
+  /** Only the sections: no menu, footer or phone button. For pictures of templates and section designs. */
+  bare?: boolean;
 }) {
   const previewCode = rawPreview && /^[A-Za-z0-9]{24}$/.test(rawPreview) ? rawPreview : undefined;
   const ctx: Ctx = { p, slug, ref: refParam, cta: mainAction(p, slug, refParam), tz: "Europe/London", edit, page, draft: !!edit || !!previewCode };
@@ -189,7 +215,7 @@ export function SiteRenderer({ profile: p, doc, slug, page = null, refParam, sho
       style={siteStyle(doc)}
     >
       {previewCode && <div className="s-preview-bar" role="status">Preview of your changes. Not live yet, and forms do not send.</div>}
-      <header className="s-nav">
+      {!bare && <header className="s-nav">
         <a href={menuPages.length ? pageHref(`/${slug}`) : "#top"} className="s-brand" data-page={menuPages.length ? "" : undefined}>
           {p.logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -214,10 +240,10 @@ export function SiteRenderer({ profile: p, doc, slug, page = null, refParam, sho
             </nav>
           </details>
         )}
-      </header>
-      <main id="top">
+      </header>}
+      <main id={bare ? undefined : "top"}>
         {/* A page without a header section still needs one main heading, for screen readers and search engines. */}
-        {!blocks.some((b) => b.type === "hero" && b.enabled !== false) && (
+        {!bare && !blocks.some((b) => b.type === "hero" && b.enabled !== false) && (
           <h1 className="sr-only">{page ? `${doc.pages?.find((x) => x.slug === page)?.title ?? page} · ${p.name}` : p.name}</h1>
         )}
         {blocks.map((b) => {
@@ -239,7 +265,7 @@ export function SiteRenderer({ profile: p, doc, slug, page = null, refParam, sho
         })}
         {edit && !blocks.length && <div className="e-empty e-empty-page"><span>This page is empty. Add a section from the panel.</span></div>}
       </main>
-      <footer className="s-foot">
+      {!bare && <footer className="s-foot">
         <div className="s-wrap s-foot-inner">
           <div className="stack gap-4">
             <strong>{p.name}</strong>
@@ -254,8 +280,8 @@ export function SiteRenderer({ profile: p, doc, slug, page = null, refParam, sho
             {showPoweredBy !== false && <a href="https://kerbstall.com" target="_blank" rel="noreferrer">Powered by Kerbstall</a>}
           </div>
         </div>
-      </footer>
-      {ctx.cta && (
+      </footer>}
+      {!bare && ctx.cta && (
         <div className="s-sticky">
           <Link href={ctx.cta.href} className="s-btn s-btn-block" data-testid="cta">{ctx.cta.label}</Link>
         </div>
@@ -318,6 +344,20 @@ function BlockView({ b, ctx }: { b: Block; ctx: Ctx }) {
     case "services":
       return (
         <Section b={b} ctx={ctx} fallback="Services">
+          {props.layout === "cards" || props.layout === "menu" ? (
+            <div className={props.layout === "cards" ? "s-svc-cards" : "s-menu-list"}>
+              {(p.services ?? []).flatMap((g) => g.services ?? []).map((sv) => (
+                <Link key={sv.id} href={withRef(`/${slug}/book/${sv.id}`, ref)} className={props.layout === "cards" ? "s-svc-card" : "s-menu-item"}
+                  aria-label={`${sv.name}, ${money(sv.price, sv.currency)}, ${duration(sv.durationMin)}. Book`}>
+                  <span className="s-row-title">{sv.name}</span>
+                  {props.layout === "menu" && <span className="s-menu-dots" aria-hidden="true" />}
+                  <span className="s-row-meta">{duration(sv.durationMin)}</span>
+                  <span className="s-price">{sv.priceFrom ? "from " : ""}{money(sv.price, sv.currency)}</span>
+                  {props.layout === "cards" && <span className="s-book">Book</span>}
+                </Link>
+              ))}
+            </div>
+          ) : (
           <div className="s-services">
             {(p.services ?? []).map((g) => (
               <div key={g.name} className="s-group">
@@ -339,6 +379,7 @@ function BlockView({ b, ctx }: { b: Block; ctx: Ctx }) {
               </div>
             ))}
           </div>
+          )}
         </Section>
       );
     case "drops":
@@ -381,7 +422,7 @@ function BlockView({ b, ctx }: { b: Block; ctx: Ctx }) {
     case "gallery":
       return (
         <Section b={b} ctx={ctx} fallback="Gallery" intro={false}>
-          <div className={props.layout === "strip" ? "s-strip" : "s-gallery"}>
+          <div className={props.layout === "strip" ? "s-strip" : props.layout === "mosaic" ? "s-mosaic" : "s-gallery"}>
             {p.photos!.slice(0, 9).map((src, i) => (
               // eslint-disable-next-line @next/next/no-img-element
               <img key={src + i} src={src} alt={`${p.name}, photo ${i + 1}`} loading="lazy" />
@@ -392,8 +433,8 @@ function BlockView({ b, ctx }: { b: Block; ctx: Ctx }) {
     case "reviews":
       return (
         <Section b={b} ctx={ctx} fallback="Reviews" intro={p.ratingCount ? `${p.rating?.toFixed(1)} from ${p.ratingCount} ${p.ratingCount === 1 ? "review" : "reviews"}` : false}>
-          <div className="s-reviews">
-            {p.reviews!.reviews!.slice(0, 6).map((r) => (
+          <div className={props.layout === "quote" ? "s-reviews s-reviews-quote" : props.layout === "list" ? "s-reviews s-reviews-list" : "s-reviews"}>
+            {p.reviews!.reviews!.slice(0, props.layout === "quote" ? 3 : 6).map((r) => (
               <figure key={r.id} className="s-review">
                 <span className="s-stars" aria-label={`${r.rating} out of 5`}>
                   {Array.from({ length: 5 }, (_, i) => (
@@ -409,10 +450,11 @@ function BlockView({ b, ctx }: { b: Block; ctx: Ctx }) {
         </Section>
       );
     case "about": {
-      const img = str(props.imageUrl) ?? p.photos?.[1] ?? p.coverUrl;
+      const layout = props.layout === "centered" || props.layout === "photo" ? props.layout : "side";
+      const img = layout === "centered" ? undefined : str(props.imageUrl) ?? p.photos?.[1] ?? p.coverUrl;
       return (
         <section id={b.id} className={`s-section ${look.className}`} style={look.style} aria-labelledby={`${b.id}-h`}>
-          <div className={`s-wrap s-about ${img ? "" : "s-about-text"}`}>
+          <div className={`s-wrap s-about s-about-${layout} ${img ? "" : "s-about-text"}`}>
             {img && (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={img} alt="" loading="lazy" />
@@ -422,6 +464,7 @@ function BlockView({ b, ctx }: { b: Block; ctx: Ctx }) {
               {ctx.edit
                 ? <Txt ctx={ctx} b={b} k="body" value={str(props.body)} fallback={p.bio} placeholder="Tell people your story" as="p" className="s-body" multiline />
                 : (str(props.body) ?? p.bio ?? "").split(/\n{2,}/).map((para, i) => <p key={i}>{para}</p>)}
+              {Array.isArray(props.buttons) && props.buttons.length > 0 && <div className="s-btns"><MoreButtons b={b} ctx={ctx} /></div>}
             </div>
           </div>
         </section>
@@ -474,7 +517,7 @@ function BlockView({ b, ctx }: { b: Block; ctx: Ctx }) {
     case "faq":
       return (
         <Section b={b} ctx={ctx} fallback="Questions" intro={false}>
-          <div className="s-faq">
+          <div className={props.layout === "columns" ? "s-faq s-faq-columns" : "s-faq"}>
             {(props.items as { q?: string; a?: string }[]).map((it, i) => (
               <details key={i}>
                 <summary>{it.q}</summary>
@@ -492,21 +535,44 @@ function BlockView({ b, ctx }: { b: Block; ctx: Ctx }) {
             {ctx.edit
               ? <Txt ctx={ctx} b={b} k="body" value={str(props.body)} placeholder="Write something here" as="p" className="s-body" multiline />
               : (str(props.body) ?? "").split(/\n{2,}/).map((para, i) => <p key={i}>{para}</p>)}
+            {Array.isArray(props.buttons) && props.buttons.length > 0 && <div className="s-btns"><MoreButtons b={b} ctx={ctx} /></div>}
           </div>
         </section>
       );
-    case "cta":
-      return (
-        <section id={b.id} className={`s-band ${look.className}`} style={look.style}>
-          <div className="s-wrap s-band-inner">
-            <div className="stack gap-8">
-              <Txt ctx={ctx} b={b} k="title" value={str(props.title)} fallback={ctx.cta ? `${ctx.cta.label} with ${p.name}` : p.name} as="h2" className="s-h2" />
-              {(str(props.body) || ctx.edit) && <Txt ctx={ctx} b={b} k="body" value={str(props.body)} placeholder="Add a line of text" as="p" multiline />}
-            </div>
+    case "cta": {
+      const layout = props.layout === "card" || props.layout === "split" ? props.layout : "band";
+      const img = layout === "split" ? p.photos?.[0] ?? p.coverUrl : undefined;
+      const inner = (
+        <>
+          <div className="stack gap-8 s-cta-copy">
+            <Txt ctx={ctx} b={b} k="title" value={str(props.title)} fallback={ctx.cta ? `${ctx.cta.label} with ${p.name}` : p.name} as="h2" className="s-h2" />
+            {(str(props.body) || ctx.edit) && <Txt ctx={ctx} b={b} k="body" value={str(props.body)} placeholder="Add a line of text" as="p" multiline />}
+          </div>
+          <div className="s-btns">
             {ctx.cta && <Link href={ctx.cta.href} className="s-btn s-btn-light"><Txt ctx={ctx} b={b} k="buttonLabel" value={str(props.buttonLabel)} fallback={ctx.cta.label} /></Link>}
+            <MoreButtons b={b} ctx={ctx} />
+          </div>
+        </>
+      );
+      if (layout === "card") {
+        return (
+          <section id={b.id} className={`s-section s-cta-card-wrap ${look.className}`} style={look.style}>
+            <div className="s-wrap"><div className="s-band s-cta-card"><div className="s-band-inner">{inner}</div></div></div>
+          </section>
+        );
+      }
+      return (
+        <section id={b.id} className={`s-band s-cta-${layout} ${look.className}`} style={look.style}>
+          <div className={`s-wrap s-band-inner ${img ? "s-cta-has-img" : ""}`}>
+            {img ? <div className="stack gap-20">{inner}</div> : inner}
+            {img && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img className="s-cta-img" src={img} alt="" loading="lazy" />
+            )}
           </div>
         </section>
       );
+    }
     case "links":
       return (
         <Section b={b} ctx={ctx} fallback="Links" intro={false}>
@@ -593,7 +659,7 @@ function BlockView({ b, ctx }: { b: Block; ctx: Ctx }) {
 function Hero({ b, ctx }: { b: Block; ctx: Ctx }) {
   const { p } = ctx;
   const props = b.props ?? {};
-  const layout = props.layout === "full" || props.layout === "minimal" ? props.layout : "split";
+  const layout = (["full", "minimal", "centered", "banner"] as const).find((l) => l === props.layout) ?? "split";
   const img = str(props.imageUrl) ?? p.coverUrl ?? p.photos?.[0];
   const sub = str(props.subheadline) ?? (str(props.headline) ? p.tagline : undefined) ?? p.bio?.split(/(?<=\.)\s/)[0];
   const label = str(props.buttonLabel) ?? ctx.cta?.label;
@@ -612,7 +678,10 @@ function Hero({ b, ctx }: { b: Block; ctx: Ctx }) {
       <Txt ctx={ctx} b={b} k="headline" value={str(props.headline)} fallback={p.tagline ?? p.name} as="h1" className="s-h1" />
       {(sub || ctx.edit) && <Txt ctx={ctx} b={b} k="subheadline" value={str(props.subheadline)} fallback={sub} placeholder="Add a line under the headline" as="p" className="s-sub" multiline />}
       {meta}
-      {ctx.cta && label && <Link href={ctx.cta.href} className="s-btn"><Txt ctx={ctx} b={b} k="buttonLabel" value={str(props.buttonLabel)} fallback={ctx.cta.label} /></Link>}
+      <div className="s-btns">
+        {ctx.cta && label && <Link href={ctx.cta.href} className="s-btn"><Txt ctx={ctx} b={b} k="buttonLabel" value={str(props.buttonLabel)} fallback={ctx.cta.label} /></Link>}
+        <MoreButtons b={b} ctx={ctx} />
+      </div>
     </div>
   );
   const look = blockLook(b);
@@ -625,7 +694,15 @@ function Hero({ b, ctx }: { b: Block; ctx: Ctx }) {
           <div className="s-hero-scrim" />
         </>
       )}
+      {layout === "banner" && img && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img className="s-banner-img" src={img} alt={p.name ?? ""} />
+      )}
       <div className="s-wrap s-hero-inner">
+        {layout === "centered" && img && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img className="s-hero-avatar" src={img} alt={p.name ?? ""} />
+        )}
         {copy}
         {layout === "split" && img && (
           // eslint-disable-next-line @next/next/no-img-element

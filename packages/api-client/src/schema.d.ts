@@ -2039,6 +2039,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/business/{businessId}/site/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The ten templates for this kind of business, each as the document it would make, to preview with the business's own details */
+        get: operations["templates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/business/{businessId}/staff": {
         parameters: {
             query?: never;
@@ -5356,11 +5373,17 @@ export interface components {
                 };
             };
             description?: string;
+            family?: string;
             group?: string;
             heroLayout?: string;
             key?: string;
             name?: string;
             style?: components["schemas"]["SiteDocumentStyle"];
+            styles?: {
+                [key: string]: {
+                    [key: string]: string;
+                };
+            };
             theme?: string;
         };
         SiteMessageServiceInbox: {
@@ -5454,6 +5477,8 @@ export interface components {
             draft?: components["schemas"]["SiteDocumentDoc"];
             /** Format: date-time */
             draftSavedAt?: string;
+            family?: string;
+            familyName?: string;
             headline?: string;
             /** Format: int32 */
             pageLimit?: number;
@@ -5477,6 +5502,12 @@ export interface components {
             themes?: components["schemas"]["SiteServiceTheme"][];
             unpublishedChanges?: boolean;
             url?: string;
+        };
+        SiteServiceTemplatePreview: {
+            description?: string;
+            doc?: components["schemas"]["SiteDocumentDoc"];
+            key?: string;
+            name?: string;
         };
         SiteServiceTemplateRequest: {
             reset?: boolean;
@@ -9297,7 +9328,9 @@ export interface operations {
     };
     preview: {
         parameters: {
-            query?: never;
+            query?: {
+                template?: string;
+            };
             header?: never;
             path: {
                 businessId: string;
@@ -9361,6 +9394,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SiteServiceSiteView"];
+                };
+            };
+        };
+    };
+    templates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteServiceTemplatePreview"][];
                 };
             };
         };

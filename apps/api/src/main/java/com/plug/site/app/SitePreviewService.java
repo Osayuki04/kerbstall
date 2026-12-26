@@ -40,20 +40,26 @@ public class SitePreviewService {
         this.web = web;
     }
 
-    public Preview create(UUID businessId) {
+    public Preview create(UUID businessId) { return create(businessId, null); }
+
+    /** A preview of the draft, or with templateKey, of that template filled with the business's own details. */
+    public Preview create(UUID businessId, String templateKey) {
         var b = directory.get(businessId);
+        if (templateKey != null && SiteDocument.template(templateKey) == null) throw ApiException.badRequest("bad-template", "Choose one of the templates");
         StringBuilder code = new StringBuilder(24);
         for (int i = 0; i < 24; i++) code.append(ALPHABET.charAt(RANDOM.nextInt(ALPHABET.length())));
-        redis.opsForValue().set(key(code.toString()), businessId.toString(), TTL);
+        redis.opsForValue().set(key(code.toString()), templateKey == null ? businessId.toString() : businessId + "|" + templateKey, TTL);
         return new Preview(code.toString(), web + "/" + b.slug() + "?preview=" + code, clock.instant().plus(TTL));
     }
 
     public SiteService.PublicSite open(String slug, String code) {
         if (code == null || !CODE.matcher(code).matches()) throw ApiException.notFound("Preview");
-        String id = redis.opsForValue().get(key(code));
+        String stored = redis.opsForValue().get(key(code));
         var b = directory.findBySlug(slug).orElseThrow(() -> ApiException.notFound("Preview"));
-        if (id == null || !id.equals(b.id().toString())) throw ApiException.notFound("Preview");
-        return sites.draftSite(b.id());
+        if (stored == null) throw ApiException.notFound("Preview");
+        String[] parts = stored.split("\\|", 2);
+        if (!parts[0].equals(b.id().toString())) throw ApiException.notFound("Preview");
+        return parts.length == 2 ? sites.templateSite(b.id(), parts[1]) : sites.draftSite(b.id());
     }
 
     private static String key(String code) { return "site-preview:" + code; }

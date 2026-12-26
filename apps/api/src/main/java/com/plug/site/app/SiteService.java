@@ -62,7 +62,10 @@ public class SiteService {
                            SiteDocument.Doc draft, boolean unpublishedChanges, Instant publishedAt, Instant draftSavedAt,
                            List<SiteDocument.Template> templates, List<SiteDocument.BlockType> blockTypes,
                            Map<String, List<String>> styleOptions, Map<String, List<String>> blockStyleOptions, int pageLimit,
-                           List<String> reservedSlugs) {}
+                           List<String> reservedSlugs, String family, String familyName) {}
+
+    /** A template as it would look for this business: the document applying it would make. */
+    public record TemplatePreview(String key, String name, String description, SiteDocument.Doc doc) {}
 
     public record TemplateRequest(String template, boolean reset) {}
 
@@ -134,8 +137,9 @@ public class SiteService {
         boolean changed = s.draft != null && !s.draft.equals(s.content);
         return new SiteView(b.id(), b.slug(), url, host() + "/" + b.slug(), live.template(), colour, colourName, b.showPoweredBy(),
             SiteDocument.headline(live), sections(s), s.published, domain, b.isPro(), THEMES, PALETTE,
-            draft, changed, s.publishedAt, s.draftSavedAt, SiteDocument.ALL_TEMPLATES, SiteDocument.BLOCK_TYPES,
-            SiteDocument.STYLE_OPTIONS, SiteDocument.BLOCK_STYLE_OPTIONS, pageLimit(b), SiteDocument.RESERVED_SLUGS.stream().sorted().toList());
+            draft, changed, s.publishedAt, s.draftSavedAt, templatesFor(b, draft.template()), SiteDocument.BLOCK_TYPES,
+            SiteDocument.STYLE_OPTIONS, SiteDocument.BLOCK_STYLE_OPTIONS, pageLimit(b), SiteDocument.RESERVED_SLUGS.stream().sorted().toList(),
+            family(b), TemplateCatalog.familyName(family(b)));
     }
 
     // ---- the builder ----
@@ -171,6 +175,37 @@ public class SiteService {
         s.draftSavedAt = clock.instant();
         sites.save(s);
         return view(b, s);
+    }
+
+    private static String family(BusinessDirectory.BusinessInfo b) { return TemplateCatalog.familyOf(b.categories(), b.type()); }
+
+    /** The looks, then the ten templates for this kind of business, and the one in use if it is neither. */
+    private static List<SiteDocument.Template> templatesFor(BusinessDirectory.BusinessInfo b, String current) {
+        String family = family(b);
+        return SiteDocument.ALL_TEMPLATES.stream()
+            .filter(t -> "look".equals(t.group()) || family.equals(t.family()) || t.key().equals(current))
+            .toList();
+    }
+
+    /** Each of this business's templates as a document, so the builder can show it with the business's own photos and words. */
+    @Transactional(readOnly = true)
+    public List<TemplatePreview> templatePreviews(UUID businessId) {
+        var b = directory.get(businessId);
+        String family = family(b);
+        String colour = b.brandColour().toUpperCase(Locale.ROOT);
+        return TemplateCatalog.ALL.stream().filter(t -> family.equals(t.family()))
+            .map(t -> new TemplatePreview(t.key(), t.name(), t.description(), SiteDocument.fromTemplate(t.key(), colour, b.type())))
+            .toList();
+    }
+
+    /** One template as the whole public site, for a preview link. Pages and photos stay as they are in the draft. */
+    @Transactional(readOnly = true)
+    public PublicSite templateSite(UUID businessId, String templateKey) {
+        var b = directory.get(businessId);
+        Site s = load(businessId);
+        SiteDocument.Doc current = draft(b, s);
+        SiteDocument.Doc start = SiteDocument.fromTemplate(templateKey, current.brandColour(), b.type());
+        return toPublic(b, s, new SiteDocument.Doc(start.template(), start.brandColour(), start.blocks(), List.of(), start.style(), current.media()));
     }
 
     /** Switch template. The blocks and what's in them stay unless reset is asked for, which starts again from the template. */

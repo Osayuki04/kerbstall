@@ -59,9 +59,15 @@ public final class SiteDocument {
      * older readers, one of studio, editorial, evening and market. content holds starter props by block type.
      */
     public record Template(String key, String name, String description, String heroLayout, List<String> blocks, Style style,
-                           String group, String theme, Map<String, Map<String, Object>> content) {
+                           String group, String theme, Map<String, Map<String, Object>> content, String family,
+                           Map<String, Map<String, String>> styles) {
         public Template(String key, String name, String description, String heroLayout, List<String> blocks, Style style) {
-            this(key, name, description, heroLayout, blocks, style, "look", key, Map.of());
+            this(key, name, description, heroLayout, blocks, style, "look", key, Map.of(), null, Map.of());
+        }
+
+        public Template(String key, String name, String description, String heroLayout, List<String> blocks, Style style,
+                        String group, String theme, Map<String, Map<String, Object>> content) {
+            this(key, name, description, heroLayout, blocks, style, group, theme, content, null, Map.of());
         }
     }
 
@@ -78,7 +84,7 @@ public final class SiteDocument {
         "font", List.of("clean", "editorial", "classic", "bold", "friendly", "modern"),
         "palette", List.of("light", "cream", "stone", "dark", "night"),
         "corners", List.of("square", "soft", "round"),
-        "buttons", List.of("solid", "outline"));
+        "buttons", List.of("solid", "outline", "soft", "pill", "underline"));
 
     /** Section style: what each block can set, and the values allowed. backgroundImage is a photo URL. */
     public static final Map<String, List<String>> BLOCK_STYLE_OPTIONS = Map.of(
@@ -100,6 +106,20 @@ public final class SiteDocument {
     private static Field video() { return new Field("url", "Video link", "video", 300, List.of()); }
     private static Field datetime(String key, String label) { return new Field(key, label, "datetime", 40, List.of()); }
     private static Field button(String label) { return text("buttonLabel", label, 30); }
+    private static Field buttons() { return new Field("buttons", "More buttons", "buttons", 6, List.of()); }
+    private static Field layout(String... options) { return choice("layout", "Design", options); }
+
+    /** Section designs: each section type that has more than one way to look, and its designs in order. */
+    public static final Map<String, List<String>> LAYOUTS = Map.of(
+        "hero", List.of("split", "full", "minimal", "centered", "banner"),
+        "services", List.of("list", "cards", "menu"),
+        "gallery", List.of("grid", "strip", "mosaic"),
+        "reviews", List.of("cards", "quote", "list"),
+        "about", List.of("side", "centered", "photo"),
+        "cta", List.of("band", "card", "split"),
+        "faq", List.of("list", "columns"));
+
+    private static Field layoutOf(String type) { return layout(LAYOUTS.get(type).toArray(String[]::new)); }
 
     /** YouTube, Vimeo and TikTok links the site can play in place. */
     static final Pattern VIDEO = Pattern.compile(
@@ -112,19 +132,19 @@ public final class SiteDocument {
     public static final List<BlockType> BLOCK_TYPES = List.of(
         new BlockType("hero", "Header", "Your name, a headline and the main button", false, List.of(
             text("headline", "Headline", 120), longText("subheadline", "Line under the headline", 240), image("imageUrl", "Photo"),
-            text("buttonLabel", "Button", 30), choice("layout", "Layout", "split", "full", "minimal"))),
-        new BlockType("services", "Services", "Your services and prices, each with a Book button", false, List.of(TITLE, INTRO)),
+            text("buttonLabel", "Button", 30), buttons(), layoutOf("hero"))),
+        new BlockType("services", "Services", "Your services and prices, each with a Book button", false, List.of(TITLE, INTRO, layoutOf("services"))),
         new BlockType("drops", "Menu drops", "This week's menu while it is taking orders", false, List.of(TITLE, INTRO)),
         new BlockType("shop", "Shop", "Products people can buy", false, List.of(TITLE, INTRO)),
-        new BlockType("gallery", "Gallery", "Your photos", false, List.of(TITLE, choice("layout", "Layout", "grid", "strip"))),
-        new BlockType("reviews", "Reviews", "What clients said", false, List.of(TITLE)),
-        new BlockType("about", "About", "Your story", false, List.of(TITLE, longText("body", "Text", 2000), image("imageUrl", "Photo"))),
+        new BlockType("gallery", "Gallery", "Your photos", false, List.of(TITLE, layoutOf("gallery"))),
+        new BlockType("reviews", "Reviews", "What clients said", false, List.of(TITLE, layoutOf("reviews"))),
+        new BlockType("about", "About", "Your story", false, List.of(TITLE, longText("body", "Text", 2000), image("imageUrl", "Photo"), buttons(), layoutOf("about"))),
         new BlockType("team", "Team", "The people who work with you", false, List.of(TITLE, INTRO)),
         new BlockType("location", "Location and hours", "Where to find you and when you are open", false, List.of(TITLE, INTRO)),
-        new BlockType("faq", "Questions", "Answers to what people ask", false, List.of(TITLE, faq())),
-        new BlockType("text", "Text", "A title and a paragraph", true, List.of(TITLE, longText("body", "Text", 2000))),
-        new BlockType("cta", "Call to action", "A bold band with one button", true, List.of(
-            text("title", "Title", 80), longText("body", "Text", 240), text("buttonLabel", "Button", 30))),
+        new BlockType("faq", "Questions", "Answers to what people ask", false, List.of(TITLE, faq(), layoutOf("faq"))),
+        new BlockType("text", "Text", "A title and a paragraph", true, List.of(TITLE, longText("body", "Text", 2000), buttons())),
+        new BlockType("cta", "Call to action", "A bold band with a button", true, List.of(
+            text("title", "Title", 80), longText("body", "Text", 240), text("buttonLabel", "Button", 30), buttons(), layoutOf("cta"))),
         new BlockType("links", "Links", "Buttons to your socials, playlists and anything else, like a link in bio", false, List.of(TITLE, links())),
         new BlockType("pricing", "Price list", "Prices you type yourself, for packages, lessons or extras", true, List.of(TITLE, INTRO, prices())),
         new BlockType("video", "Video", "A YouTube, Vimeo or TikTok video that plays on the page", true, List.of(TITLE, video(), longText("body", "Caption", 240))),
@@ -146,8 +166,9 @@ public final class SiteDocument {
         new Template("market", "Market", "Bold and bright, for food, bakes and shops", "full",
             List.of("hero", "drops", "shop", "gallery", "reviews", "about", "location"), new Style("bold", "light", "round", "solid")));
 
-    /** Every template: the four looks, then starters for student businesses. */
-    public static final List<Template> ALL_TEMPLATES = Stream.concat(TEMPLATES.stream(), StarterTemplates.ALL.stream()).toList();
+    /** Every template: the four looks, the older starters (still readable), then ten templates for each kind of business. */
+    public static final List<Template> ALL_TEMPLATES = Stream.of(TEMPLATES.stream(), StarterTemplates.ALL.stream(), TemplateCatalog.ALL.stream())
+        .flatMap(x -> x).toList();
 
     public static BlockType type(String type) {
         return BLOCK_TYPES.stream().filter(t -> t.type().equals(type)).findFirst().orElse(null);
@@ -182,7 +203,8 @@ public final class SiteDocument {
         for (String type : starterBlocks(t, businessType)) {
             Map<String, Object> props = new LinkedHashMap<>(t.content().getOrDefault(type, Map.of()));
             if ("hero".equals(type)) props.put("layout", t.heroLayout());
-            blocks.add(new Block(type, type, true, cleanProps(type(type), props)));
+            Map<String, Object> look = t.styles() == null || !t.styles().containsKey(type) ? null : new LinkedHashMap<>(t.styles().get(type));
+            blocks.add(new Block(type, type, true, cleanProps(type(type), props), cleanBlockStyle(type(type), look)));
         }
         return new Doc(t.key(), brandColour, blocks, List.of(), t.style(), List.of());
     }
@@ -379,6 +401,15 @@ public final class SiteDocument {
                     });
                     if (!items.isEmpty()) out.put(f.key(), items);
                 }
+                case "buttons" -> {
+                    List<Map<String, String>> items = list(v, f, "buttons", (m) -> {
+                        String label = str(m.get("label")), url = buttonUrl(str(m.get("url")));
+                        if (label.length() > 30) throw ApiException.badRequest("too-long", "Keep button words under 30 characters");
+                        if (label.isEmpty() || url.isEmpty()) return null;
+                        return new LinkedHashMap<>(Map.of("label", label, "url", url));
+                    });
+                    if (!items.isEmpty()) out.put(f.key(), items);
+                }
                 case "video" -> {
                     String s = String.valueOf(v).strip();
                     if (s.isEmpty()) continue;
@@ -418,6 +449,13 @@ public final class SiteDocument {
         String host = rest.split("[/?#]", 2)[0];
         if (s.contains(" ") || !host.contains(".") || host.endsWith(".")) return "";
         return s;
+    }
+
+    /** Where a button goes: "book" (the main booking or order button), "#section-id" on the same page, or a link. */
+    static String buttonUrl(String s) {
+        if ("book".equals(s)) return s;
+        if (s.startsWith("#")) return ID.matcher(s.substring(1)).matches() ? s : "";
+        return linkUrl(s);
     }
 
     private static String bad() { throw ApiException.badRequest("bad-link", "Check the web address of each link"); }

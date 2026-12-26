@@ -13,6 +13,7 @@ import {
 } from "@plug/api-client";
 import { DesignPanel, Inspector, PagesPanel, PhotosPanel, SectionsPanel, type Change } from "./builder/Panels";
 import { uploadSitePhoto } from "./builder/upload";
+import { TemplateGallery, TemplatesPanel, type TemplatePreview } from "./builder/Templates";
 
 type Site = Schemas["SiteServiceSiteView"] & {
   styleOptions?: Record<string, string[]>;
@@ -21,11 +22,12 @@ type Site = Schemas["SiteServiceSiteView"] & {
   reservedSlugs?: string[];
 };
 type BlockType = Schemas["SiteDocumentBlockType"];
-type Tab = "pages" | "sections" | "design" | "photos";
+type Tab = "templates" | "pages" | "sections" | "design" | "photos";
 
 const SAVE_AFTER_MS = 700;
 const DESKTOP_WIDTH = 1280;
 const TABS: { key: Tab; label: string }[] = [
+  { key: "templates", label: "Templates" },
   { key: "pages", label: "Pages" },
   { key: "sections", label: "Sections" },
   { key: "design", label: "Style" },
@@ -35,7 +37,7 @@ const FALLBACK_STYLE_OPTIONS = {
   font: ["clean", "editorial", "classic", "bold", "friendly", "modern"],
   palette: ["light", "cream", "stone", "dark", "night"],
   corners: ["square", "soft", "round"],
-  buttons: ["solid", "outline"],
+  buttons: ["solid", "outline", "soft", "pill", "underline"],
 };
 const FALLBACK_BLOCK_STYLE = { background: ["default", "muted", "brand", "dark", "image"], spacing: ["compact", "normal", "roomy"], align: ["left", "center"] };
 
@@ -74,7 +76,9 @@ export function Builder({ site }: { site: Site }) {
   const [, bump] = useState(0);
   const [page, setPage] = useState<PageRef>(null);
   const [selected, setSelected] = useState<string | null>(null);
-  const [tab, setTab] = useState<Tab>("sections");
+  // A site nobody has edited yet opens on its templates.
+  const [tab, setTab] = useState<Tab>(site.draftSavedAt ? "sections" : "templates");
+  const [focusedTemplate, setFocusedTemplate] = useState<string | null>(null);
   const [device, setDevice] = useState<"desktop" | "phone">("desktop");
   const [saveState, setSaveState] = useState<"saved" | "saving" | "error">("saved");
   const [error, setError] = useState<string | null>(null);
@@ -98,6 +102,13 @@ export function Builder({ site }: { site: Site }) {
     retry: false,
   });
   const preview: Profile = profile.data ?? { name: business.name, slug: business.slug, type: business.type };
+
+  const templatePreviews = useQuery({
+    queryKey: ["site-templates", business.id],
+    queryFn: () => unwrap(api.GET("/v1/business/{businessId}/site/templates", { params })) as Promise<TemplatePreview[]>,
+    enabled: tab === "templates",
+    staleTime: 5 * 60_000,
+  });
 
   const done = (data: Site) => {
     qc.setQueryData(["site", business.id], data);
@@ -178,9 +189,10 @@ export function Builder({ site }: { site: Site }) {
       await flush();
       return unwrap(api.POST("/v1/business/{businessId}/site/template", { params, body }));
     },
-    onSuccess: (data) => {
+    onSuccess: (data, body) => {
       history.current.record(docRef.current);
       replaceFromServer(data);
+      if (body.reset) { setTab("sections"); setFocusedTemplate(null); }
       if (page && !(data.draft as SiteDoc).pages?.some((p) => p.id === page)) setPage(null);
       setSelected(null);
       bump((n) => n + 1);
@@ -369,6 +381,11 @@ export function Builder({ site }: { site: Site }) {
             ))}
           </div>
 
+          {tab === "templates" && (
+            <TemplatesPanel previews={templatePreviews.data ?? []} current={doc.template} focused={focusedTemplate} onFocus={setFocusedTemplate}
+              palette={palette} brandColour={doc.brandColour} onColour={(hex, key) => change({ ...doc, brandColour: hex }, key)} pro={!!site.pro}
+              familyName={site.familyName ?? "Small business"} />
+          )}
           {tab === "pages" && (
             <PagesPanel doc={doc} current={page} onOpen={(p) => { openPage(p); setTab("sections"); }} change={change} reserved={reserved}
               pageLimit={site.pageLimit ?? 2} pro={!!site.pro} businessType={business.type} />
@@ -388,6 +405,10 @@ export function Builder({ site }: { site: Site }) {
                 removable={removable(selectedBlock)}
                 styleOptions={blockStyleOptions}
                 onUpload={onUpload}
+                typeNames={Object.fromEntries(types.map((t) => [t.type!, t.name!]))}
+                renderBlock={(b) => (
+                  <SiteRenderer profile={preview} doc={{ ...doc, blocks: [{ ...b, enabled: true }], pages: [] }} slug={business.slug!} preview bare showPoweredBy={false} />
+                )}
               />
             ) : (
               <div className="stack gap-12">
@@ -407,6 +428,16 @@ export function Builder({ site }: { site: Site }) {
           {tab === "photos" && <PhotosPanel doc={doc} change={change} businessPhotos={businessPhotos} onUpload={onUpload} />}
         </aside>
 
+        {tab === "templates" ? (
+          <div className="builder-preview">
+            <TemplateGallery previews={templatePreviews.data ?? []} loading={templatePreviews.isLoading} profile={preview} slug={business.slug!}
+              brandColour={doc.brandColour} current={doc.template} focused={focusedTemplate} onFocus={setFocusedTemplate} busy={template.isPending}
+              familyName={site.familyName ?? "Small business"}
+              onUse={(key) => window.confirm("Use this template? Your pages, sections and their words are replaced. Your photos stay, and you can undo this.")
+                && template.mutate({ template: key, reset: true })} />
+            {templatePreviews.isError && <p className="field-error">The templates did not load. <button className="link-btn small" onClick={() => void templatePreviews.refetch()}>Try again</button></p>}
+          </div>
+        ) : (
         <div className="builder-preview">
           <div className="preview-bar">
             <div className="row gap-8">
@@ -429,6 +460,7 @@ export function Builder({ site }: { site: Site }) {
             </div>
           </div>
         </div>
+        )}
       </div>
     </div>
   );

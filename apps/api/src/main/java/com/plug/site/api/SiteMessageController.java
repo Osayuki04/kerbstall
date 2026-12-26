@@ -31,7 +31,9 @@ public class SiteMessageController {
     @PostMapping("/v1/business/{businessId}/site/preview")
     @PreAuthorize("@access.can(#businessId, 'edit_services')")
     @Operation(summary = "A link to the unpublished draft on the real site, valid for 30 minutes")
-    public SitePreviewService.Preview preview(@PathVariable UUID businessId) { return previews.create(businessId); }
+    public SitePreviewService.Preview preview(@PathVariable UUID businessId, @RequestParam(required = false) String template) {
+        return previews.create(businessId, template);
+    }
 
     @GetMapping("/v1/sites/{slug}/preview/{code}")
     @Operation(summary = "The draft behind a preview link, shaped like the published site")
