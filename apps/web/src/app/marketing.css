@@ -25,7 +25,8 @@
 @media (max-width: 760px) { .mk-footer-grid { grid-template-columns: 1fr 1fr; } .mk-footer-grid > :first-child { grid-column: 1 / -1; } }
 
 /* page sections */
-.mk-section { padding: 88px 0 0; }
+.mk-section { padding-top: 88px; }
+@media (max-width: 760px) { .mk-section { padding-top: 64px; } }
 .mk-section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; margin-bottom: 28px; }
 .mk-section-head .lede { max-width: 52ch; }
 .mk-h2 { font-size: clamp(28px, 3.4vw, 40px); line-height: 1.08; font-weight: 600; letter-spacing: -0.03em; margin: 0; text-wrap: balance; }
@@ -33,7 +34,7 @@
 .kicker { font-size: 13px; line-height: 18px; font-weight: 600; color: var(--ink); margin: 0; }
 
 /* home hero: words on the left, a wall of real work on the right */
-.mk-hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 48px; align-items: center; padding: 56px 0 8px; }
+.mk-hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 48px; align-items: center; padding-top: 56px; padding-bottom: 8px; }
 .mk-hero h1 { font-size: clamp(40px, 6vw, 72px); line-height: 0.98; font-weight: 600; letter-spacing: -0.045em; margin: 0; text-wrap: balance; }
 .mk-hero .lede { margin-top: 20px; max-width: 46ch; }
 .mk-hero-search { margin-top: 28px; max-width: 520px; }
@@ -47,6 +48,7 @@
 @media (max-width: 900px) {
   .mk-hero { grid-template-columns: 1fr; gap: 32px; padding-top: 32px; }
   .mk-hero-wall .col:last-child { margin-top: 24px; }
+  .mk-hero-wall .mk-tile { height: 180px !important; }
 }
 
 /* two ways in: customers and businesses */
@@ -86,7 +88,9 @@ ol.mk-steps { margin: 0; padding: 0; }
 .mk-cat .mk-tile { aspect-ratio: 1; }
 .mk-cat img { transition: transform 400ms var(--ease); }
 .mk-cat:hover img { transform: scale(1.03); }
-@media (max-width: 900px) { .mk-cats { grid-template-columns: repeat(3, 1fr); } }
+.mk-cats.four { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 900px) { .mk-cats, .mk-cats.four { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 560px) { .mk-cats, .mk-cats.four { grid-template-columns: repeat(2, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .mk-cat img { transition: none; } .mk-cat:hover img { transform: none; } }
 
 /* the black band */
@@ -144,6 +148,6 @@ ol.mk-steps { margin: 0; padding: 0; }
 .input-with-prefix .input { border: 0; border-radius: 0; box-shadow: none; padding-left: 0; background: var(--white); padding-left: 8px; }
 .input-with-prefix .input:focus { box-shadow: none; }
 @media (max-width: 600px) { .setup-pair { grid-template-columns: 1fr; } }
-.setup-checks { border-top: 1px solid var(--ink); }
+.setup-checks { border-top: 1px solid var(--ink); list-style: none; margin: 0; padding: 0; }
 .setup-checks .list-row { flex-wrap: wrap; align-items: flex-start; }
 .setup-checks .list-row > svg { margin-top: 1px; }

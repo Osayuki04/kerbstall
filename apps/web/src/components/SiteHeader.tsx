@@ -6,7 +6,7 @@ export function SiteHeader({ q }: { q?: string }) {
     <header className="topbar">
       <div className="wide row gap-16" style={{ width: "100%" }}>
         <Link href="/" className="logo" aria-label="Kerbstall home">
-          plug
+          kerbstall
         </Link>
         <form action="/explore" className="row grow" role="search" style={{ maxWidth: 520 }}>
           <label htmlFor="site-q" className="sr-only">
@@ -18,8 +18,8 @@ export function SiteHeader({ q }: { q?: string }) {
           </div>
         </form>
         <nav className="row gap-16 small" aria-label="Main">
-          <Link href="/explore">Explore</Link>
-          <Link href="/dashboard">For business</Link>
+          <Link href="/start">For businesses</Link>
+          <Link href="/sign-in">Sign in</Link>
         </nav>
       </div>
     </header>

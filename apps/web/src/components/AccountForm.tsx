@@ -30,7 +30,8 @@ export function AccountForm({
   initialMode?: Mode;
   askPhone?: boolean;
   country?: string;
-  onDone: () => void;
+  /** Gets the account that just signed in, when there is one. */
+  onDone: (me?: { defaultMode?: string } | null) => void;
   /** Where Google or Microsoft sign-in comes back to. Defaults to this page. */
   oauthNext?: string;
 }) {
@@ -71,16 +72,17 @@ export function AccountForm({
     if (Object.keys(found).length) return;
     setBusy(true);
     try {
+      let who: { defaultMode?: string } | null = null;
       if (mode === "sign-in") {
-        await signIn(login, password);
+        who = await signIn(login, password);
       } else {
-        await signUp({ username, email, password, name: name.trim(), country: country as "GB" | "NG" | "GH" });
+        who = await signUp({ username, email, password, name: name.trim(), country: country as "GB" | "NG" | "GH" });
         if (e164) {
           await unwrap(api.PATCH("/v1/me", { body: { phone: e164 } })).catch(() => undefined);
           await refresh();
         }
       }
-      onDone();
+      onDone(who);
     } catch (err) {
       if (err instanceof ApiError && err.code === "username-taken") setErrors({ username: err.message });
       else if (err instanceof ApiError && err.code === "email-taken") setErrors({ email: err.message });
