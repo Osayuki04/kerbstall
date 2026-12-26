@@ -35,12 +35,6 @@ export function SiteShowcase({ sites, joined = false }: { sites: ShowcaseSite[];
               <img src={`/marketing/site-${s.slug}.jpg?v=3`} alt="" loading="lazy" />
               {!joined && <span className="sc-view">See the whole site</span>}
             </span>
-            {!joined && (
-              <span className="sc-meta">
-                <span className="heading">{s.name}</span>
-                <span className="small muted">{s.trade} · {s.template} template</span>
-              </span>
-            )}
           </button>
         ))}
       </div>

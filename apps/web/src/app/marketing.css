@@ -277,7 +277,6 @@ ol.mk-steps { margin: 0; padding: 0; }
 .sc-card:hover .sc-shot img { transform: scale(1.04); }
 .sc-view { position: absolute; left: 50%; bottom: 16px; transform: translate(-50%, 8px); opacity: 0; z-index: 1; background: var(--white); color: var(--ink); font-size: 14px; font-weight: 600; padding: 10px 16px; border-radius: 12px; white-space: nowrap; transition: opacity var(--fast) var(--ease), transform var(--fast) var(--ease); }
 .sc-card:hover .sc-view, .sc-card:focus-visible .sc-view { opacity: 1; transform: translate(-50%, 0); }
-.sc-meta { display: flex; flex-direction: column; gap: 2px; }
 @media (max-width: 760px) { .sc:not(.sc-joined) { grid-auto-columns: 84%; } }
 .sc-joined { gap: 0 !important; grid-auto-flow: row; grid-template-columns: repeat(2, 1fr); overflow: visible; }
 .sc-joined .sc-shot::after { display: none; }
