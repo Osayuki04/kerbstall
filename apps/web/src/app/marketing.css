@@ -264,8 +264,10 @@ ol.mk-steps { margin: 0; padding: 0; }
 
 /* four live sites on four templates; each opens the whole site in a pop-up */
 /* One row you swipe or scroll sideways; each card snaps into place. */
-.sc { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(300px, 44%); gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 4px; }
+.sc { display: grid; grid-auto-flow: column; grid-auto-columns: 62%; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 4px; }
 .sc::-webkit-scrollbar { display: none; }
+.sc-nav { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.sc-nav .icon-btn { border: 1px solid var(--line-strong); border-radius: 10px; }
 .sc .sc-card { scroll-snap-align: start; }
 .sc-shot::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.6), rgba(0,0,0,0) 55%); opacity: 0; transition: opacity var(--fast) var(--ease); pointer-events: none; }
 .sc-card:hover .sc-shot::after, .sc-card:focus-visible .sc-shot::after { opacity: 1; }
@@ -312,7 +314,13 @@ ol.mk-steps { margin: 0; padding: 0; }
 .hx-close-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
 
 /* big wordmark that closes every public page */
-.mk-wordmark { font-size: clamp(72px, 19vw, 300px); line-height: 0.8; font-weight: 600; letter-spacing: -0.07em; margin: 56px 0 0; color: var(--ink); user-select: none; overflow: hidden; white-space: nowrap; }
+/* The giant footer name is black, with the same crossing arcs as the closing section running through the letters. */
+.mk-wordmark { font-size: clamp(72px, 19vw, 300px); line-height: 0.86; font-weight: 600; letter-spacing: -0.07em; margin: 56px 0 0; padding-bottom: 0.04em; user-select: none; overflow: hidden; white-space: nowrap;
+  color: transparent; background-color: #0A0A0A;
+  background-image:
+    repeating-radial-gradient(circle at 0% 100%, rgba(255,255,255,0.2) 0 1px, transparent 1.5px 26px),
+    repeating-radial-gradient(circle at 100% 0%, rgba(255,255,255,0.2) 0 1px, transparent 1.5px 26px);
+  -webkit-background-clip: text; background-clip: text; }
 
 /* customers / businesses switch in the header */
 .mk-switch { display: inline-flex; align-self: stretch; align-items: stretch; gap: 20px; font-size: 14px; font-weight: 600; padding-left: 4px; }
