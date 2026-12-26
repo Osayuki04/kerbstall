@@ -41,26 +41,6 @@ const FEATURES: Feature[] = [
     ),
   },
   {
-    id: "analytics",
-    title: "Run your business on real data, not vibes",
-    body: "See what you took this week, your busiest days, your best sellers and which regulars have not been back.",
-    photo: "sugarrushbakes/cover.jpg",
-    panel: (
-      <>
-        <p className="ft-panel-label">This week</p>
-        <p className="heading">£642 taken <span className="small muted">up 18% on last week</span></p>
-        <div className="ft-chart" aria-hidden="true">
-          {[["M", 40], ["T", 55], ["W", 35], ["T", 70], ["F", 100], ["S", 90], ["S", 30]].map(([d, h], i) => (
-            <div key={i}><span style={{ height: `${h}%` }} className={h === 100 ? "top" : undefined} /><small>{d}</small></div>
-          ))}
-        </div>
-        <div className="ft-row"><span>Busiest day</span><span>Friday</span></div>
-        <div className="ft-row"><span>Best seller</span><span>Red velvet box</span></div>
-        <div className="ft-row strong"><span>Regulars not back in 6 weeks</span><span>3</span></div>
-      </>
-    ),
-  },
-  {
     id: "orders",
     title: "A shop and food orders",
     body: "List products with stock that counts down, or post a weekly menu with a cut-off and collection times. Orders land on one board.",

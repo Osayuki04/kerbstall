@@ -3,13 +3,14 @@ import type { Metadata } from "next";
 import { MarketingFooter } from "@/components/marketing/MarketingFooter";
 import { MarketingHeader } from "@/components/marketing/MarketingHeader";
 import { FeatureTabs } from "@/components/marketing/FeatureTabs";
+import { KeyFeatures } from "@/components/marketing/KeyFeatures";
 import { PricingPlans } from "@/components/marketing/PricingPlans";
 import { SiteShowcase } from "@/components/marketing/SiteShowcase";
 import { demoPhoto } from "@/lib/photos";
 
 export const metadata: Metadata = {
   title: "Sell on Kerbstall",
-  description: "Take bookings and deposits, sell, create packages and get your own website. Kerbstall is built for students who run a business. Free to start.",
+  description: "Bookings, a shop and your own website. On Pro, an agent answers your phone and takes bookings, and another runs your business on WhatsApp. Free to start.",
 };
 
 const STARTERS = [
@@ -79,8 +80,8 @@ export default function Start() {
           <div className="wide hx-hero-copy">
             <h1 id="hero-title" className="hx-display">Run your business on Kerbstall.</h1>
             <p className="hx-lede">
-              Take bookings and deposits, sell products and food, create your own packages and get a website with your name on it. Built for students who
-              run a business, free to start.
+              Bookings, a shop and a website with your name on it. On Pro, an agent answers your phone and takes bookings, and another runs your
+              business with you on WhatsApp. Free to start.
             </p>
             <div className="hx-close-actions">
               <Link href="/start/setup" className="btn btn-primary" data-testid="start-setup">List your business free</Link>
@@ -90,6 +91,17 @@ export default function Start() {
           <div className="wide" style={{ marginTop: 56 }}>
             <SiteShowcase joined sites={SITES} />
           </div>
+        </section>
+
+        <section id="agents" className="wide hx-block" aria-labelledby="agents-title">
+          <div className="hx-head">
+            <div className="stack gap-12">
+              <h2 id="agents-title" className="hx-h2">Kerbstall answers the phone, so you can get on with the work.</h2>
+              <p className="hx-sub">A phone agent that books customers in, a WhatsApp agent that knows your bookings and stock, and numbers that show how the business is really doing.</p>
+            </div>
+            <Link href="/pricing" className="btn btn-secondary">See Pro</Link>
+          </div>
+          <KeyFeatures />
         </section>
 
         <section className="wide hx-block" aria-labelledby="starters">
