@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AccountForm } from "@/components/AccountForm";
 import { MarketingHeader } from "@/components/marketing/MarketingHeader";
-import { demoPhoto } from "@/lib/photos";
+import { AuthPhoto } from "@/components/marketing/AuthPhoto";
 
 export default function SignIn() {
   return (
@@ -16,31 +16,11 @@ export default function SignIn() {
             <Form />
           </Suspense>
         </div>
-        <div className="auth-side" aria-hidden="true">
-          <div className="auth-mosaic">
-            {AUTH_PHOTOS.map((p) => (
-              <figure key={p.src}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={demoPhoto(p.src)} alt="" />
-                <figcaption>{p.label}</figcaption>
-              </figure>
-            ))}
-          </div>
-          <p className="auth-side-line">Food, hair, nails, tutoring, photos, clothing and more, from students near you.</p>
-        </div>
+        <AuthPhoto />
       </main>
     </>
   );
 }
-
-const AUTH_PHOTOS = [
-  { src: "prepbydami/cover.jpg", label: "Meal prep" },
-  { src: "fadefactory/cover.jpg", label: "Barbers" },
-  { src: "sugarrushbakes/cover.jpg", label: "Cakes" },
-  { src: "northstitch/cover.jpg", label: "Clothing" },
-  { src: "topmarkstutoring/cover.jpg", label: "Tutoring" },
-  { src: "glosstheory/cover.jpg", label: "Nails" },
-];
 
 function Form() {
   const router = useRouter();
