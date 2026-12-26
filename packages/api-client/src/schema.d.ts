@@ -2573,6 +2573,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/businesses/{idOrSlug}/trust": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Why a customer can trust a business: approved checks, time on Kerbstall, work finished and regulars */
+        get: operations["trust"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/connect/requests/{requestId}": {
         parameters: {
             query?: never;
@@ -5798,6 +5815,28 @@ export interface components {
             role?: string;
             services?: string[];
             title?: string;
+        };
+        TrustServiceCheck: {
+            /** Format: date-time */
+            checkedAt?: string;
+            detail?: string;
+            type?: string;
+        };
+        TrustServiceTrust: {
+            /** Format: int32 */
+            bookingsDone?: number;
+            checks?: components["schemas"]["TrustServiceCheck"][];
+            /** Format: int32 */
+            customers?: number;
+            foodCouncil?: string;
+            /** Format: int32 */
+            hygieneRating?: number;
+            /** Format: date-time */
+            memberSince?: string;
+            /** Format: int32 */
+            ordersDone?: number;
+            /** Format: int32 */
+            regulars?: number;
         };
         UploadControllerUploadRequest: {
             contentType: string;
@@ -10450,6 +10489,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProfileServiceProfile"];
+                };
+            };
+        };
+    };
+    trust: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                idOrSlug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrustServiceTrust"];
                 };
             };
         };

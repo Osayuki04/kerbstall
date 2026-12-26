@@ -79,6 +79,9 @@ public class DemoSeed implements ApplicationRunner {
             seed();
             credentials();
             photos();
+            List<String> slugs = new java.util.ArrayList<>(List.of("ivyhair", "sharplines", "mamats", "crumbandco"));
+            DemoNetwork.ALL.forEach(b -> slugs.add(b.slug()));
+            new DemoHistory(jdbc).run(slugs);
         });
         search.refresh();
         log.info("Demo data ready. Sign in as amara, leon, titi or sade (businesses), maya (customer) or plugadmin, "

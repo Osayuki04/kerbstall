@@ -8,6 +8,7 @@ import com.plug.marketplace.app.ReviewService;
 import com.plug.marketplace.app.SearchService;
 import com.plug.promotions.app.PromotionService;
 import com.plug.marketplace.app.SocialService;
+import com.plug.marketplace.app.TrustService;
 import com.plug.shared.security.CurrentUser;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -42,9 +43,11 @@ public class MarketplaceController {
     private final ReportService reports;
     private final UserService users;
     private final PromotionService promotions;
+    private final TrustService trust;
 
     public MarketplaceController(SearchService search, ProfileService profiles, ReviewService reviews, SocialService social,
-                                 ReportService reports, UserService users, PromotionService promotions) {
+                                 ReportService reports, UserService users, PromotionService promotions, TrustService trust) {
+        this.trust = trust;
         this.search = search;
         this.profiles = profiles;
         this.reviews = reviews;
@@ -101,6 +104,12 @@ public class MarketplaceController {
     public ProfileService.Profile profile(@PathVariable String idOrSlug, @RequestParam(required = false) Double lat,
                                           @RequestParam(required = false) Double lng) {
         return profiles.profile(idOrSlug, CurrentUser.optionalId().orElse(null), lat, lng);
+    }
+
+    @GetMapping("/v1/businesses/{idOrSlug}/trust")
+    @Operation(summary = "Why a customer can trust a business: approved checks, time on Kerbstall, work finished and regulars")
+    public TrustService.Trust trust(@PathVariable String idOrSlug) {
+        return trust.trust(idOrSlug);
     }
 
     @GetMapping("/v1/businesses/{businessId}/reviews")

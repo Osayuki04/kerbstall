@@ -6273,6 +6273,57 @@
           }
         }
       },
+      "TrustServiceCheck" : {
+        "properties" : {
+          "checkedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "detail" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        }
+      },
+      "TrustServiceTrust" : {
+        "properties" : {
+          "bookingsDone" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "checks" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TrustServiceCheck"
+            },
+            "type" : "array"
+          },
+          "customers" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "foodCouncil" : {
+            "type" : "string"
+          },
+          "hygieneRating" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "memberSince" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "ordersDone" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "regulars" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }
+      },
       "UploadControllerUploadRequest" : {
         "properties" : {
           "contentType" : {
@@ -13120,6 +13171,33 @@
           }
         },
         "summary" : "A business's public page (C10, kerbstall.com/{slug}). ETag-cached.",
+        "tags" : [ "Marketplace" ]
+      }
+    },
+    "/v1/businesses/{idOrSlug}/trust" : {
+      "get" : {
+        "operationId" : "trust",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "idOrSlug",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TrustServiceTrust"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Why a customer can trust a business: approved checks, time on Kerbstall, work finished and regulars",
         "tags" : [ "Marketplace" ]
       }
     },
