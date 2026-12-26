@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { BadgeCheck, CalendarCheck, Check, Globe, MessageCircle, PoundSterling, ShoppingBag, Smartphone, Users, UtensilsCrossed } from "lucide-react";
+import { ArrowRight, BadgeCheck, CalendarCheck, Globe, MessageCircle, PoundSterling, ShoppingBag, Smartphone, Users, UtensilsCrossed } from "lucide-react";
 import { MarketingFooter } from "@/components/marketing/MarketingFooter";
 import { MarketingHeader } from "@/components/marketing/MarketingHeader";
 import { demoPhoto } from "@/lib/photos";
@@ -45,101 +45,99 @@ export default function Start() {
   return (
     <>
       <MarketingHeader />
-      <main>
-        <section className="wide mk-hero">
-          <div>
-            <p className="kicker">For student businesses</p>
-            <h1 style={{ marginTop: 14 }}>Your side hustle, set up properly.</h1>
-            <p className="lede">
-              Bookings, deposits, a shop, weekly food drops and a website of your own. Everything you have been doing in DMs and notes apps, in one
-              place customers trust.
-            </p>
-            <div className="mk-hero-actions" style={{ marginTop: 28 }}>
-              <Link href="/start/setup" className="btn btn-primary" data-testid="start-setup">Start selling, it is free</Link>
-              <Link href="/pricing" className="btn btn-secondary">See pricing</Link>
-            </div>
-            <ul className="stack gap-8" style={{ listStyle: "none", padding: 0, margin: "24px 0 0" }}>
-              {["No monthly fee to start", "Live within a day", "Paid straight to your bank"].map((t) => (
-                <li key={t} className="row gap-8 small muted"><Check size={16} strokeWidth={2} aria-hidden="true" color="var(--ink)" />{t}</li>
-              ))}
-            </ul>
-          </div>
-          <div className="mk-hero-wall" aria-hidden="true">
-            <div className="col">
-              <div className="mk-tile" style={{ height: 240 }}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={demoPhoto("lashedbyzara/1.jpg")} alt="" />
-                <span className="tag">Lashed by Zara · Fallowfield</span>
-              </div>
-              <div className="mk-tile" style={{ height: 200 }}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={demoPhoto("northstitch/1.jpg")} alt="" />
-                <span className="tag">Northstitch · 9 hoodies left</span>
+      <main className="hx">
+        <section className="wide">
+          <div className="hx-hero">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="hx-hero-img" src={demoPhoto("northstitch/cover.jpg")} alt="" fetchPriority="high" />
+            <div className="hx-hero-shade" aria-hidden="true" />
+            <div className="hx-hero-copy">
+              <p className="hx-eyebrow">For student businesses</p>
+              <h1 className="hx-display">
+                Your side hustle, <em>set up properly.</em>
+              </h1>
+              <p className="hx-hero-lede">
+                Bookings, deposits, a shop, weekly food drops and a website of your own. Everything you have been doing in DMs, in one place customers trust.
+              </p>
+              <div className="hx-actions" style={{ marginTop: 0 }}>
+                <Link href="/start/setup" className="btn btn-inverse" data-testid="start-setup">Start selling, it is free</Link>
+                <Link href="/pricing" className="hx-link-light">See pricing <ArrowRight size={16} strokeWidth={1.8} /></Link>
               </div>
             </div>
-            <div className="col">
-              <div className="mk-tile" style={{ height: 200 }}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={demoPhoto("sugarrushbakes/2.jpg")} alt="" />
-                <span className="tag">Sugar Rush Bakes · Nottingham</span>
-              </div>
-              <div className="mk-tile" style={{ height: 240 }}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={demoPhoto("fixitcampus/cover.jpg")} alt="" />
-                <span className="tag">FixIt Campus · same-day screens</span>
+            <div className="hx-live" aria-hidden="true">
+              <p className="caption faint">Today</p>
+              <p className="hx-figure">£186</p>
+              <p className="small muted">4 bookings · 3 orders</p>
+              <div className="hx-live-foot">
+                <span className="small">Next: Box braids, 14:00</span>
+                <CalendarCheck size={16} strokeWidth={1.8} />
               </div>
             </div>
           </div>
         </section>
 
-        <section className="wide mk-section" aria-labelledby="steps">
-          <div className="mk-section-head">
-            <h2 id="steps" className="mk-h2">From DMs to a real business in three steps</h2>
+        <section className="wide hx-block" aria-labelledby="steps">
+          <div className="hx-head">
+            <p className="hx-index">01</p>
+            <h2 id="steps" className="hx-h2">From DMs to a real business <em>in three steps</em></h2>
           </div>
-          <ol className="mk-steps">
-            <li><h3 className="heading">Tell us what you sell</h3><p className="body muted">Services, food or products. Add your prices, deposits and where you work.</p></li>
-            <li><h3 className="heading">Get verified</h3><p className="body muted">Confirm your phone and email, a two-minute ID check and your payout account.</p></li>
-            <li><h3 className="heading">Go live and share</h3><p className="body muted">Your page and site go live at kerbstall.com/yourname. Students near you find you in search.</p></li>
+          <ol className="hx-steps">
+            <li><h3 className="title">Tell us what you sell</h3><p className="body muted">Services, food or products. Add your prices, deposits and where you work.</p></li>
+            <li><h3 className="title">Get verified</h3><p className="body muted">Confirm your phone and email, a two-minute ID check and your payout account.</p></li>
+            <li><h3 className="title">Go live and share</h3><p className="body muted">Your page and site go live at kerbstall.com/yourname. Students near you find you in search.</p></li>
           </ol>
         </section>
 
-        <section className="wide mk-section" aria-labelledby="starters">
-          <div className="mk-section-head">
-            <div className="stack gap-8">
-              <h2 id="starters" className="mk-h2">A website made for your kind of business</h2>
-              <p className="lede">Start from a design with the sections and words already written, then make it yours. Change anything by clicking on it.</p>
-            </div>
+        <section className="wide hx-block" aria-labelledby="starters">
+          <div className="hx-head">
+            <p className="hx-index">02</p>
+            <h2 id="starters" className="hx-h2">A website made for <em>your kind of business</em></h2>
           </div>
-          <div className="mk-cats four">
+          <p className="body muted" style={{ maxWidth: "56ch", marginBottom: 28 }}>
+            Start from a design with the sections and words already written, then make it yours. Change anything by clicking on it, then publish.
+          </p>
+          <div className="hx-starters">
             {STARTERS.map((s) => (
-              <div key={s.name} className="mk-cat">
-                <div className="mk-tile" style={{ aspectRatio: "4 / 3" }}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={demoPhoto(s.photo)} alt="" loading="lazy" />
-                </div>
-                <span className="heading">{s.name}</span>
+              <div key={s.name} className="hx-cat">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={demoPhoto(s.photo)} alt="" loading="lazy" />
+                <span className="hx-cat-label"><span className="title">{s.name}</span></span>
               </div>
             ))}
           </div>
         </section>
 
-        <section className="wide mk-section" aria-labelledby="tools">
-          <div className="mk-section-head">
-            <h2 id="tools" className="mk-h2">Everything in one place</h2>
+        <section className="hx-dark" aria-labelledby="tools">
+          <div className="wide">
+            <p className="hx-eyebrow">The tools</p>
+            <h2 id="tools" className="hx-h2 on-dark">Everything in one place, <em>nothing to stitch together.</em></h2>
+            <ul className="hx-rows hx-rows-grid">
+              {TOOLS.map((t) => (
+                <li key={t.title}>
+                  <t.icon size={20} strokeWidth={1.5} aria-hidden="true" />
+                  <div>
+                    <p className="heading">{t.title}</p>
+                    <p className="small">{t.body}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
           </div>
-          <div className="mk-features">
-            {TOOLS.map((f) => (
-              <div key={f.title} className="mk-feature">
-                <f.icon size={22} strokeWidth={1.6} aria-hidden="true" />
-                <h3 className="heading">{f.title}</h3>
-                <p className="body muted">{f.body}</p>
+          <div className="wide hx-facts">
+            {[["£0", "to start, no card needed"], ["5 min", "to set up your business"], ["1 day", "for most checks to clear"], ["£12", "a month for Pro, if you want it"]].map(([n, l]) => (
+              <div key={l}>
+                <p className="hx-fact">{n}</p>
+                <p className="small">{l}</p>
               </div>
             ))}
           </div>
         </section>
 
-        <section className="wide mk-section" aria-labelledby="faq">
-          <div className="mk-section-head"><h2 id="faq" className="mk-h2">Questions from businesses</h2></div>
+        <section className="wide hx-block hx-faq-wrap" aria-labelledby="faq">
+          <div>
+            <p className="hx-index">03</p>
+            <h2 id="faq" className="hx-h2">Questions <em>from businesses</em></h2>
+          </div>
           <div className="mk-faq">
             {QUESTIONS.map((x) => (
               <details key={x.q}>
@@ -150,14 +148,15 @@ export default function Start() {
           </div>
         </section>
 
-        <section className="wide mk-section">
-          <div className="mk-band">
-            <div className="stack gap-12">
-              <h2 className="mk-h2">Set up tonight. Take bookings tomorrow.</h2>
-              <p className="lede">It takes five minutes and costs nothing to start.</p>
-            </div>
-            <div className="actions">
-              <Link href="/start/setup" className="btn btn-inverse">Start selling</Link>
+        <section className="wide hx-block">
+          <div className="hx-cta">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={demoPhoto("lashedbyzara/1.jpg")} alt="" loading="lazy" />
+            <div className="hx-cta-copy">
+              <h2 className="hx-display small">Set up tonight. <em>Take bookings tomorrow.</em></h2>
+              <div className="hx-actions">
+                <Link href="/start/setup" className="btn btn-inverse">Start selling</Link>
+              </div>
             </div>
           </div>
         </section>

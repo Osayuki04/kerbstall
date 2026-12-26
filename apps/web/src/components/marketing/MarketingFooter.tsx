@@ -31,6 +31,9 @@ export function MarketingFooter() {
         <p className="caption faint">© {new Date().getFullYear()} Kerbstall. Made in the UK.</p>
         <a className="caption faint" href="mailto:admin@kerbstall.com">admin@kerbstall.com</a>
       </div>
+      <div className="wide" aria-hidden="true">
+        <p className="mk-wordmark">kerbstall</p>
+      </div>
     </footer>
   );
 }

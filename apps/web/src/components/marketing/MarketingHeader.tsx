@@ -8,7 +8,6 @@ import { useAuth } from "@/lib/auth";
 
 const NAV = [
   { href: "/explore", label: "Explore" },
-  { href: "/start", label: "For businesses" },
   { href: "/pricing", label: "Pricing" },
   { href: "/about", label: "About" },
 ];
@@ -20,6 +19,7 @@ export function MarketingHeader() {
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [path]);
   const business = me?.defaultMode === "business";
+  const sellerSide = path.startsWith("/start") || path === "/pricing";
 
   const account = loading ? null : signedIn ? (
     <>
@@ -47,6 +47,10 @@ export function MarketingHeader() {
         <Link href="/" className="logo" aria-label="Kerbstall home">
           kerbstall
         </Link>
+        <nav className="mk-switch" aria-label="Who Kerbstall is for">
+          <Link href="/" aria-current={!sellerSide ? "true" : undefined}>For customers</Link>
+          <Link href="/start" aria-current={sellerSide ? "true" : undefined}>For businesses</Link>
+        </nav>
         <nav className="mk-nav" aria-label="Main">
           {NAV.map((n) => (
             <Link key={n.href} href={n.href} aria-current={path === n.href ? "page" : undefined}>
@@ -62,6 +66,7 @@ export function MarketingHeader() {
       {open && (
         <div className="mk-sheet">
           <nav className="stack" aria-label="Main">
+            <Link href="/start" className="mk-sheet-link">For businesses</Link>
             {NAV.map((n) => (
               <Link key={n.href} href={n.href} className="mk-sheet-link">
                 {n.label}
