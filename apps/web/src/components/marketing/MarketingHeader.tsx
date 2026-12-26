@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth";
+import { AccountMenu } from "@/components/AccountMenu";
 
 const NAV = [
   { href: "/explore", label: "Explore" },
@@ -18,18 +19,10 @@ export function MarketingHeader() {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [path]);
-  const business = me?.defaultMode === "business";
   const sellerSide = path.startsWith("/start") || path === "/pricing";
 
   const account = loading ? null : signedIn ? (
-    <>
-      <Link href={business ? "/dashboard" : "/bookings"} className="btn btn-secondary btn-small">
-        {business ? "Dashboard" : "Your bookings"}
-      </Link>
-      <button type="button" className="btn btn-ghost btn-small" onClick={() => void signOut()}>
-        Sign out
-      </button>
-    </>
+    <AccountMenu />
   ) : (
     <>
       <Link href="/sign-in" className="btn btn-ghost btn-small" data-testid="nav-sign-in">
@@ -39,6 +32,18 @@ export function MarketingHeader() {
         List your business
       </Link>
     </>
+  );
+  // The phone menu lists the account pages in full rather than opening a second menu inside it.
+  const sheetAccount = loading ? null : signedIn ? (
+    <>
+      <Link href="/me" className="mk-sheet-link">Bookings</Link>
+      <Link href="/me?tab=orders" className="mk-sheet-link">Orders</Link>
+      <Link href="/me?tab=saved" className="mk-sheet-link">Saved and following</Link>
+      {me?.roles?.includes("business_owner") && <Link href="/dashboard" className="mk-sheet-link">Business dashboard</Link>}
+      <button type="button" className="btn btn-secondary" onClick={() => void signOut()}>Sign out</button>
+    </>
+  ) : (
+    account
   );
 
   return (
@@ -73,7 +78,7 @@ export function MarketingHeader() {
               </Link>
             ))}
           </nav>
-          <div className="stack gap-8">{account}</div>
+          <div className="stack gap-8">{sheetAccount}</div>
         </div>
       )}
     </header>

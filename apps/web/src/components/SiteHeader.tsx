@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Search } from "lucide-react";
+import { AccountMenu } from "./AccountMenu";
 
 export function SiteHeader({ q }: { q?: string }) {
   return (
@@ -17,9 +18,9 @@ export function SiteHeader({ q }: { q?: string }) {
             <input id="site-q" name="q" defaultValue={q} placeholder="Braids, barbers, jollof, cakes" style={{ border: 0, background: "transparent", font: "inherit", width: "100%", outline: "none" }} />
           </div>
         </form>
-        <nav className="row gap-16 small" aria-label="Main">
+        <nav className="row gap-16 small" aria-label="Main" style={{ marginLeft: "auto", alignItems: "center" }}>
           <Link href="/start">For businesses</Link>
-          <Link href="/sign-in">Sign in</Link>
+          <AccountMenu signInClass="" />
         </nav>
       </div>
     </header>
