@@ -25,7 +25,6 @@ export default function Clients() {
     queryKey: ["clients", business.id, filter, q],
     queryFn: () => unwrap(api.GET("/v1/business/{businessId}/clients", { params: { path: { businessId: business.id! }, query: { filter, q: q || undefined } } })),
   });
-  const counts = (list.data?.counts ?? {}) as Record<string, number>;
   return (
     <>
       <PageTitle title="Clients" sub={list.data ? `${list.data.total} people have booked or ordered` : undefined} />
@@ -33,7 +32,7 @@ export default function Clients() {
         <div className="chips">
           {FILTERS.map((f) => (
             <button key={f.key} className="chip" aria-pressed={filter === f.key} onClick={() => setFilter(f.key)}>
-              {f.label}{counts[f.key] != null ? ` · ${counts[f.key]}` : ""}
+              {f.label}
             </button>
           ))}
         </div>
