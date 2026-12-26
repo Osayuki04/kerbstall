@@ -4,7 +4,7 @@ import { ArrowRight, Search } from "lucide-react";
 import { MarketingFooter } from "@/components/marketing/MarketingFooter";
 import { MarketingHeader } from "@/components/marketing/MarketingHeader";
 import { GetStarted } from "@/components/marketing/GetStarted";
-import { PhotoRail } from "@/components/marketing/PhotoRail";
+import { PhotoRail, RAIL } from "@/components/marketing/PhotoRail";
 import { TopRated } from "@/components/marketing/TopRated";
 import { demoPhoto } from "@/lib/photos";
 import { publicApi, unwrap } from "@/lib/server-api";
@@ -18,23 +18,6 @@ export const metadata: Metadata = {
 };
 
 /** Real businesses on Kerbstall, shown in the moving gallery that fills the first screen. */
-const RAIL = [
-  { photo: "prepbydami/cover.jpg", name: "Prep by Dami", type: "Meal prep" },
-  { photo: "fadefactory/cover.jpg", name: "Fade Factory", type: "Barber" },
-  { photo: "sugarrushbakes/cover.jpg", name: "Sugar Rush Bakes", type: "Cakes" },
-  { photo: "glosstheory/cover.jpg", name: "Gloss Theory", type: "Nails" },
-  { photo: "topmarkstutoring/cover.jpg", name: "Top Marks", type: "Tutoring" },
-  { photo: "spiceroute/cover.jpg", name: "Spice Route", type: "Home cooking" },
-  { photo: "northstitch/cover.jpg", name: "Northstitch", type: "Clothing" },
-  { photo: "framebytobi/1.jpg", name: "Frame by Tobi", type: "Photography" },
-  { photo: "curlhouse/cover.jpg", name: "Curl House", type: "Hair" },
-  { photo: "fixitcampus/cover.jpg", name: "FixIt Campus", type: "Phone repair" },
-  { photo: "liftlab/cover.jpg", name: "Lift Lab", type: "Personal training" },
-  { photo: "kikigems/cover.jpg", name: "Kiki Gems", type: "Jewellery" },
-  { photo: "lashedbyzara/cover.jpg", name: "Lashed by Zara", type: "Lashes" },
-  { photo: "wickandwhim/cover.jpg", name: "Wick & Whim", type: "Candles" },
-];
-
 const CATEGORIES = [
   { key: "hair", label: "Hair", note: "Braids, silk press, curls", photo: "curlhouse/cover.jpg" },
   { key: "barber", label: "Barbers", note: "Fades and line-ups", photo: "fadefactory/1.jpg" },

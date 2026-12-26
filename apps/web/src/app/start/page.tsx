@@ -5,6 +5,7 @@ import { MarketingHeader } from "@/components/marketing/MarketingHeader";
 import { FeatureTabs } from "@/components/marketing/FeatureTabs";
 import { GetStarted } from "@/components/marketing/GetStarted";
 import { KeyFeatures } from "@/components/marketing/KeyFeatures";
+import { PhotoRail, RAIL } from "@/components/marketing/PhotoRail";
 import { PricingPlans } from "@/components/marketing/PricingPlans";
 import { SiteShowcase } from "@/components/marketing/SiteShowcase";
 import { demoPhoto } from "@/lib/photos";
@@ -88,9 +89,7 @@ export default function Start() {
               <Link href="/pricing" className="btn btn-secondary">See pricing</Link>
             </div>
           </div>
-          <div className="wide" style={{ marginTop: 56 }}>
-            <SiteShowcase joined sites={SITES} />
-          </div>
+          <PhotoRail items={RAIL} />
         </section>
 
         <section id="agents" className="wide hx-block" aria-labelledby="agents-title">
