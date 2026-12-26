@@ -91,6 +91,78 @@ class SiteTest extends IntegrationTest {
     }
 
     @Test
+    void sitesHavePagesAStyleAndAPhotoLibrary() {
+        var biz = fx.liveBusiness("service");
+        UUID id = biz.businessId();
+        String slug = slug(id);
+        var start = sites.view(id).draft();
+        // Documents from before pages and styles read with the template's look and no pages.
+        assertThat(start.pages()).isEmpty();
+        assertThat(start.style()).isEqualTo(new SiteDocument.Style("clean", "light", "soft", "solid"));
+        assertThat(sites.view(id).pageLimit()).isEqualTo(SiteDocument.FREE_PAGES);
+
+        var about = new SiteDocument.Page("about", " About-Us ", " About us ", true, List.of(
+            new SiteDocument.Block("about-text", "text", true, Map.of("title", "Who we are", "body", "Two sisters from Leicester."),
+                Map.of("background", "dark", "spacing", "roomy", "align", "center", "junk", "x")),
+            new SiteDocument.Block("about-photo-band", "cta", true, Map.of("title", "Book in"), Map.of("background", "image"))));
+        var contact = new SiteDocument.Page("contact", "contact", "Contact", false, List.of(new SiteDocument.Block("where", "location", true, Map.of())));
+        var doc = new SiteDocument.Doc("studio", "#0B0B0B", start.blocks(), List.of(about, contact),
+            new SiteDocument.Style("classic", "cream", "round", "outline"), List.of("https://img.example/1.jpg", "https://img.example/1.jpg", " "));
+        var saved = sites.saveDraft(id, doc).draft();
+        var savedAbout = saved.pages().getFirst();
+        assertThat(savedAbout.slug()).isEqualTo("about-us");
+        assertThat(savedAbout.title()).isEqualTo("About us");
+        assertThat(savedAbout.blocks().getFirst().style()).containsOnly(
+            Map.entry("background", "dark"), Map.entry("spacing", "roomy"), Map.entry("align", "center"));
+        // A photo background without a photo falls back to the usual background.
+        assertThat(savedAbout.blocks().get(1).style()).isNull();
+        assertThat(saved.style().font()).isEqualTo("classic");
+        assertThat(saved.media()).containsExactly("https://img.example/1.jpg");
+
+        // Mistakes the editor can make are refused with a reason.
+        var reserved = new SiteDocument.Page("shop-page", "shop", "Shop", true, List.of());
+        assertThatThrownBy(() -> sites.saveDraft(id, new SiteDocument.Doc("studio", "#0B0B0B", start.blocks(), List.of(reserved), null, List.of())))
+            .isInstanceOfSatisfying(ApiException.class, e -> assertThat(e.code()).isEqualTo("reserved-page-slug"));
+        var clash = new SiteDocument.Page("p2", "more", "More", true, List.of(new SiteDocument.Block(start.blocks().getFirst().id(), "text", true, Map.of())));
+        assertThatThrownBy(() -> sites.saveDraft(id, new SiteDocument.Doc("studio", "#0B0B0B", start.blocks(), List.of(clash), null, List.of())))
+            .isInstanceOfSatisfying(ApiException.class, e -> assertThat(e.code()).isEqualTo("duplicate-section-id"));
+        assertThatThrownBy(() -> sites.saveDraft(id, new SiteDocument.Doc("studio", "#0B0B0B", start.blocks(), List.of(),
+            new SiteDocument.Style("comic-sans", null, null, null), List.of())))
+            .isInstanceOfSatisfying(ApiException.class, e -> assertThat(e.code()).isEqualTo("bad-style"));
+
+        // The free plan has two extra pages; Pro has more.
+        List<SiteDocument.Page> three = List.of(about, contact, new SiteDocument.Page("prices", "prices", "Prices", true, List.of()));
+        assertThatThrownBy(() -> sites.saveDraft(id, new SiteDocument.Doc("studio", "#0B0B0B", start.blocks(), three, null, List.of())))
+            .isInstanceOf(ApiException.class);
+        fx.jdbc().sql("UPDATE business SET plan = 'pro' WHERE id = ?").param(id).update();
+        assertThat(sites.saveDraft(id, new SiteDocument.Doc("studio", "#0B0B0B", start.blocks(), three, null, List.of())).draft().pages()).hasSize(3);
+        sites.saveDraft(id, doc);
+
+        // Switching template brings its look but keeps the pages and photos.
+        var evening = sites.applyTemplate(id, new SiteService.TemplateRequest("evening", false)).draft();
+        assertThat(evening.style().palette()).isEqualTo("dark");
+        assertThat(evening.pages()).extracting(SiteDocument.Page::slug).containsExactly("about-us", "contact");
+        assertThat(evening.media()).hasSize(1);
+
+        // The older settings call (the app before pages) keeps pages too.
+        sites.update(id, new SiteService.SiteUpdate(null, null, null, "Braids that last", null, null));
+        var pub = sites.publicSite(slug);
+        assertThat(pub.pages()).extracting(SiteDocument.Page::slug).containsExactly("about-us", "contact");
+        assertThat(pub.style().palette()).isEqualTo("dark");
+
+        // Hidden sections stay off the live page, and pages past the plan's limit are not served after a downgrade.
+        fx.jdbc().sql("UPDATE business SET plan = 'free' WHERE id = ?").param(id).update();
+        var hidden = new SiteDocument.Page("prices", "prices", "Prices", true, List.of(new SiteDocument.Block("price-note", "text", false, Map.of("title", "Soon"))));
+        fx.jdbc().sql("UPDATE business SET plan = 'pro' WHERE id = ?").param(id).update();
+        sites.saveDraft(id, new SiteDocument.Doc("studio", "#0B0B0B", start.blocks(), List.of(about, contact, hidden), null, List.of()));
+        sites.publish(id);
+        assertThat(sites.publicSite(slug).pages()).hasSize(3);
+        assertThat(sites.publicSite(slug).pages().get(2).blocks()).isEmpty();
+        fx.jdbc().sql("UPDATE business SET plan = 'free' WHERE id = ?").param(id).update();
+        assertThat(sites.publicSite(slug).pages()).extracting(SiteDocument.Page::slug).containsExactly("about-us", "contact");
+    }
+
+    @Test
     void storyLinkCountsClicksAndEachOrderOnce() {
         var shop = fx.liveBusiness("food");
         fx.jdbc().sql("UPDATE business SET cash_enabled = true WHERE id = ?").param(shop.businessId()).update();

@@ -60,7 +60,9 @@ public class SiteService {
                            String brandColourName, boolean showPoweredBy, String headline, List<Section> sections, boolean published,
                            DomainView domain, boolean pro, List<Theme> themes, Map<String, String> palette,
                            SiteDocument.Doc draft, boolean unpublishedChanges, Instant publishedAt, Instant draftSavedAt,
-                           List<SiteDocument.Template> templates, List<SiteDocument.BlockType> blockTypes) {}
+                           List<SiteDocument.Template> templates, List<SiteDocument.BlockType> blockTypes,
+                           Map<String, List<String>> styleOptions, Map<String, List<String>> blockStyleOptions, int pageLimit,
+                           List<String> reservedSlugs) {}
 
     public record TemplateRequest(String template, boolean reset) {}
 
@@ -68,7 +70,8 @@ public class SiteService {
 
     /** What the web app needs to render kerbstall.com/{slug} or a custom domain. Business details come from the profile endpoint. */
     public record PublicSite(UUID businessId, String slug, String name, String theme, String brandColour, boolean showPoweredBy,
-                             String headline, List<String> sections, String canonicalUrl, List<SiteDocument.Block> blocks, Instant publishedAt) {}
+                             String headline, List<String> sections, String canonicalUrl, List<SiteDocument.Block> blocks, Instant publishedAt,
+                             List<SiteDocument.Page> pages, SiteDocument.Style style) {}
 
     private final SiteRepository sites;
     private final BusinessDirectory directory;
@@ -131,12 +134,13 @@ public class SiteService {
         boolean changed = s.draft != null && !s.draft.equals(s.content);
         return new SiteView(b.id(), b.slug(), url, host() + "/" + b.slug(), live.template(), colour, colourName, b.showPoweredBy(),
             SiteDocument.headline(live), sections(s), s.published, domain, b.isPro(), THEMES, PALETTE,
-            draft, changed, s.publishedAt, s.draftSavedAt, SiteDocument.TEMPLATES, SiteDocument.BLOCK_TYPES);
+            draft, changed, s.publishedAt, s.draftSavedAt, SiteDocument.TEMPLATES, SiteDocument.BLOCK_TYPES,
+            SiteDocument.STYLE_OPTIONS, SiteDocument.BLOCK_STYLE_OPTIONS, pageLimit(b), SiteDocument.RESERVED_SLUGS.stream().sorted().toList());
     }
 
     // ---- the builder ----
 
-    private SiteDocument.Doc toDoc(Map<String, Object> m) { return json.convertValue(m, SiteDocument.Doc.class); }
+    private SiteDocument.Doc toDoc(Map<String, Object> m) { return SiteDocument.normalise(json.convertValue(m, SiteDocument.Doc.class)); }
 
     private Map<String, Object> toMap(SiteDocument.Doc d) { return json.convertValue(d, new TypeReference<Map<String, Object>>() {}); }
 
@@ -150,6 +154,9 @@ public class SiteService {
         return s.draft != null ? toDoc(s.draft) : published(b, s);
     }
 
+    /** Extra pages allowed after the home page on this business's plan. */
+    static int pageLimit(BusinessDirectory.BusinessInfo b) { return b.isPro() ? SiteDocument.MAX_PAGES : SiteDocument.FREE_PAGES; }
+
     private void checkColour(BusinessDirectory.BusinessInfo b, String colour) {
         if (!PALETTE.containsValue(colour) && !b.isPro()) throw ApiException.forbidden("Custom colours are part of Kerbstall Pro");
     }
@@ -158,7 +165,7 @@ public class SiteService {
     public SiteView saveDraft(UUID businessId, SiteDocument.Doc in) {
         var b = directory.get(businessId);
         Site s = load(businessId);
-        SiteDocument.Doc d = SiteDocument.clean(in);
+        SiteDocument.Doc d = SiteDocument.clean(in, pageLimit(b));
         checkColour(b, d.brandColour());
         s.draft = toMap(d);
         s.draftSavedAt = clock.instant();
@@ -176,17 +183,19 @@ public class SiteService {
         SiteDocument.Doc current = draft(b, s);
         SiteDocument.Doc next;
         if (in.reset()) {
-            next = SiteDocument.fromTemplate(t.key(), current.brandColour(), b.type());
+            SiteDocument.Doc start = SiteDocument.fromTemplate(t.key(), current.brandColour(), b.type());
+            next = new SiteDocument.Doc(start.template(), start.brandColour(), start.blocks(), List.of(), start.style(), current.media());
         } else {
             List<SiteDocument.Block> blocks = current.blocks().stream().map(bl -> {
                 if (!"hero".equals(bl.type())) return bl;
                 Map<String, Object> props = new LinkedHashMap<>(bl.props() == null ? Map.of() : bl.props());
                 props.put("layout", t.heroLayout());
-                return new SiteDocument.Block(bl.id(), bl.type(), bl.enabled(), props);
+                return new SiteDocument.Block(bl.id(), bl.type(), bl.enabled(), props, bl.style());
             }).toList();
-            next = new SiteDocument.Doc(t.key(), current.brandColour(), blocks);
+            // A new template brings its own look; pages, sections and the photo library stay.
+            next = current.withBlocks(blocks).withTemplate(t.key(), t.style());
         }
-        s.draft = toMap(SiteDocument.clean(next));
+        s.draft = toMap(SiteDocument.clean(next, pageLimit(b)));
         s.draftSavedAt = clock.instant();
         sites.save(s);
         return view(b, s);
@@ -197,7 +206,7 @@ public class SiteService {
     public SiteView publish(UUID businessId) {
         var b = directory.get(businessId);
         Site s = load(businessId);
-        SiteDocument.Doc d = SiteDocument.clean(draft(b, s));
+        SiteDocument.Doc d = SiteDocument.clean(draft(b, s), pageLimit(b));
         checkColour(b, d.brandColour());
         goLive(businessId, s, d);
         return view(directory.get(businessId), s);
@@ -264,7 +273,8 @@ public class SiteService {
                 if (sec.type() == null || !Site.SECTION_TYPES.contains(sec.type())) throw ApiException.badRequest("bad-section", "Unknown section " + sec.type());
                 if (!seen.add(sec.type())) throw ApiException.badRequest("duplicate-section", "Each section can appear once");
                 SiteDocument.Block old = blocks.stream().filter(x -> x.type().equals(sec.type())).findFirst().orElse(null);
-                next.add(new SiteDocument.Block(old == null ? sec.type() : old.id(), sec.type(), sec.enabled(), old == null ? new LinkedHashMap<>() : old.props()));
+                next.add(new SiteDocument.Block(old == null ? sec.type() : old.id(), sec.type(), sec.enabled(), old == null ? new LinkedHashMap<>() : old.props(),
+                    old == null ? null : old.style()));
             }
             if (next.isEmpty() || !"hero".equals(next.getFirst().type())) throw ApiException.badRequest("hero-first", "The header always comes first");
             // Blocks the older screen does not know about (text, questions, calls to action) stay.
@@ -278,7 +288,7 @@ public class SiteService {
                 if (!"hero".equals(x.type())) return x;
                 Map<String, Object> props = new LinkedHashMap<>(x.props() == null ? Map.of() : x.props());
                 if (h.isEmpty()) props.remove("headline"); else props.put("headline", h);
-                return new SiteDocument.Block(x.id(), x.type(), x.enabled(), props);
+                return new SiteDocument.Block(x.id(), x.type(), x.enabled(), props, x.style());
             }).toList();
         }
         if (u.showPoweredBy() != null) {
@@ -288,7 +298,10 @@ public class SiteService {
         }
         // Only a change to the look or layout publishes; switching the site on or off leaves a pending draft alone.
         if (u.theme() != null || u.brandColour() != null || u.sections() != null || u.headline() != null) {
-            goLive(businessId, s, SiteDocument.clean(new SiteDocument.Doc(template, colour, blocks)));
+            SiteDocument.Template t = SiteDocument.template(template);
+            // Choosing a theme here brings its look, as in the builder; pages and the photo library stay.
+            SiteDocument.Style style = u.theme() != null && !u.theme().equals(d.template()) ? t.style() : d.style();
+            goLive(businessId, s, SiteDocument.clean(new SiteDocument.Doc(template, colour, blocks, d.pages(), style, d.media()), pageLimit(b)));
         }
         if (u.published() != null) {
             s.published = u.published();
@@ -444,7 +457,11 @@ public class SiteService {
         List<String> enabled = blocks.stream().map(SiteDocument.Block::type).distinct().toList();
         // A custom colour stays on the site only while the business is on Pro.
         String colour = PALETTE.containsValue(d.brandColour()) || b.isPro() ? d.brandColour() : PALETTE.get("Black");
+        // Pages past the plan's limit (after a downgrade) stay in the document but are not served.
+        List<SiteDocument.Page> pages = d.pages().stream().limit(pageLimit(b))
+            .map(pg -> new SiteDocument.Page(pg.id(), pg.slug(), pg.title(), pg.inNav(), pg.blocks().stream().filter(SiteDocument.Block::enabled).toList()))
+            .toList();
         return new PublicSite(b.id(), b.slug(), b.name(), d.template(), colour, b.showPoweredBy() || !b.isPro(), SiteDocument.headline(d),
-            enabled, canonical, blocks, s.publishedAt);
+            enabled, canonical, blocks, s.publishedAt, pages, d.style());
     }
 }

@@ -1,5 +1,6 @@
 package com.plug.site.app;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.plug.shared.error.ApiException;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -11,25 +12,69 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
- * The site builder's document: a template, a brand colour and an ordered list of blocks. Each block has a type and
- * props the owner edits. Empty props mean "use the business's own details", so a new site is never blank.
+ * The site builder's document: a template, a brand colour, a design style, the home page's blocks and any further
+ * pages, each with its own blocks. Each block has a type, props the owner edits and an optional style (background,
+ * spacing, alignment). Empty props mean "use the business's own details", so a new site is never blank. The photo
+ * library holds photos the owner uploaded for the site. Every field after blocks is optional, so documents saved
+ * before pages and styles existed still read, and older clients that only edit blocks keep the rest untouched.
  */
 public final class SiteDocument {
     private SiteDocument() {}
 
-    public record Block(String id, String type, boolean enabled, Map<String, Object> props) {}
+    public record Block(String id, String type, boolean enabled, Map<String, Object> props, Map<String, Object> style) {
+        @JsonCreator
+        public Block {}
 
-    public record Doc(String template, String brandColour, List<Block> blocks) {}
+        public Block(String id, String type, boolean enabled, Map<String, Object> props) { this(id, type, enabled, props, null); }
+    }
+
+    /** A page after the home page, served at /{business}/{slug}. */
+    public record Page(String id, String slug, String title, boolean inNav, List<Block> blocks) {}
+
+    /** The look across the whole site. Each value is one of the options in STYLE_OPTIONS. */
+    public record Style(String font, String palette, String corners, String buttons) {}
+
+    public record Doc(String template, String brandColour, List<Block> blocks, List<Page> pages, Style style, List<String> media) {
+        @JsonCreator
+        public Doc {}
+
+        public Doc(String template, String brandColour, List<Block> blocks) { this(template, brandColour, blocks, List.of(), null, List.of()); }
+
+        public Doc withBlocks(List<Block> next) { return new Doc(template, brandColour, next, pages, style, media); }
+
+        public Doc withTemplate(String key, Style nextStyle) { return new Doc(key, brandColour, blocks, pages, nextStyle, media); }
+    }
 
     /** One editable field of a block type, so both apps can draw the editor from the API. */
     public record Field(String key, String label, String kind, int max, List<String> options) {}
 
     public record BlockType(String type, String name, String description, boolean repeatable, List<Field> fields) {}
 
-    public record Template(String key, String name, String description, String heroLayout, List<String> blocks) {}
+    public record Template(String key, String name, String description, String heroLayout, List<String> blocks, Style style) {}
 
     public static final int MAX_BLOCKS = 24;
+    /** Pages after the home page: two on the free plan, up to nine on Pro. */
+    public static final int FREE_PAGES = 2;
+    public static final int MAX_PAGES = 9;
+    public static final int MAX_MEDIA = 60;
+    /** Paths under /{business} that already mean something, and paths custom domains share with Kerbstall. */
+    public static final Set<String> RESERVED_SLUGS = Set.of("book", "drops", "shop", "home", "p", "api", "s", "orders", "bookings",
+        "sign-in", "auth", "pay", "admin", "dashboard", "explore", "join");
+
+    public static final Map<String, List<String>> STYLE_OPTIONS = Map.of(
+        "font", List.of("clean", "editorial", "classic", "bold", "friendly", "modern"),
+        "palette", List.of("light", "cream", "stone", "dark", "night"),
+        "corners", List.of("square", "soft", "round"),
+        "buttons", List.of("solid", "outline"));
+
+    /** Section style: what each block can set, and the values allowed. backgroundImage is a photo URL. */
+    public static final Map<String, List<String>> BLOCK_STYLE_OPTIONS = Map.of(
+        "background", List.of("default", "muted", "brand", "dark", "image"),
+        "spacing", List.of("compact", "normal", "roomy"),
+        "align", List.of("left", "center"));
+
     private static final Pattern ID = Pattern.compile("^[a-z0-9-]{1,40}$");
+    private static final Pattern SLUG = Pattern.compile("^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$");
     private static final Pattern COLOUR = Pattern.compile("^#[0-9A-F]{6}$");
 
     private static Field text(String key, String label, int max) { return new Field(key, label, "text", max, List.of()); }
@@ -60,13 +105,13 @@ public final class SiteDocument {
 
     public static final List<Template> TEMPLATES = List.of(
         new Template("studio", "Studio", "Clean and light, your photo beside your name", "split",
-            List.of("hero", "services", "gallery", "reviews", "about", "team", "location")),
+            List.of("hero", "services", "gallery", "reviews", "about", "team", "location"), new Style("clean", "light", "soft", "solid")),
         new Template("editorial", "Editorial", "Large type and plenty of space, like a magazine", "minimal",
-            List.of("hero", "about", "services", "gallery", "reviews", "faq", "location")),
+            List.of("hero", "about", "services", "gallery", "reviews", "faq", "location"), new Style("editorial", "cream", "square", "solid")),
         new Template("evening", "Evening", "Dark and moody, for salons, barbers and studios", "full",
-            List.of("hero", "services", "gallery", "reviews", "team", "location")),
+            List.of("hero", "services", "gallery", "reviews", "team", "location"), new Style("clean", "dark", "soft", "solid")),
         new Template("market", "Market", "Bold and bright, for food, bakes and shops", "full",
-            List.of("hero", "drops", "shop", "gallery", "reviews", "about", "location")));
+            List.of("hero", "drops", "shop", "gallery", "reviews", "about", "location"), new Style("bold", "light", "round", "solid")));
 
     public static BlockType type(String type) {
         return BLOCK_TYPES.stream().filter(t -> t.type().equals(type)).findFirst().orElse(null);
@@ -103,7 +148,7 @@ public final class SiteDocument {
             if ("hero".equals(type)) props.put("layout", t.heroLayout());
             blocks.add(new Block(type, type, true, props));
         }
-        return new Doc(t.key(), brandColour, blocks);
+        return new Doc(t.key(), brandColour, blocks, List.of(), t.style(), List.of());
     }
 
     /** The document for a site made before the builder: its section list and headline. */
@@ -121,31 +166,118 @@ public final class SiteDocument {
             blocks.add(new Block(type, type, !Boolean.FALSE.equals(m.get("enabled")), props));
         }
         if (blocks.isEmpty() || !"hero".equals(blocks.getFirst().type())) blocks.addFirst(new Block("hero", "hero", true, new LinkedHashMap<>(Map.of("layout", t.heroLayout()))));
-        return new Doc(t.key(), brandColour, blocks);
+        return new Doc(t.key(), brandColour, blocks, List.of(), t.style(), List.of());
     }
 
     /** Checks and cleans a document from a client. Unknown props are dropped; text is trimmed; limits are enforced. */
-    public static Doc clean(Doc in) {
+    public static Doc clean(Doc in) { return clean(in, MAX_PAGES); }
+
+    /** As clean(Doc), allowing at most maxPages pages after the home page. */
+    public static Doc clean(Doc in, int maxPages) {
         if (in == null || in.blocks() == null) throw ApiException.badRequest("bad-site", "Send the site's blocks");
-        if (template(in.template()) == null) throw ApiException.badRequest("bad-template", "Choose Studio, Editorial, Evening or Market");
+        Template template = template(in.template());
+        if (template == null) throw ApiException.badRequest("bad-template", "Choose Studio, Editorial, Evening or Market");
         String colour = in.brandColour() == null ? null : in.brandColour().toUpperCase(Locale.ROOT);
         if (colour == null || !COLOUR.matcher(colour).matches()) throw ApiException.badRequest("bad-colour", "Use a colour like #0B0B0B");
         if (in.blocks().isEmpty() || !"hero".equals(in.blocks().getFirst().type())) {
             throw ApiException.badRequest("hero-first", "The header always comes first");
         }
-        if (in.blocks().size() > MAX_BLOCKS) throw ApiException.badRequest("too-many-blocks", "A site can have up to " + MAX_BLOCKS + " sections");
+        // Section ids are anchors on the live site and keys in the editor, so they are unique across every page.
         Set<String> ids = new HashSet<>();
+        List<Block> home = cleanBlocks(in.blocks(), ids, "your home page");
+
+        List<Page> pages = new ArrayList<>();
+        List<Page> rawPages = in.pages() == null ? List.of() : in.pages();
+        if (rawPages.size() > maxPages) {
+            throw maxPages < MAX_PAGES
+                ? ApiException.forbidden("More than " + maxPages + " extra pages is part of Kerbstall Pro")
+                : ApiException.badRequest("too-many-pages", "A site can have up to " + maxPages + " pages after the home page");
+        }
+        Set<String> pageIds = new HashSet<>();
+        Set<String> slugs = new HashSet<>();
+        for (Page pg : rawPages) {
+            if (pg == null) throw ApiException.badRequest("bad-page", "Each page needs a title and an address");
+            if (pg.id() == null || !ID.matcher(pg.id()).matches() || !pageIds.add(pg.id())) throw ApiException.badRequest("bad-page-id", "Each page needs its own short id");
+            String title = pg.title() == null ? "" : pg.title().strip();
+            if (title.isEmpty() || title.length() > 40) throw ApiException.badRequest("bad-page-title", "Give each page a title under 40 characters");
+            String slug = pg.slug() == null ? "" : pg.slug().strip().toLowerCase(Locale.ROOT);
+            if (!SLUG.matcher(slug).matches()) throw ApiException.badRequest("bad-page-slug", "Page addresses use letters, numbers and dashes, like about-us");
+            if (RESERVED_SLUGS.contains(slug)) throw ApiException.badRequest("reserved-page-slug", "/" + slug + " is already used. Choose another address for " + title);
+            if (!slugs.add(slug)) throw ApiException.badRequest("duplicate-page-slug", "Two pages have the address /" + slug);
+            if (pg.blocks() == null) throw ApiException.badRequest("bad-page", "Send the blocks for " + title);
+            pages.add(new Page(pg.id(), slug, title, pg.inNav(), cleanBlocks(pg.blocks(), ids, title)));
+        }
+
+        Style style = cleanStyle(in.style(), template.style());
+
+        List<String> media = new ArrayList<>();
+        for (String url : in.media() == null ? List.<String>of() : in.media()) {
+            String u = url == null ? "" : url.strip();
+            if (u.isEmpty() || media.contains(u)) continue;
+            if (!isUrl(u)) throw ApiException.badRequest("bad-image", "A photo in your library is not a web address");
+            media.add(u);
+        }
+        if (media.size() > MAX_MEDIA) throw ApiException.badRequest("too-many-photos", "Keep up to " + MAX_MEDIA + " photos in your site library");
+
+        return new Doc(in.template(), colour, home, pages, style, media);
+    }
+
+    private static List<Block> cleanBlocks(List<Block> in, Set<String> ids, String where) {
+        if (in.size() > MAX_BLOCKS) throw ApiException.badRequest("too-many-blocks", "A page can have up to " + MAX_BLOCKS + " sections");
         Set<String> singles = new HashSet<>();
         List<Block> out = new ArrayList<>();
-        for (Block b : in.blocks()) {
+        for (Block b : in) {
             BlockType t = b == null ? null : type(b.type());
             if (t == null) throw ApiException.badRequest("bad-section", "Unknown section " + (b == null ? null : b.type()));
             if (b.id() == null || !ID.matcher(b.id()).matches()) throw ApiException.badRequest("bad-section-id", "Each section needs a short id");
             if (!ids.add(b.id())) throw ApiException.badRequest("duplicate-section-id", "Two sections have the same id");
-            if (!t.repeatable() && !singles.add(t.type())) throw ApiException.badRequest("duplicate-section", t.name() + " can appear once");
-            out.add(new Block(b.id(), t.type(), "hero".equals(t.type()) || b.enabled(), cleanProps(t, b.props())));
+            if (!t.repeatable() && !singles.add(t.type())) throw ApiException.badRequest("duplicate-section", t.name() + " can appear once on " + where);
+            out.add(new Block(b.id(), t.type(), "hero".equals(t.type()) || b.enabled(), cleanProps(t, b.props()), cleanBlockStyle(t, b.style())));
         }
-        return new Doc(in.template(), colour, out);
+        return out;
+    }
+
+    private static Style cleanStyle(Style in, Style fallback) {
+        if (in == null) return fallback;
+        return new Style(option("font", in.font(), fallback.font()), option("palette", in.palette(), fallback.palette()),
+            option("corners", in.corners(), fallback.corners()), option("buttons", in.buttons(), fallback.buttons()));
+    }
+
+    private static String option(String key, String value, String fallback) {
+        if (value == null) return fallback;
+        if (!STYLE_OPTIONS.get(key).contains(value)) throw ApiException.badRequest("bad-style", "Choose a " + key + " from " + String.join(", ", STYLE_OPTIONS.get(key)));
+        return value;
+    }
+
+    private static Map<String, Object> cleanBlockStyle(BlockType t, Map<String, Object> in) {
+        if (in == null || in.isEmpty()) return null;
+        Map<String, Object> out = new LinkedHashMap<>();
+        for (var e : BLOCK_STYLE_OPTIONS.entrySet()) {
+            Object v = in.get(e.getKey());
+            if (v == null) continue;
+            if (!e.getValue().contains(String.valueOf(v))) {
+                throw ApiException.badRequest("bad-style", "Choose a " + e.getKey() + " for " + t.name() + " from " + String.join(", ", e.getValue()));
+            }
+            out.put(e.getKey(), String.valueOf(v));
+        }
+        Object img = in.get("backgroundImage");
+        if (img != null && !String.valueOf(img).isBlank()) {
+            String u = String.valueOf(img).strip();
+            if (!isUrl(u)) throw ApiException.badRequest("bad-image", "Choose a background photo for " + t.name());
+            out.put("backgroundImage", u);
+        }
+        // A photo background needs a photo; without one the section keeps its usual background.
+        if ("image".equals(out.get("background")) && !out.containsKey("backgroundImage")) out.remove("background");
+        return out.isEmpty() ? null : out;
+    }
+
+    private static boolean isUrl(String s) { return s.length() <= 500 && (s.startsWith("https://") || s.startsWith("http://")); }
+
+    /** Fills in what documents saved before pages and styles do not have, so every reader sees the same shape. */
+    public static Doc normalise(Doc d) {
+        Template t = template(d.template()) == null ? TEMPLATES.getFirst() : template(d.template());
+        return new Doc(d.template(), d.brandColour(), d.blocks(), d.pages() == null ? List.of() : d.pages(),
+            d.style() == null ? t.style() : d.style(), d.media() == null ? List.of() : d.media());
     }
 
     private static Map<String, Object> cleanProps(BlockType t, Map<String, Object> in) {
@@ -163,7 +295,7 @@ public final class SiteDocument {
                 case "image" -> {
                     String s = String.valueOf(v).strip();
                     if (s.isEmpty()) continue;
-                    if (s.length() > f.max() || !s.startsWith("https://") && !s.startsWith("http://")) {
+                    if (s.length() > f.max() || !isUrl(s)) {
                         throw ApiException.badRequest("bad-image", "Choose a photo for " + t.name());
                     }
                     out.put(f.key(), s);

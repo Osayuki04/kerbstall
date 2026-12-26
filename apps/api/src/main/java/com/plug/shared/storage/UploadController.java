@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @Tag(name = "Uploads")
 public class UploadController {
-    public enum Purpose { avatar, business_photo, service_photo, product_photo, review_photo, message_attachment, id_document, selfie, licence, food_registration }
+    public enum Purpose { avatar, business_photo, site_photo, service_photo, product_photo, review_photo, message_attachment, id_document, selfie, licence, food_registration }
 
     private static final Set<String> IMAGES = Set.of("image/jpeg", "image/png", "image/webp", "image/heic");
     private static final Set<String> DOCUMENTS = Set.of("image/jpeg", "image/png", "image/webp", "image/heic", "application/pdf");
