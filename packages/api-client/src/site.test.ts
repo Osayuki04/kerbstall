@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { SiteDoc } from "../SiteRenderer";
-import { History, addBlock, addMedia, addPage, blocksOf, canAdd, duplicateBlock, moveBlock, removeBlock, removePage, setBlockStyle, setProp, slugProblem, slugify } from "./doc";
+import { type SiteDoc, History, addBlock, addMedia, addPage, blocksOf, canAdd, duplicateBlock, moveBlock, removeBlock, removePage, setBlockStyle, setProp, slugProblem, slugify } from "./site";
 
 const RESERVED = ["book", "shop", "drops"];
 const base: SiteDoc = {

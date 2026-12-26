@@ -4,11 +4,11 @@ import { SiteRenderer, pageBlocks } from "@/components/site/SiteRenderer";
 import { loadBusiness, publishedDoc } from "@/lib/site";
 
 type Params = { slug: string; page: string };
-type Search = { ref?: string };
+type Search = { ref?: string; preview?: string };
 
 /** A page of a business's site after the home page, such as /ivyhair/about. book, shop and drops have their own routes. */
-async function load(slug: string, page: string) {
-  const data = await loadBusiness(slug);
+async function load(slug: string, page: string, preview?: string) {
+  const data = await loadBusiness(slug, preview);
   if (!data) return null;
   const doc = publishedDoc(data.site);
   const meta = doc.pages?.find((x) => x.slug === page.toLowerCase());
@@ -16,8 +16,9 @@ async function load(slug: string, page: string) {
   return { ...data, doc, meta };
 }
 
-export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: { params: Promise<Params>; searchParams: Promise<Search> }): Promise<Metadata> {
   const { slug, page } = await params;
+  if ((await searchParams).preview) return { title: "Preview", robots: { index: false, follow: false } };
   const data = await load(slug, page);
   if (!data) return { title: "Not found" };
   const { profile, site, meta } = data;
@@ -33,8 +34,8 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 
 export default async function BusinessSitePage({ params, searchParams }: { params: Promise<Params>; searchParams: Promise<Search> }) {
   const { slug, page } = await params;
-  const { ref } = await searchParams;
-  const data = await load(slug, page);
+  const { ref, preview } = await searchParams;
+  const data = await load(slug, page, preview);
   if (!data) notFound();
-  return <SiteRenderer profile={data.profile} doc={data.doc} page={data.meta.slug} slug={slug} refParam={ref} showPoweredBy={data.site.showPoweredBy} />;
+  return <SiteRenderer profile={data.profile} doc={data.doc} page={data.meta.slug} slug={slug} refParam={ref} showPoweredBy={data.site.showPoweredBy} previewCode={preview} />;
 }

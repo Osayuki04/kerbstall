@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { ArrowUpRight, BadgeCheck, Clock, Instagram, MapPin, Menu, Star } from "lucide-react";
-import type { Schemas } from "@plug/api-client";
+import { linkHref, styleOf, videoEmbed, type Block, type SiteDoc, type SiteStyle, type Schemas } from "@plug/api-client";
+export { TEMPLATE_STYLE, linkHref, styleOf, videoEmbed } from "@plug/api-client";
 import { duration, money, time } from "@/lib/format";
 import { BeforeAfter, Countdown, SiteForm } from "./SiteBlocks";
 
@@ -12,10 +13,7 @@ import { BeforeAfter, Countdown, SiteForm } from "./SiteBlocks";
  */
 
 export type Profile = Schemas["ProfileServiceProfile"];
-export type Block = { id?: string; type?: string; enabled?: boolean; props?: Record<string, unknown>; style?: Record<string, unknown> | null };
-export type SitePage = { id?: string; slug?: string; title?: string; inNav?: boolean; blocks?: Block[] };
-export type SiteStyle = { font?: string; palette?: string; corners?: string; buttons?: string };
-export type SiteDoc = { template?: string; brandColour?: string; blocks?: Block[]; pages?: SitePage[]; style?: SiteStyle | null; media?: string[] };
+export type { Block, SitePage, SiteStyle, SiteDoc } from "@plug/api-client";
 
 /** What the builder hands the renderer: which section is selected, and how a typed-over text is saved. */
 export type EditApi = {
@@ -27,19 +25,6 @@ export type EditApi = {
   /** Shown in place of a section that has nothing to show yet, so it can still be selected. */
   emptyNote: (b: Block) => string;
 };
-
-/** Each template's look when a document has no style of its own. Matches SiteDocument.TEMPLATES in the API. */
-export const TEMPLATE_STYLE: Record<string, Required<SiteStyle>> = {
-  studio: { font: "clean", palette: "light", corners: "soft", buttons: "solid" },
-  editorial: { font: "editorial", palette: "cream", corners: "square", buttons: "solid" },
-  evening: { font: "clean", palette: "dark", corners: "soft", buttons: "solid" },
-  market: { font: "bold", palette: "light", corners: "round", buttons: "solid" },
-};
-
-export function styleOf(doc: SiteDoc): Required<SiteStyle> {
-  const base = TEMPLATE_STYLE[doc.template ?? "studio"] ?? TEMPLATE_STYLE.studio!;
-  return { ...base, ...Object.fromEntries(Object.entries(doc.style ?? {}).filter(([, v]) => !!v)) } as Required<SiteStyle>;
-}
 
 /** The blocks of a page: the home page when slug is empty. Null when there is no such page. */
 export function pageBlocks(doc: SiteDoc, page?: string | null): Block[] | null {
@@ -56,6 +41,8 @@ type Ctx = {
   edit?: EditApi;
   /** The page being drawn, so a form knows where it was sent from. */
   page?: string | null;
+  /** In the builder or on a preview link: forms show but do not send. */
+  draft?: boolean;
 };
 
 export function withRef(path: string, ref?: string) {
@@ -162,7 +149,7 @@ export function mainAction(p: Profile, slug: string, ref?: string) {
 
 const NAV: Record<string, string> = { services: "Services", drops: "Menu", shop: "Shop", gallery: "Gallery", reviews: "Reviews", about: "About", location: "Find us", faq: "Questions", pricing: "Prices", contact: "Contact" };
 
-export function SiteRenderer({ profile: p, doc, slug, page = null, refParam, showPoweredBy, preview = false, edit }: {
+export function SiteRenderer({ profile: p, doc, slug, page = null, refParam, showPoweredBy, preview = false, edit, previewCode: rawPreview }: {
   profile: Profile;
   doc: SiteDoc;
   slug: string;
@@ -172,16 +159,20 @@ export function SiteRenderer({ profile: p, doc, slug, page = null, refParam, sho
   showPoweredBy?: boolean;
   preview?: boolean;
   edit?: EditApi;
+  /** Set on a preview link: the draft is shown, links between pages keep the code, and forms do not send. */
+  previewCode?: string;
 }) {
-  const ctx: Ctx = { p, slug, ref: refParam, cta: mainAction(p, slug, refParam), tz: "Europe/London", edit, page };
+  const previewCode = rawPreview && /^[A-Za-z0-9]{24}$/.test(rawPreview) ? rawPreview : undefined;
+  const ctx: Ctx = { p, slug, ref: refParam, cta: mainAction(p, slug, refParam), tz: "Europe/London", edit, page, draft: !!edit || !!previewCode };
+  const pageHref = (path: string) => { const h = withRef(path, refParam); return previewCode ? `${h}${h.includes("?") ? "&" : "?"}preview=${previewCode}` : h; };
   const look = styleOf(doc);
   const blocks = (pageBlocks(doc, page) ?? []).filter((b) => edit || b.enabled !== false);
   const menuPages = (doc.pages ?? []).filter((x) => x.inNav && x.slug);
   // With pages, the menu goes between pages; without, it jumps to sections on the one page.
   const nav: { key: string; href: string; label: string; page?: string; current?: boolean }[] = menuPages.length
     ? [
-        { key: "home", href: withRef(`/${slug}`, refParam), label: "Home", page: "", current: !page },
-        ...menuPages.map((x) => ({ key: x.id ?? x.slug!, href: withRef(`/${slug}/${x.slug}`, refParam), label: x.title ?? x.slug!, page: x.slug!, current: page === x.slug })),
+        { key: "home", href: pageHref(`/${slug}`), label: "Home", page: "", current: !page },
+        ...menuPages.map((x) => ({ key: x.id ?? x.slug!, href: pageHref(`/${slug}/${x.slug}`), label: x.title ?? x.slug!, page: x.slug!, current: page === x.slug })),
       ].slice(0, 6)
     : blocks.filter((b) => b.enabled !== false && b.type && NAV[b.type] && hasContent(b, p)).slice(0, 4)
         .map((b) => ({ key: b.id!, href: `#${b.id}`, label: str(b.props?.title) ?? NAV[b.type!]! }));
@@ -197,8 +188,9 @@ export function SiteRenderer({ profile: p, doc, slug, page = null, refParam, sho
       data-editing={edit ? true : undefined}
       style={siteStyle(doc)}
     >
+      {previewCode && <div className="s-preview-bar" role="status">Preview of your changes. Not live yet, and forms do not send.</div>}
       <header className="s-nav">
-        <a href={menuPages.length ? withRef(`/${slug}`, refParam) : "#top"} className="s-brand" data-page={menuPages.length ? "" : undefined}>
+        <a href={menuPages.length ? pageHref(`/${slug}`) : "#top"} className="s-brand" data-page={menuPages.length ? "" : undefined}>
           {p.logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={p.logoUrl} alt="" />
@@ -578,7 +570,7 @@ function BlockView({ b, ctx }: { b: Block; ctx: Ctx }) {
     case "contact":
       return (
         <Section b={b} ctx={ctx} fallback={`Message ${p.name}`}>
-          <SiteForm kind="contact" slug={slug} page={ctx.page} button={str(props.buttonLabel) ?? "Send"} preview={!!ctx.edit} />
+          <SiteForm kind="contact" slug={slug} page={ctx.page} button={str(props.buttonLabel) ?? "Send"} preview={!!ctx.draft} />
         </Section>
       );
     case "signup":
@@ -589,48 +581,13 @@ function BlockView({ b, ctx }: { b: Block; ctx: Ctx }) {
               <span id={`${b.id}-h`} className="s-h2-wrap"><Txt ctx={ctx} b={b} k="title" value={str(props.title)} fallback="Stay in the loop" as="h2" className="s-h2" /></span>
               {(str(props.body) || ctx.edit) && <Txt ctx={ctx} b={b} k="body" value={str(props.body)} placeholder="Say what people will get" as="p" multiline />}
             </div>
-            <SiteForm kind="signup" slug={slug} page={ctx.page} button={str(props.buttonLabel) ?? "Sign up"} preview={!!ctx.edit} light />
+            <SiteForm kind="signup" slug={slug} page={ctx.page} button={str(props.buttonLabel) ?? "Sign up"} preview={!!ctx.draft} light />
           </div>
         </section>
       );
     default:
       return null;
   }
-}
-
-/** A link button's address as the API stores it: "instagram.com/me" becomes https://instagram.com/me. Matches SiteDocument.linkUrl. */
-export function linkHref(raw?: string) {
-  const s = (raw ?? "").trim();
-  if (/^(https?:\/\/|mailto:|tel:)/i.test(s)) return s;
-  if (/^[a-z][a-z0-9+.-]*:(?!\d)/i.test(s)) return undefined;
-  return s ? `https://${s}` : undefined;
-}
-
-/** Where a YouTube, Vimeo or TikTok link plays inside the page. Null for anything else. Matches SiteDocument.VIDEO. */
-export function videoEmbed(url?: string | null): { src: string; tall: boolean } | null {
-  if (!url) return null;
-  let u: URL;
-  try { u = new URL(url); } catch { return null; }
-  if (u.protocol !== "https:") return null;
-  const host = u.hostname.replace(/^(www|m)\./, "");
-  const id = (s?: string | null) => (s && /^[\w-]{6,20}$/.test(s) ? s : null);
-  if (host === "youtube.com") {
-    const yt = u.pathname === "/watch" ? id(u.searchParams.get("v")) : id(u.pathname.match(/^\/(?:shorts|embed)\/([\w-]+)/)?.[1]);
-    return yt ? { src: `https://www.youtube-nocookie.com/embed/${yt}`, tall: u.pathname.startsWith("/shorts") } : null;
-  }
-  if (host === "youtu.be") {
-    const yt = id(u.pathname.slice(1).split("/")[0]);
-    return yt ? { src: `https://www.youtube-nocookie.com/embed/${yt}`, tall: false } : null;
-  }
-  if (host === "vimeo.com") {
-    const v = u.pathname.match(/^\/(\d{5,12})/)?.[1];
-    return v ? { src: `https://player.vimeo.com/video/${v}`, tall: false } : null;
-  }
-  if (host === "tiktok.com") {
-    const t = u.pathname.match(/^\/@[\w.]{1,30}\/video\/(\d{8,25})/)?.[1];
-    return t ? { src: `https://www.tiktok.com/embed/v2/${t}`, tall: true } : null;
-  }
-  return null;
 }
 
 function Hero({ b, ctx }: { b: Block; ctx: Ctx }) {

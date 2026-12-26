@@ -10,7 +10,7 @@ import { useBusiness } from "@/components/dashboard/BusinessContext";
 import { SiteRenderer, type Block, type EditApi, type Profile, type SiteDoc } from "./SiteRenderer";
 import {
   History, addBlock, addMedia, blocksOf, duplicateBlock, findBlock, moveBlock, removeBlock, setProp, updateBlock, type PageRef,
-} from "./builder/doc";
+} from "@plug/api-client";
 import { DesignPanel, Inspector, PagesPanel, PhotosPanel, SectionsPanel, type Change } from "./builder/Panels";
 import { uploadSitePhoto } from "./builder/upload";
 

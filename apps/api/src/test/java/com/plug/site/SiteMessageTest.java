@@ -9,6 +9,7 @@ import com.plug.shared.error.ApiException;
 import com.plug.site.app.SiteDocument;
 import com.plug.site.app.SiteMessageService;
 import com.plug.site.app.SiteMessageService.Submission;
+import com.plug.site.app.SitePreviewService;
 import com.plug.site.app.SiteService;
 import java.util.ArrayList;
 import java.util.List;
@@ -22,6 +23,7 @@ class SiteMessageTest extends IntegrationTest {
     @Autowired Fixtures fx;
     @Autowired SiteService sites;
     @Autowired SiteMessageService messages;
+    @Autowired SitePreviewService previews;
 
     private String slug(UUID businessId) {
         return fx.jdbc().sql("SELECT slug FROM business WHERE id = ?").param(businessId).query(String.class).single();
@@ -95,5 +97,26 @@ class SiteMessageTest extends IntegrationTest {
         UUID other = fx.liveBusiness("service").businessId();
         UUID signupId = messages.inbox(id).messages().getFirst().id();
         assertThatThrownBy(() -> messages.delete(other, signupId)).isInstanceOf(ApiException.class);
+    }
+
+    @Test
+    void aPreviewLinkShowsTheDraftOfItsOwnSiteOnly() {
+        UUID id = fx.liveBusiness("service").businessId();
+        String slug = slug(id);
+        var start = sites.view(id).draft();
+        List<SiteDocument.Block> home = new ArrayList<>(start.blocks());
+        home.add(new SiteDocument.Block("links", "links", true, Map.of("items", List.of(Map.of("label", "Insta", "url", "instagram.com/x")))));
+        sites.saveDraft(id, new SiteDocument.Doc(start.template(), start.brandColour(), home, List.of(), start.style(), List.of()));
+
+        var p = previews.create(id);
+        assertThat(p.url()).endsWith("/" + slug + "?preview=" + p.code());
+        // The draft shows through the link; the live site does not have it yet.
+        assertThat(previews.open(slug, p.code()).blocks()).anyMatch(b -> b.type().equals("links"));
+        assertThat(sites.publicSite(slug).blocks()).noneMatch(b -> b.type().equals("links"));
+
+        String other = slug(fx.liveBusiness("service").businessId());
+        assertThat(code(() -> previews.open(other, p.code()))).isEqualTo("not-found");
+        assertThat(code(() -> previews.open(slug, "x".repeat(24)))).isEqualTo("not-found");
+        assertThat(code(() -> previews.open(slug, "../../etc"))).isEqualTo("not-found");
     }
 }

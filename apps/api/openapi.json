@@ -5443,6 +5443,20 @@
           }
         }
       },
+      "SitePreviewServicePreview" : {
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "expiresAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "url" : {
+            "type" : "string"
+          }
+        }
+      },
       "SiteServiceDomainView" : {
         "properties" : {
           "checkedAt" : {
@@ -11494,6 +11508,34 @@
         "tags" : [ "Site" ]
       }
     },
+    "/v1/business/{businessId}/site/preview" : {
+      "post" : {
+        "operationId" : "preview",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "businessId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SitePreviewServicePreview"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "A link to the unpublished draft on the real site, valid for 30 minutes",
+        "tags" : [ "Site" ]
+      }
+    },
     "/v1/business/{businessId}/site/publish" : {
       "post" : {
         "operationId" : "publish",
@@ -14450,6 +14492,40 @@
           }
         },
         "summary" : "Send a site's contact form or email sign-up. Anyone may call it; it is rate limited.",
+        "tags" : [ "Site" ]
+      }
+    },
+    "/v1/sites/{slug}/preview/{code}" : {
+      "get" : {
+        "operationId" : "openPreview",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "slug",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "code",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SiteServicePublicSite"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The draft behind a preview link, shaped like the published site",
         "tags" : [ "Site" ]
       }
     },

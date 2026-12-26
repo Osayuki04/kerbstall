@@ -1,4 +1,73 @@
-import type { Block, SiteDoc, SitePage } from "../SiteRenderer";
+/**
+ * The site builder's document and the edits both builders make to it (web and phone), so they behave the same.
+ * Mirrors SiteDocument in the API, which checks everything again on save.
+ */
+
+export type Block = { id?: string; type?: string; enabled?: boolean; props?: Record<string, unknown>; style?: Record<string, unknown> | null };
+export type SitePage = { id?: string; slug?: string; title?: string; inNav?: boolean; blocks?: Block[] };
+export type SiteStyle = { font?: string; palette?: string; corners?: string; buttons?: string };
+export type SiteDoc = { template?: string; brandColour?: string; blocks?: Block[]; pages?: SitePage[]; style?: SiteStyle | null; media?: string[] };
+
+/** Each template's look when a document has no style of its own. Matches SiteDocument.TEMPLATES in the API. */
+export const TEMPLATE_STYLE: Record<string, Required<SiteStyle>> = {
+  studio: { font: "clean", palette: "light", corners: "soft", buttons: "solid" },
+  editorial: { font: "editorial", palette: "cream", corners: "square", buttons: "solid" },
+  evening: { font: "clean", palette: "dark", corners: "soft", buttons: "solid" },
+  market: { font: "bold", palette: "light", corners: "round", buttons: "solid" },
+};
+
+export function styleOf(doc: SiteDoc): Required<SiteStyle> {
+  const base = TEMPLATE_STYLE[doc.template ?? "studio"] ?? TEMPLATE_STYLE.studio!;
+  return { ...base, ...Object.fromEntries(Object.entries(doc.style ?? {}).filter(([, v]) => !!v)) } as Required<SiteStyle>;
+}
+
+
+/** Names and colours of the palettes, and names of the fonts, as the builders show them. */
+export const PALETTES: Record<string, { name: string; bg: string; ink: string }> = {
+  light: { name: "White", bg: "#FFFFFF", ink: "#0B0B0B" },
+  cream: { name: "Cream", bg: "#F7F2EA", ink: "#1C1814" },
+  stone: { name: "Stone", bg: "#EDEDEA", ink: "#121211" },
+  dark: { name: "Black", bg: "#0B0B0B", ink: "#F4F4F3" },
+  night: { name: "Midnight", bg: "#0E1320", ink: "#EEF0F5" },
+};
+
+export const FONT_LABELS: Record<string, string> = { clean: "Clean", editorial: "Editorial", classic: "Classic", bold: "Bold", friendly: "Friendly", modern: "Modern" };
+
+/** A link button's address as the API stores it: "instagram.com/me" becomes https://instagram.com/me. Matches SiteDocument.linkUrl. */
+export function linkHref(raw?: string) {
+  const s = (raw ?? "").trim();
+  if (/^(https?:\/\/|mailto:|tel:)/i.test(s)) return s;
+  if (/^[a-z][a-z0-9+.-]*:(?!\d)/i.test(s)) return undefined;
+  return s ? `https://${s}` : undefined;
+}
+
+/** Where a YouTube, Vimeo or TikTok link plays inside the page. Null for anything else. Matches SiteDocument.VIDEO. */
+export function videoEmbed(url?: string | null): { src: string; tall: boolean } | null {
+  if (!url) return null;
+  let u: URL;
+  try { u = new URL(url); } catch { return null; }
+  if (u.protocol !== "https:") return null;
+  const host = u.hostname.replace(/^(www|m)\./, "");
+  const id = (s?: string | null) => (s && /^[\w-]{6,20}$/.test(s) ? s : null);
+  if (host === "youtube.com") {
+    const yt = u.pathname === "/watch" ? id(u.searchParams.get("v")) : id(u.pathname.match(/^\/(?:shorts|embed)\/([\w-]+)/)?.[1]);
+    return yt ? { src: `https://www.youtube-nocookie.com/embed/${yt}`, tall: u.pathname.startsWith("/shorts") } : null;
+  }
+  if (host === "youtu.be") {
+    const yt = id(u.pathname.slice(1).split("/")[0]);
+    return yt ? { src: `https://www.youtube-nocookie.com/embed/${yt}`, tall: false } : null;
+  }
+  if (host === "vimeo.com") {
+    const v = u.pathname.match(/^\/(\d{5,12})/)?.[1];
+    return v ? { src: `https://player.vimeo.com/video/${v}`, tall: false } : null;
+  }
+  if (host === "tiktok.com") {
+    const t = u.pathname.match(/^\/@[\w.]{1,30}\/video\/(\d{8,25})/)?.[1];
+    return t ? { src: `https://www.tiktok.com/embed/v2/${t}`, tall: true } : null;
+  }
+  return null;
+}
+
 
 /**
  * Pure edits to a site document, shared by every builder panel. Each returns a new document and never changes the one
@@ -152,7 +221,7 @@ export function duplicateBlock(doc: SiteDoc, id: string): { doc: SiteDoc; id: st
   if (!at) return null;
   const copyId = uniqueId(doc, at.block.type ?? "section");
   const blocks = [...blocksOf(doc, at.page)];
-  blocks.splice(at.index + 1, 0, { ...at.block, id: copyId, props: structuredClone(at.block.props ?? {}), style: at.block.style ? { ...at.block.style } : null });
+  blocks.splice(at.index + 1, 0, { ...at.block, id: copyId, props: JSON.parse(JSON.stringify(at.block.props ?? {})) as Record<string, unknown>, style: at.block.style ? { ...at.block.style } : null });
   return { doc: withBlocks(doc, at.page, blocks), id: copyId };
 }
 

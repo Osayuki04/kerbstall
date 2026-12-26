@@ -457,8 +457,19 @@ public class SiteService {
         var b = directory.findBySlug(slug).filter(BusinessDirectory.BusinessInfo::isLive).orElseThrow(() -> ApiException.notFound("Site"));
         Site s = load(b.id());
         if (!s.published) throw ApiException.notFound("Site");
+        return toPublic(b, s, published(b, s));
+    }
+
+    /** The draft as the public would see it once published, for a preview link. Works before the site is live. */
+    @Transactional
+    public PublicSite draftSite(UUID businessId) {
+        var b = directory.get(businessId);
+        Site s = load(b.id());
+        return toPublic(b, s, draft(b, s));
+    }
+
+    private PublicSite toPublic(BusinessDirectory.BusinessInfo b, Site s, SiteDocument.Doc d) {
         String canonical = s.domainStatus == Site.DomainStatus.active && b.isPro() ? "https://" + s.customDomain : web + "/" + b.slug();
-        SiteDocument.Doc d = published(b, s);
         List<SiteDocument.Block> blocks = d.blocks().stream().filter(SiteDocument.Block::enabled).toList();
         List<String> enabled = blocks.stream().map(SiteDocument.Block::type).distinct().toList();
         // A custom colour stays on the site only while the business is on Pro.

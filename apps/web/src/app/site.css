@@ -166,6 +166,8 @@
 .s-foot strong { color: var(--s-ink); }
 .s-foot-inner { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
 .s-sticky { display: none; }
+.s-preview-bar { position: sticky; top: 0; z-index: 6; padding: 10px 16px; background: #FFD84D; color: #0B0B0B; font-size: 14px; font-weight: 600; text-align: center; }
+.s-preview-bar ~ .s-nav { top: 40px; }
 .s-menu { display: none; position: static; }
 
 

@@ -4,6 +4,8 @@ import type { components, paths } from "./schema";
 export type { paths, components };
 export type Schemas = components["schemas"];
 
+export * from "./site";
+
 /** RFC 7807 problem detail as returned by the API, with Kerbstall's `code` extension. */
 export interface Problem {
   type?: string;

@@ -1,6 +1,8 @@
 package com.plug.site.api;
 
 import com.plug.site.app.SiteMessageService;
+import com.plug.site.app.SitePreviewService;
+import com.plug.site.app.SiteService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.UUID;
@@ -19,8 +21,21 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Site", description = "Booking site, custom domains, story links, QR posters and the client book (B15, B18, B19, B28, B29, B34, B43)")
 public class SiteMessageController {
     private final SiteMessageService messages;
+    private final SitePreviewService previews;
 
-    public SiteMessageController(SiteMessageService messages) { this.messages = messages; }
+    public SiteMessageController(SiteMessageService messages, SitePreviewService previews) {
+        this.messages = messages;
+        this.previews = previews;
+    }
+
+    @PostMapping("/v1/business/{businessId}/site/preview")
+    @PreAuthorize("@access.can(#businessId, 'edit_services')")
+    @Operation(summary = "A link to the unpublished draft on the real site, valid for 30 minutes")
+    public SitePreviewService.Preview preview(@PathVariable UUID businessId) { return previews.create(businessId); }
+
+    @GetMapping("/v1/sites/{slug}/preview/{code}")
+    @Operation(summary = "The draft behind a preview link, shaped like the published site")
+    public SiteService.PublicSite openPreview(@PathVariable String slug, @PathVariable String code) { return previews.open(slug, code); }
 
     @PostMapping("/v1/sites/{slug}/messages")
     @ResponseStatus(HttpStatus.CREATED)

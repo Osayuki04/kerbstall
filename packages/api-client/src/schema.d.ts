@@ -1988,6 +1988,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/business/{businessId}/site/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A link to the unpublished draft on the real site, valid for 30 minutes */
+        post: operations["preview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/business/{businessId}/site/publish": {
         parameters: {
             query?: never;
@@ -3252,6 +3269,23 @@ export interface paths {
         put?: never;
         /** Send a site's contact form or email sign-up. Anyone may call it; it is rate limited. */
         post: operations["send"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/sites/{slug}/preview/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The draft behind a preview link, shaped like the published site */
+        get: operations["openPreview"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -5363,6 +5397,12 @@ export interface components {
             page?: string;
             phone?: string;
             website?: string;
+        };
+        SitePreviewServicePreview: {
+            code?: string;
+            /** Format: date-time */
+            expiresAt?: string;
+            url?: string;
         };
         SiteServiceDomainView: {
             /** Format: date-time */
@@ -9255,6 +9295,28 @@ export interface operations {
             };
         };
     };
+    preview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SitePreviewServicePreview"];
+                };
+            };
+        };
+    };
     publish: {
         parameters: {
             query?: never;
@@ -11417,6 +11479,29 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SiteMessageServiceSent"];
+                };
+            };
+        };
+    };
+    openPreview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteServicePublicSite"];
                 };
             };
         };

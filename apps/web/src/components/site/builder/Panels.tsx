@@ -8,7 +8,7 @@ import { styleOf, videoEmbed } from "../SiteRenderer";
 import {
   PAGE_PRESETS, addMedia, addPage, blocksOf, canAdd, moveBlock, movePage, removePage, setBlockStyle, setProp, slugProblem, slugify, updatePage,
   type PageRef, type PresetKey,
-} from "./doc";
+} from "@plug/api-client";
 
 type BlockType = Schemas["SiteDocumentBlockType"];
 type Field = Schemas["SiteDocumentField"];
