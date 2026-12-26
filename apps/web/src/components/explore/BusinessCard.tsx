@@ -13,7 +13,6 @@ export function BusinessCard({ b }: { b: Schemas["SearchServiceCard"] }) {
           // eslint-disable-next-line @next/next/no-img-element
           <img src={b.coverUrl} alt="" loading="lazy" />
         ) : null}
-        {b.availability && <span className="biz-when">{b.availability}</span>}
       </div>
       <div className="biz-top">
         <p className="biz-name">
