@@ -457,7 +457,7 @@ ol.mk-steps { margin: 0; padding: 0; }
 @media (prefers-reduced-motion: reduce) { .sv-photo { transition: none; } }
 
 /* An iPhone rising from the bottom of a services card. Sizes inside follow the phone's width. */
-.ip { position: absolute; left: 50%; top: 40%; width: 72%; transform: translateX(-50%); aspect-ratio: 9 / 19.5; background: #0B0B0B; border-radius: 15% / 7%; padding: 3.2%; box-shadow: 0 0 0 1.5px #2A2A2A, 0 30px 60px rgba(0,0,0,0.35); container-type: inline-size; }
+.ip { position: relative; flex: none; margin: 28px auto 0; width: 72%; aspect-ratio: 9 / 19.5; background: #0B0B0B; border-radius: 15% / 7%; padding: 3.2%; box-shadow: 0 0 0 1.5px #2A2A2A, 0 30px 60px rgba(0,0,0,0.35); container-type: inline-size; }
 .sv-card.light .ip { box-shadow: 0 0 0 1.5px #2A2A2A, 0 24px 50px rgba(0,0,0,0.18); }
 .ip-screen { position: relative; height: 100%; border-radius: 12% / 5.6%; overflow: hidden; background: #fff; color: var(--ink); font-size: 4.2cqw; line-height: 1.35; }
 .ip-screen.dark { background: linear-gradient(#26302B, #0E1210); color: #fff; }
