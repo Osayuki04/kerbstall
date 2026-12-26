@@ -162,7 +162,7 @@ const CARDS: Card[] = [
   { title: "Your own website", line: "Your name, your prices and booking built in.", cta: ["See live sites", "#websites"], tone: "light", phone: <Shot src="/marketing/phone-site.jpg" /> },
   { title: "WhatsApp agent", line: "Ask about bookings, stock and your calendar.", cta: ["Try it", "/pricing"], tone: "photo", photo: "sugarrushbakes/cover.jpg", phone: WhatsAppScreen },
   { title: "Bookings and deposits", line: "Customers pick a time and pay to hold it.", cta: ["Start taking bookings", "/start/setup"], tone: "dark", phone: BookingScreen },
-  { title: "Shop and food orders", line: "Sell products and take orders for collection.", cta: ["Open your shop", "/start/setup"], tone: "photo", photo: "prepbydami/1.jpg" },
+  { title: "Your own shop", line: "Sell clothes, jewellery, cakes or anything you make.", cta: ["Open your shop", "/start/setup"], tone: "photo", photo: "northstitch/cover.jpg" },
   { title: "Analytics", line: "See takings, busiest days and best sellers.", cta: ["See your numbers", "/pricing"], tone: "light", phone: AnalyticsScreen },
   { title: "Paid to your bank", line: "Card or bank transfer, straight to you.", cta: ["Connect your bank", "/start/setup"], tone: "photo", photo: "fadefactory/2.jpg", phone: PayoutScreen },
   { title: "Packages and memberships", line: "Sell session packs and monthly plans.", cta: ["See packages", "#packages"], tone: "photo", photo: "liftlab/cover.jpg" },
