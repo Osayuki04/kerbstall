@@ -21,8 +21,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Local demo data: a braider, a barber, a home cook with a live drop and a baker in Birmingham, plus customers with
- * past visits and reviews. Runs on every start with the {@code seed} profile and only adds what is missing; the
+ * Local demo data: a braider, a barber, a home cook with a live drop and a baker in Birmingham, the student businesses
+ * in {@link DemoNetwork} across UK university cities, and customers with past visits, orders and reviews. Runs on every start with the {@code seed} profile and only adds what is missing; the
  * home cook's drop is renewed so there is always one taking orders. Sign in with the usernames in {@link #USERNAMES}
  * and the password {@link #DEMO_PASSWORD}.
  */
@@ -41,9 +41,16 @@ public class DemoSeed implements ApplicationRunner {
 
     /** Every demo account signs in with this password. */
     public static final String DEMO_PASSWORD = "plugdemo123";
-    public static final Map<String, String> USERNAMES = Map.of(
-        IVY_OWNER, "amara", BARBER_OWNER, "leon", MAMA_T_OWNER, "titi", BAKER_OWNER, "sade", CUSTOMER, "maya",
-        "+447700900202", "chloe", "+447700900203", "priya", "+447700900204", "aisha", ADMIN, "plugadmin");
+    public static final Map<String, String> USERNAMES = usernames();
+
+    private static Map<String, String> usernames() {
+        Map<String, String> all = new java.util.LinkedHashMap<>(Map.of(
+            IVY_OWNER, "amara", BARBER_OWNER, "leon", MAMA_T_OWNER, "titi", BAKER_OWNER, "sade", CUSTOMER, "maya",
+            "+447700900202", "chloe", "+447700900203", "priya", "+447700900204", "aisha", ADMIN, "plugadmin"));
+        for (String[] c : DemoNetwork.CUSTOMERS) all.put(c[0], c[2]);
+        for (DemoNetwork.Biz b : DemoNetwork.ALL) all.put(b.phone(), b.username());
+        return java.util.Collections.unmodifiableMap(all);
+    }
 
     private final JdbcClient jdbc;
     private final TransactionTemplate tx;
@@ -133,7 +140,7 @@ public class DemoSeed implements ApplicationRunner {
             product(mama, "food", "Egusi soup and pounded yam", "Melon seed soup with spinach and beef.", 1400, false, List.of("fish"), 3);
         }
         if (mama == null) mama = jdbc.sql("SELECT id FROM business WHERE slug = 'mamats'").query(UUID.class).single();
-        ensureLiveDrop(mama);
+        ensureLiveDrop(mama, "Sparkbrook");
 
         // Crumb & Co: bakery shop with stock.
         UUID baker = business(BAKER_OWNER, "Sade Obi", "crumbandco", "Crumb & Co", "products", List.of("baking", "cakes"),
@@ -144,6 +151,46 @@ public class DemoSeed implements ApplicationRunner {
             stockedProduct(baker, "Cinnamon buns (4)", "Cardamom and cinnamon, glazed.", 900, 10, List.of("gluten", "milk", "eggs"));
             stockedProduct(baker, "Banana bread", "With walnuts. Whole loaf.", 800, 2, List.of("gluten", "nuts", "eggs"));
             product(baker, "item", "Celebration cake (8 inch)", "Vanilla or chocolate sponge, order 3 days ahead.", 4500, false, List.of("gluten", "milk", "eggs"), 9);
+        }
+        network(List.of(maya, chloe, priya, aisha));
+    }
+
+    /** The student businesses in {@link DemoNetwork}, each with its menu, past customers and reviews. */
+    void network(List<UUID> earlier) {
+        List<UUID> customers = new java.util.ArrayList<>(earlier);
+        for (String[] c : DemoNetwork.CUSTOMERS) customers.add(user(c[0], c[1], null));
+        int offset = 0;
+        for (DemoNetwork.Biz b : DemoNetwork.ALL) {
+            offset += 3;
+            UUID biz = business(b.phone(), b.owner(), b.slug(), b.name(), b.type(), b.categories(), b.bio(), b.street(), b.city(),
+                b.postcode(), b.area(), b.lat(), b.lng(), b.open(), b.close(), b.firstDay(), b.lastDay());
+            if (biz == null) {
+                if (b.type().equals("food")) ensureLiveDrop(jdbc.sql("SELECT id FROM business WHERE slug = ?").param(b.slug()).query(UUID.class).single(), b.area());
+                continue;
+            }
+            List<UUID> who = new java.util.ArrayList<>();
+            for (int i = 0; i < b.reviews().size(); i++) who.add(customers.get((offset + i * 2) % customers.size()));
+            int[] ratings = b.reviews().stream().mapToInt(DemoNetwork.Review::rating).toArray();
+            String[] bodies = b.reviews().stream().map(DemoNetwork.Review::body).toArray(String[]::new);
+            int sort = 0;
+            UUID first = null;
+            for (DemoNetwork.Service s : b.services()) {
+                UUID id = service(biz, s.name(), s.description(), s.minutes(), s.price(), s.deposit(), sort++);
+                if (first == null) first = id;
+            }
+            if (first != null) pastVisits(biz, first, who, b.services().get(0).price(), ratings, bodies);
+            String kind = b.type().equals("food") ? "food" : "item";
+            UUID firstProduct = null;
+            for (DemoNetwork.Product p : b.products()) {
+                UUID id = product(biz, kind, p.name(), p.description(), p.price(), p.stock() != null, p.allergens(), sort++);
+                if (p.stock() != null) jdbc.sql("INSERT INTO stock_level (product_id, qty, low_at) VALUES (?, ?, 3)").params(id, p.stock()).update();
+                if (firstProduct == null) firstProduct = id;
+            }
+            if (firstProduct != null && first == null) pastOrders(biz, firstProduct, who, ratings, bodies);
+            if (b.type().equals("food")) {
+                jdbc.sql("UPDATE business SET hygiene_rating = 5, allergen_info_confirmed = true WHERE id = ?").param(biz).update();
+                ensureLiveDrop(biz, b.area());
+            }
         }
     }
 
@@ -165,6 +212,16 @@ public class DemoSeed implements ApplicationRunner {
         productPhoto("crumbandco", "Celebration cake (8 inch)", "crumbandco/cake.jpg");
         jdbc.sql("UPDATE food_drop SET cover_url = ? WHERE business_id = (SELECT id FROM business WHERE slug = 'mamats')")
             .param(photo("mamats/cover.jpg")).update();
+        for (DemoNetwork.Biz b : DemoNetwork.ALL) {
+            String[] gallery = new String[b.gallery()];
+            for (int i = 0; i < b.gallery(); i++) gallery[i] = photo(b.slug() + "/" + (i + 1) + ".jpg");
+            jdbc.sql("UPDATE business SET cover_url = ?, photos = ? WHERE slug = ?").params(photo(b.slug() + "/cover.jpg"), gallery, b.slug()).update();
+            for (DemoNetwork.Product p : b.products()) {
+                if (p.photo() != null) productPhoto(b.slug(), p.name(), p.photo());
+            }
+            jdbc.sql("UPDATE food_drop SET cover_url = ? WHERE business_id = (SELECT id FROM business WHERE slug = ?)")
+                .params(photo(b.slug() + "/cover.jpg"), b.slug()).update();
+        }
     }
 
     private String photo(String path) { return photoBase + "/" + path; }
@@ -289,8 +346,34 @@ public class DemoSeed implements ApplicationRunner {
             .params(biz, biz, biz).update();
     }
 
+    /** Past collected orders, each with a review, for businesses that sell rather than book. */
+    private void pastOrders(UUID biz, UUID product, List<UUID> customers, int[] ratings, String[] reviews) {
+        var row = jdbc.sql("SELECT p.name, p.price, l.id AS loc FROM product p JOIN location l ON l.business_id = p.business_id AND l.is_main WHERE p.id = ?")
+            .param(product).query().singleRow();
+        long price = ((Number) row.get("price")).longValue();
+        for (int i = 0; i < customers.size(); i++) {
+            Instant at = ZonedDateTime.of(LocalDate.now(LONDON).minusDays(6L * (i + 1)), LocalTime.of(17, 0), LONDON).toInstant();
+            UUID order = UUID.randomUUID();
+            jdbc.sql("""
+                INSERT INTO orders (id, business_id, customer_id, location_id, type, status, subtotal, total, currency, source, paid_at, completed_at, created_at)
+                VALUES (?, ?, ?, ?, 'collection', 'completed', ?, ?, 'GBP', 'marketplace', ?, ?, ?)""")
+                .params(order, biz, customers.get(i), row.get("loc"), price, price, Timestamp.from(at), Timestamp.from(at.plusSeconds(7200)),
+                    Timestamp.from(at)).update();
+            jdbc.sql("INSERT INTO order_line (order_id, product_id, name, qty, unit_price) VALUES (?, ?, ?, 1, ?)")
+                .params(order, product, row.get("name"), price).update();
+            jdbc.sql("INSERT INTO review (business_id, customer_id, order_id, rating, body, created_at) VALUES (?, ?, ?, ?, ?, ?)")
+                .params(biz, customers.get(i), order, ratings[i], reviews[i], Timestamp.from(at.plusSeconds(86400))).update();
+            jdbc.sql("INSERT INTO client (business_id, customer_id, name, phone) SELECT ?, id, name, phone FROM app_user WHERE id = ? ON CONFLICT DO NOTHING")
+                .params(biz, customers.get(i)).update();
+        }
+        jdbc.sql("""
+            UPDATE business SET rating_avg = (SELECT avg(rating) FROM review WHERE business_id = ?),
+                                rating_count = (SELECT count(*) FROM review WHERE business_id = ?) WHERE id = ?""")
+            .params(biz, biz, biz).update();
+    }
+
     /** Keeps a drop taking orders: order by tomorrow 2pm, collect 6–8pm, half-hour slots. */
-    private void ensureLiveDrop(UUID biz) {
+    private void ensureLiveDrop(UUID biz, String area) {
         int live = jdbc.sql("SELECT count(*) FROM food_drop WHERE business_id = ? AND status = 'live' AND order_cutoff > now()")
             .param(biz).query(Integer.class).single();
         if (live > 0) return;
@@ -303,8 +386,8 @@ public class DemoSeed implements ApplicationRunner {
         jdbc.sql("""
             INSERT INTO food_drop (id, business_id, location_id, title, description, drop_date, order_cutoff, collection_start, collection_end,
                                    currency, status, published_at)
-            VALUES (?, ?, ?, 'Friday menu', 'Cooked fresh on the day. Collect from Sparkbrook.', ?, ?, ?, ?, 'GBP', 'live', now())""")
-            .params(drop, biz, loc, java.sql.Date.valueOf(day), Timestamp.from(cutoff), Timestamp.from(from), Timestamp.from(from.plusSeconds(7200))).update();
+            VALUES (?, ?, ?, 'This week''s menu', ?, ?, ?, ?, ?, 'GBP', 'live', now())""")
+            .params(drop, biz, loc, "Cooked fresh on the day. Collect from " + area + ".", java.sql.Date.valueOf(day), Timestamp.from(cutoff), Timestamp.from(from), Timestamp.from(from.plusSeconds(7200))).update();
         int[] plates = {20, 15, 12, 8};
         List<UUID> products = jdbc.sql("SELECT id FROM product WHERE business_id = ? AND active ORDER BY sort_order").param(biz).query(UUID.class).list();
         for (int i = 0; i < products.size() && i < plates.length; i++) {

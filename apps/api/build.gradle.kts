@@ -82,11 +82,12 @@ tasks.named<BootRun>("bootRun") {
 // ./gradlew seed : loads the demo businesses into the local database.
 tasks.register<JavaExec>("seed") {
     group = "application"
-    description = "Load demo businesses (braider, barber, home cook with a live drop, baker) into the local database"
+    description = "Load the demo businesses, customers and reviews into the configured database"
     classpath = sourceSets["main"].runtimeClasspath
     mainClass = "com.plug.PlugApplication"
     systemProperty("spring.profiles.active", "local,seed")
-    systemProperty("spring.main.web-application-type", "none")
+    // Any free port: the security setup needs the web layer, and the seed exits when it is done.
+    systemProperty("server.port", "0")
     systemProperty("plug.seed.exit", "true")
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
 }

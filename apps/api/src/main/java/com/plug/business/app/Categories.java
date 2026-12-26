@@ -29,6 +29,8 @@ public final class Categories {
         new Category("photography", "Photography", "service", "Photography"),
         new Category("tattoo", "Tattoo", "service", "Tattoo"),
         new Category("piercing", "Piercing", "service", "Piercing"),
+        new Category("tutoring", "Tutoring", "service", "Tutoring"),
+        new Category("tech", "Tech repair", "service", "Phone & laptop repair"),
         new Category("home_cooking", "Home cooking", "food", "Home cooking"),
         new Category("cakes", "Cakes", "food", "Cakes & bakes"),
         new Category("baking", "Baking", "food", "Bread & bakes"),
@@ -36,7 +38,8 @@ public final class Categories {
         new Category("catering", "Catering", "food", "Catering"),
         new Category("crafts", "Crafts", "products", "Handmade"),
         new Category("beauty_products", "Beauty products", "products", "Beauty products"),
-        new Category("clothing", "Clothing", "products", "Clothing"));
+        new Category("clothing", "Clothing", "products", "Clothing"),
+        new Category("jewellery", "Jewellery", "products", "Jewellery"));
 
     public static final Map<String, Category> BY_KEY = ALL.stream().collect(Collectors.toMap(Category::key, Function.identity()));
 
