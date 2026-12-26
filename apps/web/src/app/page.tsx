@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, Check, Search } from "lucide-react";
+import { ArrowRight, Search } from "lucide-react";
 import { MarketingFooter } from "@/components/marketing/MarketingFooter";
 import { MarketingHeader } from "@/components/marketing/MarketingHeader";
 import { PhotoRail } from "@/components/marketing/PhotoRail";
@@ -215,12 +215,7 @@ export default async function Home() {
               </article>
             ))}
           </div>
-          <div className="hx-proof">
-            <ul>
-              {["Free to start", "Live within a day", "Paid straight to your bank", "No Kerbstall fee on payments"].map((t) => (
-                <li key={t}><Check size={18} strokeWidth={2} aria-hidden="true" />{t}</li>
-              ))}
-            </ul>
+          <div className="hx-benefits-cta">
             <Link href="/start/setup" className="btn btn-primary">List your business free</Link>
           </div>
         </section>

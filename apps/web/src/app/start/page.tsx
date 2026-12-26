@@ -1,8 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, BadgeCheck, CalendarCheck, Check, Globe, MessageCircle, PoundSterling, ShoppingBag, Smartphone, Users, UtensilsCrossed } from "lucide-react";
 import { MarketingFooter } from "@/components/marketing/MarketingFooter";
 import { MarketingHeader } from "@/components/marketing/MarketingHeader";
+import { FeatureTabs } from "@/components/marketing/FeatureTabs";
 import { demoPhoto } from "@/lib/photos";
 
 export const metadata: Metadata = {
@@ -21,17 +21,6 @@ const STARTERS = [
   { name: "Baker", photo: "sugarrushbakes/cover.jpg" },
 ];
 
-const TOOLS = [
-  { icon: CalendarCheck, title: "Bookings that run themselves", body: "Set your hours, services and buffers. Customers only see times you can do, and get reminders so they turn up." },
-  { icon: PoundSterling, title: "Deposits and payments", body: "Take a deposit or the full price by card or Pay by Bank. Money goes to your own bank account." },
-  { icon: Globe, title: "A website that is yours", body: "Pick a starter for your kind of business, edit on the page, add pages and publish. Connect your own domain on Pro." },
-  { icon: ShoppingBag, title: "Shop and stock", body: "List products with photos and variants. Stock counts down as people order and stops at zero." },
-  { icon: UtensilsCrossed, title: "Food drops", body: "Post a menu with a cut-off and collection slots. The order board shows what to cook and who is collecting." },
-  { icon: MessageCircle, title: "One inbox", body: "Messages from your page, contact forms on your site and booking questions in one place." },
-  { icon: Users, title: "Your client book", body: "Every customer, their visits, spend and notes. Send them a message when you have a free slot." },
-  { icon: Smartphone, title: "Run it from your phone", body: "Today's bookings, the order board and money on the Kerbstall app, and the full dashboard on the web." },
-  { icon: BadgeCheck, title: "Trusted from day one", body: "A Verified badge after your ID check, real reviews from real bookings, and a page that looks established." },
-];
 
 const QUESTIONS = [
   { q: "How long does it take to set up?", a: "About five minutes to set up, then we check your details. Most businesses are live within a day. You can add services and design your site while you wait." },
@@ -64,11 +53,6 @@ export default function Start() {
               <Link href="/start/setup" className="btn btn-primary" data-testid="start-setup">List your business free</Link>
               <Link href="/pricing" className="btn btn-secondary">See pricing</Link>
             </div>
-            <ul className="row gap-16" style={{ listStyle: "none", padding: 0, margin: 0, flexWrap: "wrap", justifyContent: "center" }}>
-              {["No monthly fee to start", "Live within a day", "Paid straight to your bank"].map((t) => (
-                <li key={t} className="row gap-8 small muted"><Check size={16} strokeWidth={2} aria-hidden="true" color="var(--ink)" />{t}</li>
-              ))}
-            </ul>
           </div>
           <div className="wide" style={{ marginTop: 56 }}>
             <figure className="hx-browser">
@@ -166,17 +150,9 @@ export default function Start() {
 
         <section className="wide hx-block" aria-labelledby="tools">
           <div className="hx-head">
-            <h2 id="tools" className="hx-h2">Everything else you need, already included.</h2>
+            <h2 id="tools" className="hx-h2">Everything else you need to run it, already included.</h2>
           </div>
-          <ul className="hx-tools">
-            {TOOLS.map((t) => (
-              <li key={t.title}>
-                <t.icon size={22} strokeWidth={1.5} aria-hidden="true" />
-                <p className="heading">{t.title}</p>
-                <p className="small muted">{t.body}</p>
-              </li>
-            ))}
-          </ul>
+          <FeatureTabs />
           <div className="hx-facts light">
             {[["£0", "to start, no card needed"], ["5 min", "to set up your business"], ["1 day", "for most checks to clear"], ["£12", "a month for Pro, if you want it"]].map(([n, l]) => (
               <div key={l}>
