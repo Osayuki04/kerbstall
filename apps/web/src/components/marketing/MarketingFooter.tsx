@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ParticleWordmark } from "./ParticleWordmark";
 
 const COLUMNS: { title: string; links: [string, string][] }[] = [
   { title: "Customers", links: [["/explore", "Find a business"], ["/explore?category=braids", "Hair and braids"], ["/explore?category=home_cooking", "Food near you"], ["/sign-in", "Sign in"]] },
@@ -31,8 +32,8 @@ export function MarketingFooter() {
         <p className="caption faint">© {new Date().getFullYear()} Kerbstall. Made in the UK.</p>
         <a className="caption faint" href="mailto:admin@kerbstall.com">admin@kerbstall.com</a>
       </div>
-      <div className="wide" aria-hidden="true">
-        <p className="mk-wordmark">kerbstall</p>
+      <div className="pw-wrap" aria-hidden="true">
+        <ParticleWordmark text="kerbstall" />
       </div>
     </footer>
   );

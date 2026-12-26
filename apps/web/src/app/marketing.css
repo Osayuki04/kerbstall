@@ -306,15 +306,6 @@ ol.mk-steps { margin: 0; padding: 0; }
 @media (max-width: 760px) { .hx-close { border-radius: 28px; } }
 .hx-close-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
 
-/* big wordmark that closes every public page */
-/* The giant footer name is black, with the same crossing arcs as the closing section running through the letters. */
-.mk-wordmark { font-size: clamp(72px, 19vw, 300px); line-height: 0.86; font-weight: 600; letter-spacing: -0.07em; margin: 56px 0 0; padding-bottom: 0.04em; user-select: none; overflow: hidden; white-space: nowrap;
-  color: transparent; background-color: #0A0A0A;
-  background-image:
-    repeating-radial-gradient(circle at 0% 100%, rgba(255,255,255,0.2) 0 1px, transparent 1.5px 26px),
-    repeating-radial-gradient(circle at 100% 0%, rgba(255,255,255,0.2) 0 1px, transparent 1.5px 26px);
-  -webkit-background-clip: text; background-clip: text; }
-
 /* customers / businesses switch in the header */
 .mk-switch { display: inline-flex; align-self: stretch; align-items: stretch; gap: 20px; font-size: 14px; font-weight: 600; padding-left: 4px; }
 .mk-switch a { display: flex; align-items: center; color: var(--ink3); border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color var(--fast) var(--ease), border-color var(--fast) var(--ease); }
@@ -544,3 +535,7 @@ ol.mk-steps { margin: 0; padding: 0; }
 .ps-inbox-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 1.4cqw; font-size: 2.9cqw; color: var(--ink3); }
 .ps-inbox-meta i { width: 2.4cqw; height: 2.4cqw; border-radius: 50%; background: var(--ink); }
 @media (prefers-reduced-motion: reduce) { .ps-wave span { animation: none; } }
+
+/* Footer wordmark in dots */
+.pw-wrap { margin-top: 56px; pointer-events: none; user-select: none; overflow: hidden; }
+.pw { display: block; width: 100%; -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 97%); mask-image: linear-gradient(to bottom, #000 62%, transparent 97%); }
