@@ -144,6 +144,11 @@ function PageSettings({ doc, id, reserved, change, index, onRemoved }: { doc: Si
 
 // ---- sections ----
 
+/** A section's name in the list: the title the owner gave it, otherwise its type. */
+function label(b: Block, t?: BlockType): string {
+  return (b.props?.title as string) || (b.props?.headline as string) || t?.name || b.type || "Section";
+}
+
 export function SectionsPanel({ doc, page, types, selected, onSelect, change, onAdd }: {
   doc: SiteDoc; page: PageRef; types: BlockType[]; selected: string | null; onSelect: (id: string) => void; change: Change; onAdd: (type: string) => void;
 }) {
@@ -179,8 +184,8 @@ export function SectionsPanel({ doc, page, types, selected, onSelect, change, on
             >
               <span className="layer-grip" aria-hidden="true">{lockedHero(i) ? <Lock size={13} strokeWidth={1.6} /> : <GripVertical size={15} strokeWidth={1.6} />}</span>
               <button className="layer-name" onClick={() => onSelect(b.id!)} aria-pressed={selected === b.id}>
-                <span>{(b.props?.title as string) || (b.props?.headline as string) || t?.name || b.type}</span>
-                <span className="caption muted">{t?.name}</span>
+                <span>{label(b, t)}</span>
+                {label(b, t) !== t?.name && <span className="caption muted">{t?.name}</span>}
               </button>
               {b.enabled === false && <EyeOff size={14} strokeWidth={1.6} aria-label="Hidden" />}
             </li>

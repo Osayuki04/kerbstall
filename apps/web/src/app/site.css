@@ -166,11 +166,14 @@
 .s-foot strong { color: var(--s-ink); }
 .s-foot-inner { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
 .s-sticky { display: none; }
+.s-menu { display: none; position: static; }
 
 @container (max-width: 760px) {
   .s-wrap { padding: 0 20px; }
   .s-nav { padding: 0 16px; height: 60px; gap: 12px; }
   .s-links { display: none; }
+  .s-menu { display: block; }
+  .s-nav .s-btn-small + .s-menu { margin-left: 0; }
   .s-nav .s-btn-small { margin-left: auto; }
   .s-hero-inner { padding-top: 40px; padding-bottom: 40px; gap: 28px; }
   .s-hero-split .s-hero-inner { grid-template-columns: 1fr; }
@@ -218,6 +221,12 @@
 .s-h2-wrap { display: block; }
 .s-body { font-size: 18px; line-height: 1.6; color: var(--s-ink2); max-width: 60ch; white-space: pre-line; }
 .s-links a[aria-current="page"] { color: var(--s-ink); }
+.s-menu summary { list-style: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; cursor: pointer; color: var(--s-ink); }
+.s-menu summary::-webkit-details-marker { display: none; }
+.s-menu-panel { position: absolute; left: 0; right: 0; top: 100%; display: flex; flex-direction: column; padding: 8px 16px 16px; background: var(--s-bg); border-bottom: 1px solid var(--s-line); box-shadow: 0 16px 32px rgba(0, 0, 0, 0.08); }
+.s-menu-panel a { padding: 14px 4px; font-size: 18px; font-weight: 500; border-bottom: 1px solid var(--s-line); }
+.s-menu-panel a:last-child { border-bottom: 0; }
+.s-menu-panel a[aria-current="page"] { font-weight: 700; }
 
 /* The builder's canvas: sections can be selected, text can be typed over. Never on the live site. */
 .site[data-editing] .e-block { position: relative; cursor: pointer; }
@@ -230,6 +239,8 @@
 .site[data-editing] .e-text:hover { box-shadow: 0 0 0 2px color-mix(in srgb, #2F6FEB 35%, transparent); }
 .site[data-editing] .e-text:focus { box-shadow: 0 0 0 2px #2F6FEB; }
 .site[data-editing] .e-text:empty::before { content: attr(data-placeholder); opacity: 0.45; }
+/* Hints for empty text only show on the section being edited, so the canvas otherwise looks like the live site. */
+.site[data-editing] .e-block:not([data-selected]) .e-text:empty { display: none; }
 .e-empty { padding: 40px 32px; border-top: 1px solid var(--s-line); }
 .e-empty span { display: block; max-width: 1116px; margin: 0 auto; padding: 22px; border: 1px dashed color-mix(in srgb, var(--s-ink) 30%, transparent); border-radius: 12px; color: var(--s-ink2); font-size: 15px; text-align: center; }
 .e-empty-page { padding: 80px 32px; }

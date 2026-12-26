@@ -28,7 +28,7 @@ const DESKTOP_WIDTH = 1280;
 const TABS: { key: Tab; label: string }[] = [
   { key: "pages", label: "Pages" },
   { key: "sections", label: "Sections" },
-  { key: "design", label: "Design" },
+  { key: "design", label: "Style" },
   { key: "photos", label: "Photos" },
 ];
 const FALLBACK_STYLE_OPTIONS = {

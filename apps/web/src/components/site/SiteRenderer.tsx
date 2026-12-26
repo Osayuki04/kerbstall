@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
-import { BadgeCheck, Clock, Instagram, MapPin, Star } from "lucide-react";
+import { BadgeCheck, Clock, Instagram, MapPin, Menu, Star } from "lucide-react";
 import type { Schemas } from "@plug/api-client";
 import { duration, money, time } from "@/lib/format";
 
@@ -100,8 +100,13 @@ function blockLook(b: Block): { className: string; style?: CSSProperties } {
 }
 
 /** Text the owner can type over in the builder; plain text everywhere else. */
-function Txt({ ctx, b, k, value, fallback, as: Tag = "span", className, multiline = false }: {
-  ctx: Ctx; b: Block; k: string; value?: string; fallback?: string | null; as?: "span" | "h1" | "h2" | "p" | "strong"; className?: string; multiline?: boolean;
+function Txt({ ctx, b, k, value, fallback, placeholder, as: Tag = "span", className, multiline = false }: {
+  ctx: Ctx; b: Block; k: string; value?: string;
+  /** What shows when the owner has not written anything: usually the business's own details. */
+  fallback?: string | null;
+  /** A hint shown in the builder when there is nothing to show at all. */
+  placeholder?: string;
+  as?: "span" | "h1" | "h2" | "p" | "strong"; className?: string; multiline?: boolean;
 }) {
   const shown = value ?? fallback ?? "";
   if (!ctx.edit || !b.id) return shown ? <Tag className={className}>{shown}</Tag> : null;
@@ -116,7 +121,7 @@ function Txt({ ctx, b, k, value, fallback, as: Tag = "span", className, multilin
       role="textbox"
       aria-multiline={multiline || undefined}
       aria-label={`Edit ${k}`}
-      data-placeholder={fallback ?? "Type here"}
+      data-placeholder={placeholder ?? fallback ?? "Type here"}
       onKeyDown={(e) => {
         if (e.key === "Enter" && !multiline) { e.preventDefault(); e.currentTarget.blur(); }
         if (e.key === "Escape") { e.currentTarget.innerText = shown; e.currentTarget.blur(); }
@@ -203,8 +208,23 @@ export function SiteRenderer({ profile: p, doc, slug, page = null, refParam, sho
           ))}
         </nav>
         {ctx.cta && <Link href={ctx.cta.href} className="s-btn s-btn-small">{ctx.cta.label}</Link>}
+        {menuPages.length > 0 && (
+          // On a phone the links fold into a menu, so every page can still be reached. Works without JavaScript.
+          <details className="s-menu">
+            <summary aria-label="Menu"><Menu size={22} strokeWidth={1.6} aria-hidden="true" /></summary>
+            <nav aria-label="Pages" className="s-menu-panel">
+              {nav.map((n) => (
+                <a key={n.key} href={n.href} data-page={n.page} aria-current={n.current ? "page" : undefined}>{n.label}</a>
+              ))}
+            </nav>
+          </details>
+        )}
       </header>
       <main id="top">
+        {/* A page without a header section still needs one main heading, for screen readers and search engines. */}
+        {!blocks.some((b) => b.type === "hero" && b.enabled !== false) && (
+          <h1 className="sr-only">{page ? `${doc.pages?.find((x) => x.slug === page)?.title ?? page} · ${p.name}` : p.name}</h1>
+        )}
         {blocks.map((b) => {
           const view = <BlockView b={b} ctx={ctx} />;
           if (!edit) return <BlockSlot key={b.id}>{view}</BlockSlot>;
@@ -280,7 +300,7 @@ function Section({ b, ctx, fallback, intro = true, children, className }: { b: B
           <span id={`${b.id}-h`} className="s-h2-wrap"><Txt ctx={ctx} b={b} k="title" value={str(props.title)} fallback={fallback} as="h2" className="s-h2" /></span>
           {typeof intro === "string"
             ? <p className="s-intro">{intro}</p>
-            : intro && (str(props.intro) || ctx.edit) && <Txt ctx={ctx} b={b} k="intro" value={str(props.intro)} fallback={ctx.edit ? "Add a line under the title" : undefined} as="p" className="s-intro" multiline />}
+            : intro && (str(props.intro) || ctx.edit) && <Txt ctx={ctx} b={b} k="intro" value={str(props.intro)} placeholder="Add a line under the title" as="p" className="s-intro" multiline />}
         </div>
         {children}
       </div>
@@ -401,7 +421,7 @@ function BlockView({ b, ctx }: { b: Block; ctx: Ctx }) {
             <div className="s-about-copy">
               <span id={`${b.id}-h`} className="s-h2-wrap"><Txt ctx={ctx} b={b} k="title" value={str(props.title)} fallback={`About ${p.name}`} as="h2" className="s-h2" /></span>
               {ctx.edit
-                ? <Txt ctx={ctx} b={b} k="body" value={str(props.body)} fallback={p.bio ?? "Tell people your story"} as="p" className="s-body" multiline />
+                ? <Txt ctx={ctx} b={b} k="body" value={str(props.body)} fallback={p.bio} placeholder="Tell people your story" as="p" className="s-body" multiline />
                 : (str(props.body) ?? p.bio ?? "").split(/\n{2,}/).map((para, i) => <p key={i}>{para}</p>)}
             </div>
           </div>
@@ -469,9 +489,9 @@ function BlockView({ b, ctx }: { b: Block; ctx: Ctx }) {
       return (
         <section id={b.id} className={`s-section ${look.className}`} style={look.style}>
           <div className="s-wrap s-text">
-            {(str(props.title) || ctx.edit) && <Txt ctx={ctx} b={b} k="title" value={str(props.title)} fallback={ctx.edit ? "Add a title" : undefined} as="h2" className="s-h2" />}
+            {(str(props.title) || ctx.edit) && <Txt ctx={ctx} b={b} k="title" value={str(props.title)} placeholder="Add a title" as="h2" className="s-h2" />}
             {ctx.edit
-              ? <Txt ctx={ctx} b={b} k="body" value={str(props.body)} fallback="Write something here" as="p" className="s-body" multiline />
+              ? <Txt ctx={ctx} b={b} k="body" value={str(props.body)} placeholder="Write something here" as="p" className="s-body" multiline />
               : (str(props.body) ?? "").split(/\n{2,}/).map((para, i) => <p key={i}>{para}</p>)}
           </div>
         </section>
@@ -482,7 +502,7 @@ function BlockView({ b, ctx }: { b: Block; ctx: Ctx }) {
           <div className="s-wrap s-band-inner">
             <div className="stack gap-8">
               <Txt ctx={ctx} b={b} k="title" value={str(props.title)} fallback={ctx.cta ? `${ctx.cta.label} with ${p.name}` : p.name} as="h2" className="s-h2" />
-              {(str(props.body) || ctx.edit) && <Txt ctx={ctx} b={b} k="body" value={str(props.body)} fallback={ctx.edit ? "Add a line of text" : undefined} as="p" multiline />}
+              {(str(props.body) || ctx.edit) && <Txt ctx={ctx} b={b} k="body" value={str(props.body)} placeholder="Add a line of text" as="p" multiline />}
             </div>
             {ctx.cta && <Link href={ctx.cta.href} className="s-btn s-btn-light"><Txt ctx={ctx} b={b} k="buttonLabel" value={str(props.buttonLabel)} fallback={ctx.cta.label} /></Link>}
           </div>
@@ -513,7 +533,7 @@ function Hero({ b, ctx }: { b: Block; ctx: Ctx }) {
     <div className="s-hero-copy">
       <p className="s-eyebrow">{p.name}</p>
       <Txt ctx={ctx} b={b} k="headline" value={str(props.headline)} fallback={p.tagline ?? p.name} as="h1" className="s-h1" />
-      {(sub || ctx.edit) && <Txt ctx={ctx} b={b} k="subheadline" value={str(props.subheadline)} fallback={sub ?? "Add a line under the headline"} as="p" className="s-sub" multiline />}
+      {(sub || ctx.edit) && <Txt ctx={ctx} b={b} k="subheadline" value={str(props.subheadline)} fallback={sub} placeholder="Add a line under the headline" as="p" className="s-sub" multiline />}
       {meta}
       {ctx.cta && label && <Link href={ctx.cta.href} className="s-btn"><Txt ctx={ctx} b={b} k="buttonLabel" value={str(props.buttonLabel)} fallback={ctx.cta.label} /></Link>}
     </div>
