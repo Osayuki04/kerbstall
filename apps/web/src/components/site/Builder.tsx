@@ -2,18 +2,19 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowDown, ArrowUp, Copy, ExternalLink, Eye, EyeOff, Monitor, Redo2, Smartphone, Trash2, Undo2 } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, Copy, ExternalLink, Eye, EyeOff, Monitor, Plus, Redo2, Smartphone, Trash2, Undo2 } from "lucide-react";
 import { ApiError, unwrap, type Schemas } from "@plug/api-client";
 import { authSession, useAuth } from "@/lib/auth";
 import { when } from "@/lib/format";
 import { useBusiness } from "@/components/dashboard/BusinessContext";
-import { SiteRenderer, type Block, type EditApi, type Profile, type SiteDoc } from "./SiteRenderer";
+import { SiteRenderer, hasContent, type Block, type EditApi, type Profile, type SiteDoc } from "./SiteRenderer";
 import {
   History, addBlock, addMedia, blocksOf, duplicateBlock, findBlock, moveBlock, removeBlock, setProp, updateBlock, type PageRef,
 } from "@plug/api-client";
 import { DesignPanel, Inspector, PagesPanel, PhotosPanel, SectionsPanel, type Change } from "./builder/Panels";
 import { uploadSitePhoto } from "./builder/upload";
 import { TemplateGallery, TemplatesPanel, type TemplatePreview } from "./builder/Templates";
+import { Checklist, type Step } from "./builder/Checklist";
 
 type Site = Schemas["SiteServiceSiteView"] & {
   styleOptions?: Record<string, string[]>;
@@ -22,14 +23,13 @@ type Site = Schemas["SiteServiceSiteView"] & {
   reservedSlugs?: string[];
 };
 type BlockType = Schemas["SiteDocumentBlockType"];
-type Tab = "templates" | "pages" | "sections" | "design" | "photos";
+type Tab = "templates" | "sections" | "design" | "photos";
 
 const SAVE_AFTER_MS = 700;
 const DESKTOP_WIDTH = 1280;
 const TABS: { key: Tab; label: string }[] = [
   { key: "templates", label: "Templates" },
-  { key: "pages", label: "Pages" },
-  { key: "sections", label: "Sections" },
+  { key: "sections", label: "Edit" },
   { key: "design", label: "Style" },
   { key: "photos", label: "Photos" },
 ];
@@ -79,6 +79,17 @@ export function Builder({ site }: { site: Site }) {
   // A site nobody has edited yet opens on its templates.
   const [tab, setTab] = useState<Tab>(site.draftSavedAt ? "sections" : "templates");
   const [focusedTemplate, setFocusedTemplate] = useState<string | null>(null);
+  // Choosing a kind of section to add (after the selected one, or at the end), and managing pages, take over the Edit panel.
+  const [adding, setAdding] = useState(false);
+  const [managingPages, setManagingPages] = useState(false);
+  const colourKey = `ks-colour-picked:${business.id}`;
+  const hideKey = `ks-checklist-hidden:${business.id}`;
+  const [colourPicked, setColourPicked] = useState(false);
+  const [checklistHidden, setChecklistHidden] = useState(false);
+  useEffect(() => {
+    setColourPicked(localStorage.getItem(colourKey) === "1");
+    setChecklistHidden(localStorage.getItem(hideKey) === "1");
+  }, [colourKey, hideKey]);
   const [device, setDevice] = useState<"desktop" | "phone">("desktop");
   const [saveState, setSaveState] = useState<"saved" | "saving" | "error">("saved");
   const [error, setError] = useState<string | null>(null);
@@ -147,11 +158,12 @@ export function Builder({ site }: { site: Site }) {
 
   const change: Change = useCallback((next, key) => {
     if (next === docRef.current) return;
+    if (next.brandColour !== docRef.current.brandColour) { localStorage.setItem(colourKey, "1"); setColourPicked(true); }
     history.current.record(docRef.current, key);
     show(next);
     queueSave(next);
     bump((n) => n + 1);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [colourKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const step = useCallback((dir: "undo" | "redo") => {
     const h = history.current;
@@ -170,7 +182,7 @@ export function Builder({ site }: { site: Site }) {
       const mod = e.metaKey || e.ctrlKey;
       if (mod && e.key.toLowerCase() === "z") { e.preventDefault(); step(e.shiftKey ? "redo" : "undo"); }
       else if (mod && e.key.toLowerCase() === "y") { e.preventDefault(); step("redo"); }
-      else if (e.key === "Escape") setSelected(null);
+      else if (e.key === "Escape") { setAdding(false); setSelected(null); }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -266,6 +278,7 @@ export function Builder({ site }: { site: Site }) {
   const openPage = (p: PageRef) => {
     setPage(p);
     setSelected(null);
+    setAdding(false);
     frame.current?.scrollTo({ top: 0 });
   };
 
@@ -283,6 +296,13 @@ export function Builder({ site }: { site: Site }) {
   };
 
   const blocks = blocksOf(doc, page);
+  /** Opens the section picker; the new section goes after this one. */
+  const addAfter = (id: string | null) => {
+    setSelected(id);
+    setTab("sections");
+    setManagingPages(false);
+    setAdding(true);
+  };
   const removable = (b: Block) => !(page === null && b.type === "hero");
 
   const edit: EditApi = {
@@ -300,6 +320,7 @@ export function Builder({ site }: { site: Site }) {
       return (
         <div className="canvas-tools" role="toolbar" aria-label={`${t?.name ?? "Section"} tools`}>
           <span className="canvas-tools-name">{t?.name ?? b.type}</span>
+          <button className="canvas-tools-text" onClick={() => addAfter(b.id!)} data-testid="add-below"><Plus size={14} strokeWidth={2} aria-hidden="true" /> Add below</button>
           {removable(b) && (
             <>
               <button aria-label="Move up" title="Move up" disabled={i <= first} onClick={() => change(moveBlock(doc, page, i, i - 1))}><ArrowUp size={15} strokeWidth={1.8} /></button>
@@ -341,8 +362,26 @@ export function Builder({ site }: { site: Site }) {
   };
 
   const changed = site.unpublishedChanges || saveState !== "saved";
+  const hero = doc.blocks?.[0];
+  const steps: Step[] = [
+    { key: "template", title: "Choose a template", hint: "A whole site made for your kind of business",
+      done: !!site.publishedAt || !!site.templates?.some((t) => t.key === doc.template && t.group === "template"), go: () => setTab("templates") },
+    { key: "colour", title: "Pick your brand colour", hint: "Used on buttons and highlights",
+      done: colourPicked || (doc.brandColour ?? "#0B0B0B").toUpperCase() !== "#0B0B0B", go: () => setTab("templates") },
+    { key: "header", title: "Write your header", hint: "The first words people read",
+      done: !!(hero?.props?.headline as string | undefined)?.trim(), go: () => { openPage(null); if (hero?.id) select(hero.id, true); } },
+    { key: "photos", title: "Add your own photos", hint: "Your work sells it",
+      done: (doc.media?.length ?? 0) > 0, go: () => setTab("photos") },
+    { key: "publish", title: "Publish", hint: "Put it live for everyone",
+      done: !!site.publishedAt, go: () => publish.mutate() },
+  ];
+  const showChecklist = !checklistHidden && steps.some((x) => !x.done);
   const palette = Object.entries((site.palette ?? {}) as Record<string, string>);
   const selectedBlock = sel?.block;
+  /** One section drawn on its own, for the pictures of designs and of sections to add. */
+  const renderOne = (b: Block) => !hasContent(b, preview) ? null : (
+    <SiteRenderer profile={preview} doc={{ ...doc, blocks: [{ ...b, enabled: true }], pages: [] }} slug={business.slug!} preview bare showPoweredBy={false} />
+  );
   const liveUrl = pageSlug ? `${site.url}/${pageSlug}` : site.url;
 
   return (
@@ -386,12 +425,19 @@ export function Builder({ site }: { site: Site }) {
               palette={palette} brandColour={doc.brandColour} onColour={(hex, key) => change({ ...doc, brandColour: hex }, key)} pro={!!site.pro}
               familyName={site.familyName ?? "Small business"} />
           )}
-          {tab === "pages" && (
-            <PagesPanel doc={doc} current={page} onOpen={(p) => { openPage(p); setTab("sections"); }} change={change} reserved={reserved}
-              pageLimit={site.pageLimit ?? 2} pro={!!site.pro} businessType={business.type} />
-          )}
           {tab === "sections" && (
-            selectedBlock ? (
+            adding ? (
+              <SectionsPanel doc={doc} page={page} types={types} selected={selected} onSelect={(id) => select(id, true)} change={change}
+                picking onPicking={setAdding} renderBlock={renderOne}
+                onAdd={(type) => { const r = addBlock(doc, page, type, selected); change(r.doc); setAdding(false); select(r.id, true); }} />
+            ) : managingPages ? (
+              <div className="stack gap-12">
+                <button className="link-btn small row gap-4" onClick={() => setManagingPages(false)}><ArrowLeft size={14} strokeWidth={1.6} aria-hidden="true" /> Back to editing</button>
+                <h2 className="label-strong">Pages</h2>
+                <PagesPanel doc={doc} current={page} onOpen={(p) => { openPage(p); setManagingPages(false); }} change={change} reserved={reserved}
+                  pageLimit={site.pageLimit ?? 2} pro={!!site.pro} businessType={business.type} />
+              </div>
+            ) : selectedBlock ? (
               <Inspector
                 key={selectedBlock.id}
                 doc={doc}
@@ -402,22 +448,31 @@ export function Builder({ site }: { site: Site }) {
                 onBack={() => setSelected(null)}
                 onDuplicate={typeOf(selectedBlock.type)?.repeatable ? () => { const r = duplicateBlock(doc, selectedBlock.id!); if (r) { change(r.doc); select(r.id, true); } } : undefined}
                 onRemove={() => { change(removeBlock(doc, selectedBlock.id!)); setSelected(null); }}
+                onAddBelow={() => addAfter(selectedBlock.id!)}
                 removable={removable(selectedBlock)}
                 styleOptions={blockStyleOptions}
                 onUpload={onUpload}
                 typeNames={Object.fromEntries(types.map((t) => [t.type!, t.name!]))}
-                renderBlock={(b) => (
-                  <SiteRenderer profile={preview} doc={{ ...doc, blocks: [{ ...b, enabled: true }], pages: [] }} slug={business.slug!} preview bare showPoweredBy={false} />
-                )}
+                renderBlock={renderOne}
               />
             ) : (
-              <div className="stack gap-12">
-                <div className="row" style={{ justifyContent: "space-between" }}>
-                  <h2 className="label-strong">{pageTitle}</h2>
-                  <button className="link-btn small" onClick={() => setTab("pages")}>Change page</button>
+              <div className="stack gap-20">
+                {showChecklist && (
+                  <Checklist steps={steps} onHide={() => { localStorage.setItem(hideKey, "1"); setChecklistHidden(true); }} />
+                )}
+                <div className="field">
+                  <label htmlFor="edit-page" className="label-like">Page</label>
+                  <div className="row gap-8">
+                    <select id="edit-page" className="select" value={page ?? ""} onChange={(e) => openPage(e.target.value || null)} data-testid="edit-page">
+                      <option value="">Home</option>
+                      {doc.pages?.map((p) => <option key={p.id} value={p.id!}>{p.title}</option>)}
+                    </select>
+                    <button className="btn btn-secondary btn-small" onClick={() => setManagingPages(true)} data-testid="manage-pages">Add or edit pages</button>
+                  </div>
                 </div>
                 <SectionsPanel doc={doc} page={page} types={types} selected={selected} onSelect={(id) => select(id, true)} change={change}
-                  onAdd={(type) => { const r = addBlock(doc, page, type, selected); change(r.doc); select(r.id, true); }} />
+                  picking={false} onPicking={(on) => on && addAfter(blocks.at(-1)?.id ?? null)} renderBlock={renderOne}
+                  onAdd={() => undefined} />
               </div>
             )
           )}
@@ -440,14 +495,9 @@ export function Builder({ site }: { site: Site }) {
         ) : (
         <div className="builder-preview">
           <div className="preview-bar">
-            <div className="row gap-8">
-              <label className="sr-only" htmlFor="canvas-page">Page</label>
-              <select id="canvas-page" className="select select-small" value={page ?? ""} onChange={(e) => openPage(e.target.value || null)}>
-                <option value="">Home</option>
-                {doc.pages?.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
-              </select>
-              <span className="caption muted">Click a section to edit it. Click text to type.</span>
-            </div>
+            <p className="small muted">
+              <strong style={{ color: "var(--ink)" }}>{pageTitle}</strong> · Click a section to change it, or click any words to type over them.
+            </p>
             <div className="segmented" role="group" aria-label="Preview size">
               <button className={device === "desktop" ? "on" : ""} aria-pressed={device === "desktop"} onClick={() => setDevice("desktop")}><Monitor size={15} strokeWidth={1.6} aria-hidden="true" /> Computer</button>
               <button className={device === "phone" ? "on" : ""} aria-pressed={device === "phone"} onClick={() => setDevice("phone")}><Smartphone size={15} strokeWidth={1.6} aria-hidden="true" /> Phone</button>
@@ -457,6 +507,11 @@ export function Builder({ site }: { site: Site }) {
             {/* A computer preview is drawn at full desktop width and scaled to fit, so it looks as it will on a laptop. */}
             <div style={device === "desktop" && frameWidth ? ({ width: DESKTOP_WIDTH, zoom: frameWidth / DESKTOP_WIDTH, "--canvas-zoom": frameWidth / DESKTOP_WIDTH } as React.CSSProperties) : undefined}>
               <SiteRenderer profile={preview} doc={doc} page={pageSlug} slug={business.slug!} preview showPoweredBy={site.showPoweredBy} edit={edit} />
+            </div>
+            <div className="canvas-add">
+              <button className="btn btn-secondary" onClick={() => addAfter(blocks.at(-1)?.id ?? null)} data-testid="canvas-add">
+                <Plus size={16} strokeWidth={1.6} aria-hidden="true" /> Add a section to {pageTitle === "Home" ? "this page" : pageTitle}
+              </button>
             </div>
           </div>
         </div>

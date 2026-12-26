@@ -430,3 +430,39 @@ a.list-row:hover, button.list-row:hover { opacity: 0.72; }
 .btn-style-pill { border-radius: 999px; padding: 0 16px; }
 .btn-style-underline { background: transparent; color: var(--ink); border-radius: 0; padding: 0 2px; height: 24px; box-shadow: inset 0 -2px 0 var(--ink); }
 @media (max-width: 1100px) { .tpl-gallery, .tpl-focus-frame { height: auto; max-height: none; } }
+
+/* Builder: the "get your site ready" list, adding sections from the page, and the section picker. */
+.checklist { display: flex; flex-direction: column; gap: 10px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+.checklist-bar { height: 2px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.checklist-bar > span { display: block; height: 100%; background: var(--ink); transition: width var(--base) var(--ease); }
+.checklist-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.checklist-step { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 8px 4px; border: 0; border-radius: 8px; background: none; text-align: left; font: inherit; color: var(--ink); cursor: pointer; transition: background var(--fast) var(--ease); }
+.checklist-step:hover { background: var(--surface); }
+.checklist-mark { display: grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--line-strong); color: var(--white); }
+.checklist-step.done .checklist-mark { background: var(--ink); border-color: var(--ink); }
+.checklist-step.next .checklist-mark { border-color: var(--ink); }
+.checklist-step.done .checklist-title { color: var(--ink3); }
+.checklist-step.next .checklist-title { font-weight: 600; }
+.checklist-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.checklist-title { font-size: 14px; font-weight: 500; }
+.checklist > .link-btn { align-self: flex-start; }
+
+.canvas-tools .canvas-tools-text { width: auto; display: inline-flex; gap: 4px; padding: 0 9px 0 7px; font-size: 12px; font-weight: 600; margin-right: 2px; background: rgba(255, 255, 255, 0.16); }
+.canvas-add { display: flex; justify-content: center; padding: 28px 16px 36px; border-top: 1px dashed var(--line-strong); background: var(--surface); }
+
+.add-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.add-card { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 6px 6px 10px; border: 1px solid var(--line-strong); border-radius: var(--radius-md); background: var(--white); color: var(--ink); transition: border-color var(--fast) var(--ease); }
+.add-card:hover, .add-card:focus-within { border-color: var(--ink); }
+.add-card .scaled { border-radius: 6px; background: var(--surface); border: 1px solid var(--line); }
+.add-card-blank { display: grid; place-items: center; aspect-ratio: 1280 / 620; border-radius: 6px; background: var(--surface); border: 1px dashed var(--line-strong); font-size: 11px; color: var(--ink3); text-align: center; padding: 0 8px; }
+.add-card-text { display: flex; flex-direction: column; gap: 2px; padding: 0 4px; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.add-card-text::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.add-card-text:focus-visible { outline: none; }
+.add-card:has(.add-card-text:focus-visible) { box-shadow: 0 0 0 2px var(--ink); }
+.add-card-text strong { font-size: 13px; font-weight: 600; }
+
+.more > summary { display: flex; align-items: center; justify-content: space-between; min-height: 44px; font-size: 13px; font-weight: 600; cursor: pointer; list-style: none; border-top: 1px solid var(--line); }
+.more > summary::-webkit-details-marker { display: none; }
+.more > summary::after { content: "+"; font-size: 18px; font-weight: 400; color: var(--ink2); }
+.more[open] > summary::after { content: "\2212"; }
+.more[open] > summary { margin-bottom: 8px; }

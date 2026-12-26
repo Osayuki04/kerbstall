@@ -150,13 +150,15 @@ function label(b: Block, t?: BlockType): string {
   return (b.props?.title as string) || (b.props?.headline as string) || t?.name || b.type || "Section";
 }
 
-export function SectionsPanel({ doc, page, types, selected, onSelect, change, onAdd }: {
+export function SectionsPanel({ doc, page, types, selected, onSelect, change, onAdd, picking, onPicking, renderBlock }: {
   doc: SiteDoc; page: PageRef; types: BlockType[]; selected: string | null; onSelect: (id: string) => void; change: Change; onAdd: (type: string) => void;
+  /** Showing the kinds of section to add, in place of the list. */
+  picking: boolean; onPicking: (on: boolean) => void;
+  renderBlock?: (b: Block) => ReactNode;
 }) {
   const blocks = blocksOf(doc, page);
   const [drag, setDrag] = useState<number | null>(null);
   const [over, setOver] = useState<number | null>(null);
-  const [picking, setPicking] = useState(false);
   const typeOf = (t?: string) => types.find((x) => x.type === t);
   const lockedHero = (i: number) => page === null && i === 0 && blocks[0]?.type === "hero";
   const drop = (e: DragEvent, to: number) => {
@@ -166,9 +168,17 @@ export function SectionsPanel({ doc, page, types, selected, onSelect, change, on
     setOver(null);
   };
   const addable = types.filter((t) => !(page === null && t.type === "hero") && canAdd(doc, page, t.type!, !!t.repeatable));
+  if (picking) {
+    const after = selected ? blocks.find((b) => b.id === selected) : undefined;
+    return <SectionPicker types={addable} renderBlock={renderBlock} after={after ? label(after, typeOf(after.type)) : undefined}
+      onPick={onAdd} onClose={() => onPicking(false)} />;
+  }
   return (
     <div className="stack gap-12">
-      <p className="caption muted">Drag to reorder. Click a section here or on the page to edit it.</p>
+      <div className="stack gap-2">
+        <h2 className="label-strong">Sections</h2>
+        <p className="caption muted">Top to bottom, as on the page. Drag to reorder; click one to change it.</p>
+      </div>
       <ol className="layers" aria-label="Sections on this page">
         {blocks.map((b, i) => {
           const t = typeOf(b.type);
@@ -193,36 +203,55 @@ export function SectionsPanel({ doc, page, types, selected, onSelect, change, on
           );
         })}
       </ol>
-      {picking ? (
-        <SectionPicker types={addable} onPick={(t) => { setPicking(false); onAdd(t); }} onClose={() => setPicking(false)} />
-      ) : (
-        <button className="btn btn-secondary btn-small" onClick={() => setPicking(true)} data-testid="add-section"><Plus size={15} strokeWidth={1.6} aria-hidden="true" /> Add a section</button>
-      )}
+      <button className="btn btn-secondary btn-small" onClick={() => onPicking(true)} data-testid="add-section"><Plus size={15} strokeWidth={1.6} aria-hidden="true" /> Add a section</button>
     </div>
   );
 }
 
-function SectionPicker({ types, onPick, onClose }: { types: BlockType[]; onPick: (type: string) => void; onClose: () => void }) {
+/** Made-up words so sections that start empty still show what they look like. Never saved. */
+const EXAMPLE: Record<string, Record<string, unknown>> = {
+  text: { title: "A few words from us", body: "Say what makes you different, what to expect on the day, or anything people always ask about." },
+  links: { items: [{ label: "Instagram", url: "https://instagram.com" }, { label: "TikTok", url: "https://tiktok.com" }, { label: "WhatsApp", url: "https://wa.me" }] },
+  faq: { items: [{ q: "Do I need to pay a deposit?", a: "Yes, a small deposit holds your slot." }, { q: "Can I bring a friend?", a: "Of course." }] },
+  pricing: { items: [{ name: "Starter", price: "£20", note: "The basics" }, { name: "Full", price: "£45", note: "Everything" }, { name: "Deluxe", price: "£60", note: "Plus extras" }] },
+  countdown: { title: "Opening soon", until: new Date(Date.now() + 9 * 864e5).toISOString().slice(0, 10) },
+};
+
+/** The kinds of section to add, each drawn with the business's own details so the owner sees what they get. */
+function SectionPicker({ types, onPick, onClose, renderBlock, after }: {
+  types: BlockType[]; onPick: (type: string) => void; onClose: () => void; renderBlock?: (b: Block) => ReactNode; after?: string;
+}) {
   return (
-    <div className="stack gap-8 preset-list" role="dialog" aria-label="Add a section">
-      <div className="row" style={{ justifyContent: "space-between" }}>
-        <strong className="small">Add a section</strong>
-        <button className="icon-btn" aria-label="Close" onClick={onClose}><X size={16} strokeWidth={1.6} /></button>
+    <div className="stack gap-12" role="region" aria-label="Add a section">
+      <button className="link-btn small row gap-4" onClick={onClose}><ArrowLeft size={14} strokeWidth={1.6} aria-hidden="true" /> Back</button>
+      <div className="stack gap-2">
+        <h2 className="label-strong">Add a section</h2>
+        <p className="caption muted">{after ? `It goes after “${after}”.` : "It goes at the end of the page."} You can change the words and design after.</p>
       </div>
-      {types.length ? types.map((t) => (
-        <button key={t.type} className="preset" onClick={() => onPick(t.type!)} data-testid={`add-${t.type}`}>
-          <strong>{t.name}</strong>
-          <span className="caption muted">{t.description}</span>
-        </button>
-      )) : <p className="caption muted">This page has every section it can take.</p>}
+      {types.length ? (
+        <div className="add-grid">
+          {types.map((t) => {
+            const art = renderBlock?.({ id: `pick-${t.type}`, type: t.type, enabled: true, props: EXAMPLE[t.type!] ?? {} });
+            return (
+              <div key={t.type} className="add-card">
+                {art ? <Scaled height={620}>{art}</Scaled> : <div className="add-card-blank" aria-hidden="true"><span>Fills in from your details</span></div>}
+                <button className="add-card-text" onClick={() => onPick(t.type!)} data-testid={`add-${t.type}`}>
+                  <strong>{t.name}</strong>
+                  <span className="caption muted">{t.description}</span>
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      ) : <p className="caption muted">This page has every section it can take.</p>}
     </div>
   );
 }
 
 // ---- the selected section ----
 
-export function Inspector({ doc, block, type, photos, change, onBack, onDuplicate, onRemove, removable, styleOptions, onUpload, renderBlock, typeNames }: {
-  doc: SiteDoc; block: Block; type?: BlockType; photos: string[]; change: Change; onBack: () => void; onDuplicate?: () => void; onRemove?: () => void;
+export function Inspector({ doc, block, type, photos, change, onBack, onDuplicate, onRemove, onAddBelow, removable, styleOptions, onUpload, renderBlock, typeNames }: {
+  doc: SiteDoc; block: Block; type?: BlockType; photos: string[]; change: Change; onBack: () => void; onDuplicate?: () => void; onRemove?: () => void; onAddBelow?: () => void;
   removable: boolean; styleOptions: Record<string, string[]>; onUpload: (files: File[]) => Promise<string[]>;
   /** Draws one section on its own, for the pictures of each design. */
   renderBlock?: (b: Block) => ReactNode;
@@ -258,8 +287,9 @@ export function Inspector({ doc, block, type, photos, change, onBack, onDuplicat
         {!type?.fields?.length && <p className="small muted">This section fills itself from your details.</p>}
       </section>
 
-      <section className="stack gap-14" aria-label="Style">
-        <h3 className="overline">Style</h3>
+      <details className="more" open={bg !== "default" || !!st.spacing || !!st.align || undefined}>
+        <summary>Background and spacing</summary>
+        <div className="stack gap-14">
         <Segmented label="Background" options={styleOptions.background ?? []} value={bg} names={{ default: "None", image: "Photo" }}
           onChange={(v) => change(setBlockStyle(doc, id, "background", v))} />
         {bg === "image" && (
@@ -268,7 +298,8 @@ export function Inspector({ doc, block, type, photos, change, onBack, onDuplicat
         )}
         <Segmented label="Space around" options={styleOptions.spacing ?? []} value={(st.spacing as string) ?? "normal"} onChange={(v) => change(setBlockStyle(doc, id, "spacing", v))} />
         <Segmented label="Text" options={styleOptions.align ?? []} value={(st.align as string) ?? "left"} names={{ left: "Left", center: "Centre" }} onChange={(v) => change(setBlockStyle(doc, id, "align", v))} />
-      </section>
+        </div>
+      </details>
 
       <div className="row gap-8" style={{ flexWrap: "wrap" }}>
         {block.type !== "hero" && (
@@ -276,6 +307,7 @@ export function Inspector({ doc, block, type, photos, change, onBack, onDuplicat
             {block.enabled === false ? <><Eye size={14} strokeWidth={1.6} aria-hidden="true" /> Show</> : <><EyeOff size={14} strokeWidth={1.6} aria-hidden="true" /> Hide</>}
           </button>
         )}
+        {onAddBelow && <button className="btn btn-ghost btn-small" onClick={onAddBelow}><Plus size={14} strokeWidth={1.6} aria-hidden="true" /> Add below</button>}
         {onDuplicate && <button className="btn btn-ghost btn-small" onClick={onDuplicate}><Copy size={14} strokeWidth={1.6} aria-hidden="true" /> Duplicate</button>}
         {removable && onRemove && <button className="btn btn-ghost btn-small danger" onClick={onRemove}><Trash2 size={14} strokeWidth={1.6} aria-hidden="true" /> Delete</button>}
       </div>
