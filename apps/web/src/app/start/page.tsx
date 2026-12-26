@@ -201,7 +201,7 @@ export default function Start() {
           <div className="hx-head">
             <div className="stack gap-12">
               <h2 id="pricing-title" className="hx-h2">Pricing that grows with your business.</h2>
-              <p className="hx-sub">Start free. Move to Pro when you want your own domain, a team or more than one location. Pay monthly, every three months or once a year.</p>
+              <p className="hx-sub">Start free. Upgrade when you grow.</p>
             </div>
           </div>
           <PricingPlans />
