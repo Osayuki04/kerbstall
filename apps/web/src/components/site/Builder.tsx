@@ -1,47 +1,91 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowDown, ArrowUp, ChevronDown, Eye, EyeOff, ExternalLink, Monitor, Plus, Smartphone, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Copy, ExternalLink, Eye, EyeOff, Monitor, Redo2, Smartphone, Trash2, Undo2 } from "lucide-react";
 import { ApiError, unwrap, type Schemas } from "@plug/api-client";
 import { authSession, useAuth } from "@/lib/auth";
 import { when } from "@/lib/format";
 import { useBusiness } from "@/components/dashboard/BusinessContext";
-import { SiteRenderer, type Block, type Profile, type SiteDoc } from "./SiteRenderer";
+import { SiteRenderer, type Block, type EditApi, type Profile, type SiteDoc } from "./SiteRenderer";
+import {
+  History, addBlock, addMedia, blocksOf, duplicateBlock, findBlock, moveBlock, removeBlock, setProp, updateBlock, type PageRef,
+} from "./builder/doc";
+import { DesignPanel, Inspector, PagesPanel, PhotosPanel, SectionsPanel, type Change } from "./builder/Panels";
+import { uploadSitePhoto } from "./builder/upload";
 
-type Site = Schemas["SiteServiceSiteView"];
+type Site = Schemas["SiteServiceSiteView"] & {
+  styleOptions?: Record<string, string[]>;
+  blockStyleOptions?: Record<string, string[]>;
+  pageLimit?: number;
+  reservedSlugs?: string[];
+};
 type BlockType = Schemas["SiteDocumentBlockType"];
-type Field = Schemas["SiteDocumentField"];
+type Tab = "pages" | "sections" | "design" | "photos";
 
 const SAVE_AFTER_MS = 700;
 const DESKTOP_WIDTH = 1280;
+const TABS: { key: Tab; label: string }[] = [
+  { key: "pages", label: "Pages" },
+  { key: "sections", label: "Sections" },
+  { key: "design", label: "Design" },
+  { key: "photos", label: "Photos" },
+];
+const FALLBACK_STYLE_OPTIONS = {
+  font: ["clean", "editorial", "classic", "bold", "friendly", "modern"],
+  palette: ["light", "cream", "stone", "dark", "night"],
+  corners: ["square", "soft", "round"],
+  buttons: ["solid", "outline"],
+};
+const FALLBACK_BLOCK_STYLE = { background: ["default", "muted", "brand", "dark", "image"], spacing: ["compact", "normal", "roomy"], align: ["left", "center"] };
+
+/** Where an empty section's content comes from, so the owner knows how to fill it. */
+const EMPTY_NOTES: Record<string, string> = {
+  services: "Your services and prices show here. Add them under Services.",
+  drops: "This week's menu shows here while a drop is taking orders.",
+  shop: "Your products show here. Add them under Products.",
+  gallery: "Your photos show here. Add photos to your business details.",
+  reviews: "Reviews from your clients show here once you have some.",
+  about: "Your story shows here. Click to write it, or add a bio to your business.",
+  team: "The people who work with you show here. Add them under Team.",
+  location: "Your area and opening hours show here.",
+  faq: "Add questions and answers in the panel.",
+  text: "Click to add a title and some text.",
+};
 
 /**
- * The site builder: templates, a colour, sections to add, reorder, hide and edit, and a live preview drawn by the
- * same renderer as the public site. Edits save to a draft as you type; Publish puts the draft live.
+ * The site builder: pages with their own sections, a canvas you click to select a section and type over its text,
+ * a design panel for the look of the whole site, and a photo library. Edits save to a draft as you go and can be
+ * undone; Publish puts the draft live.
  */
 export function Builder({ site }: { site: Site }) {
   const { api } = useAuth();
   const { business } = useBusiness();
   const qc = useQueryClient();
   const params = { path: { businessId: business.id! } };
-  const [doc, setDoc] = useState<SiteDoc>(() => site.draft as SiteDoc);
-  const [open, setOpen] = useState<string | null>(null);
+  const [doc, setDocState] = useState<SiteDoc>(() => site.draft as SiteDoc);
+  const docRef = useRef(doc);
+  const history = useRef(new History<SiteDoc>());
+  const [, bump] = useState(0);
+  const [page, setPage] = useState<PageRef>(null);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [tab, setTab] = useState<Tab>("sections");
   const [device, setDevice] = useState<"desktop" | "phone">("desktop");
   const [saveState, setSaveState] = useState<"saved" | "saving" | "error">("saved");
   const [error, setError] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pending = useRef<SiteDoc | null>(null);
   const frame = useRef<HTMLDivElement | null>(null);
   const [frameWidth, setFrameWidth] = useState(0);
+
   useEffect(() => {
     const el = frame.current;
     if (!el) return;
     // Whole pixels only, so a scrollbar appearing cannot start a resize loop.
-    const ro = new ResizeObserver(([e]) => setFrameWidth((w) => (Math.abs(w - e.contentRect.width) < 2 ? w : Math.floor(e.contentRect.width))));
+    const ro = new ResizeObserver(([e]) => setFrameWidth((w) => (Math.abs(w - e!.contentRect.width) < 2 ? w : Math.floor(e!.contentRect.width))));
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const pending = useRef<SiteDoc | null>(null);
 
   const profile = useQuery({
     queryKey: ["profile-preview", business.slug],
@@ -54,7 +98,7 @@ export function Builder({ site }: { site: Site }) {
     qc.setQueryData(["site", business.id], data);
     setError(null);
   };
-  const fail = (e: unknown) => setError(e instanceof ApiError ? e.message : "That did not work. Try again.");
+  const fail = (e: unknown) => setError(e instanceof ApiError || e instanceof Error ? e.message : "That did not work. Try again.");
 
   const saveDraft = useMutation({
     mutationFn: (d: SiteDoc) => unwrap(api.PUT("/v1/business/{businessId}/site/draft", { params, body: d as Schemas["SiteDocumentDoc"] })),
@@ -74,12 +118,54 @@ export function Builder({ site }: { site: Site }) {
   // Save what is waiting before the page goes away.
   useEffect(() => () => { if (pending.current) void flush(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const change = (next: SiteDoc) => {
-    setDoc(next);
+  const show = (next: SiteDoc) => {
+    docRef.current = next;
+    setDocState(next);
+  };
+  const queueSave = (next: SiteDoc) => {
     pending.current = next;
     setSaveState("saving");
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => void flush(), SAVE_AFTER_MS);
+  };
+
+  const change: Change = useCallback((next, key) => {
+    if (next === docRef.current) return;
+    history.current.record(docRef.current, key);
+    show(next);
+    queueSave(next);
+    bump((n) => n + 1);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const step = useCallback((dir: "undo" | "redo") => {
+    const h = history.current;
+    const next = dir === "undo" ? h.undo(docRef.current) : h.redo(docRef.current);
+    if (!next) return;
+    show(next);
+    queueSave(next);
+    bump((n) => n + 1);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Undo and redo from the keyboard, except while typing in a field, which has its own undo.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+      const mod = e.metaKey || e.ctrlKey;
+      if (mod && e.key.toLowerCase() === "z") { e.preventDefault(); step(e.shiftKey ? "redo" : "undo"); }
+      else if (mod && e.key.toLowerCase() === "y") { e.preventDefault(); step("redo"); }
+      else if (e.key === "Escape") setSelected(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [step]);
+
+  const replaceFromServer = (data: Site) => {
+    done(data);
+    if (timer.current) clearTimeout(timer.current);
+    pending.current = null;
+    show(data.draft as SiteDoc);
+    setSaveState("saved");
   };
 
   const template = useMutation({
@@ -87,7 +173,13 @@ export function Builder({ site }: { site: Site }) {
       await flush();
       return unwrap(api.POST("/v1/business/{businessId}/site/template", { params, body }));
     },
-    onSuccess: (data) => { done(data); setDoc(data.draft as SiteDoc); setSaveState("saved"); },
+    onSuccess: (data) => {
+      history.current.record(docRef.current);
+      replaceFromServer(data);
+      if (page && !(data.draft as SiteDoc).pages?.some((p) => p.id === page)) setPage(null);
+      setSelected(null);
+      bump((n) => n + 1);
+    },
     onError: fail,
   });
 
@@ -112,46 +204,136 @@ export function Builder({ site }: { site: Site }) {
   const discard = useMutation({
     mutationFn: () => unwrap(api.POST("/v1/business/{businessId}/site/discard", { params })),
     onSuccess: (data) => {
-      if (timer.current) clearTimeout(timer.current);
-      pending.current = null;
-      done(data);
-      setDoc(data.draft as SiteDoc);
-      setSaveState("saved");
+      replaceFromServer(data);
+      history.current.clear();
+      setPage(null);
+      setSelected(null);
+      bump((n) => n + 1);
     },
     onError: fail,
   });
 
-  const blocks = doc.blocks ?? [];
   const types = (site.blockTypes ?? []) as BlockType[];
   const typeOf = (t?: string) => types.find((x) => x.type === t);
-  const setBlocks = (next: Block[]) => change({ ...doc, blocks: next });
-  const setBlock = (i: number, b: Block) => setBlocks(blocks.map((x, j) => (j === i ? b : x)));
-  const move = (i: number, by: number) => {
-    const j = i + by;
-    if (j < 1 || j >= blocks.length) return;
-    const next = [...blocks];
-    [next[i], next[j]] = [next[j], next[i]];
-    setBlocks(next);
+  const styleOptions = site.styleOptions ?? FALLBACK_STYLE_OPTIONS;
+  const blockStyleOptions = site.blockStyleOptions ?? FALLBACK_BLOCK_STYLE;
+  const reserved = site.reservedSlugs ?? ["book", "drops", "shop"];
+  const pageSlug = page === null ? null : doc.pages?.find((p) => p.id === page)?.slug ?? null;
+  const pageTitle = page === null ? "Home" : doc.pages?.find((p) => p.id === page)?.title ?? "Page";
+  const businessPhotos = useMemo(
+    () => [preview.coverUrl, ...(preview.photos ?? [])].filter((x, i, a): x is string => !!x && a.indexOf(x) === i),
+    [preview.coverUrl, preview.photos],
+  );
+  const photos = useMemo(() => [...(doc.media ?? []), ...businessPhotos].filter((x, i, a) => a.indexOf(x) === i), [doc.media, businessPhotos]);
+
+  // A selected section that is no longer on this page (after undo, or a page switch) is let go.
+  const sel = selected ? findBlock(doc, selected) : null;
+  useEffect(() => {
+    if (selected && (!sel || sel.page !== page)) setSelected(null);
+  }, [selected, sel, page]);
+
+  const select = (id: string | null, scroll = false) => {
+    setSelected(id);
+    if (id) setTab("sections");
+    if (id && scroll) requestAnimationFrame(() => frame.current?.querySelector(`[data-block="${CSS.escape(id)}"]`)?.scrollIntoView({ block: "center", behavior: "smooth" }));
   };
-  const addable = types.filter((t) => t.type !== "hero" && (t.repeatable || !blocks.some((b) => b.type === t.type)));
-  const add = (type: string) => {
-    const id = blocks.some((b) => b.id === type) ? `${type}-${Math.random().toString(36).slice(2, 6)}` : type;
-    setBlocks([...blocks, { id, type, enabled: true, props: {} }]);
-    setOpen(id);
+
+  const openPage = (p: PageRef) => {
+    setPage(p);
+    setSelected(null);
+    frame.current?.scrollTo({ top: 0 });
+  };
+
+  const onUpload = async (files: File[]): Promise<string[]> => {
+    const urls: string[] = [];
+    for (const f of files.slice(0, 12)) {
+      try {
+        urls.push(await uploadSitePhoto(api, f));
+      } catch (e) {
+        fail(e);
+      }
+    }
+    if (urls.length) change(addMedia(docRef.current, urls));
+    return urls;
+  };
+
+  const blocks = blocksOf(doc, page);
+  const removable = (b: Block) => !(page === null && b.type === "hero");
+
+  const edit: EditApi = {
+    selected,
+    setText: (blockId, key, value) => {
+      const at = findBlock(docRef.current, blockId);
+      const max = typeOf(at?.block.type)?.fields?.find((f) => f.key === key)?.max;
+      change(setProp(docRef.current, blockId, key, max ? value.slice(0, max) : value));
+    },
+    emptyNote: (b) => EMPTY_NOTES[b.type ?? ""] ?? "Nothing to show here yet.",
+    toolbar: (b) => {
+      const i = blocks.findIndex((x) => x.id === b.id);
+      const first = page === null ? 1 : 0;
+      const t = typeOf(b.type);
+      return (
+        <div className="canvas-tools" role="toolbar" aria-label={`${t?.name ?? "Section"} tools`}>
+          <span className="canvas-tools-name">{t?.name ?? b.type}</span>
+          {removable(b) && (
+            <>
+              <button aria-label="Move up" title="Move up" disabled={i <= first} onClick={() => change(moveBlock(doc, page, i, i - 1))}><ArrowUp size={15} strokeWidth={1.8} /></button>
+              <button aria-label="Move down" title="Move down" disabled={i >= blocks.length - 1} onClick={() => change(moveBlock(doc, page, i, i + 1))}><ArrowDown size={15} strokeWidth={1.8} /></button>
+            </>
+          )}
+          {t?.repeatable && (
+            <button aria-label="Duplicate" title="Duplicate" onClick={() => { const r = duplicateBlock(doc, b.id!); if (r) { change(r.doc); select(r.id, true); } }}><Copy size={15} strokeWidth={1.8} /></button>
+          )}
+          {b.type !== "hero" && (
+            <button aria-label={b.enabled === false ? "Show" : "Hide"} title={b.enabled === false ? "Show on the site" : "Hide from the site"}
+              onClick={() => change(updateBlock(doc, b.id!, (x) => ({ ...x, enabled: x.enabled === false })))}>
+              {b.enabled === false ? <EyeOff size={15} strokeWidth={1.8} /> : <Eye size={15} strokeWidth={1.8} />}
+            </button>
+          )}
+          {removable(b) && (
+            <button aria-label="Delete" title="Delete" onClick={() => { change(removeBlock(doc, b.id!)); setSelected(null); }}><Trash2 size={15} strokeWidth={1.8} /></button>
+          )}
+        </div>
+      );
+    },
+  };
+
+  /** Clicks on the canvas select sections and switch pages; links and buttons on the site never navigate away. */
+  const onCanvasClick = (e: MouseEvent<HTMLDivElement>) => {
+    const target = e.target as HTMLElement;
+    if (target.closest(".e-tools")) return;
+    const link = target.closest("a");
+    if (link) {
+      e.preventDefault();
+      const toPage = link.getAttribute("data-page");
+      if (toPage !== null && !target.closest(".e-text")) {
+        openPage(toPage === "" ? null : doc.pages?.find((p) => p.slug === toPage)?.id ?? null);
+        return;
+      }
+    }
+    const block = target.closest<HTMLElement>("[data-block]");
+    if (block?.dataset.block) select(block.dataset.block);
   };
 
   const changed = site.unpublishedChanges || saveState !== "saved";
   const palette = Object.entries((site.palette ?? {}) as Record<string, string>);
-  const photos = useMemo(() => [preview.coverUrl, ...(preview.photos ?? [])].filter((x, i, a): x is string => !!x && a.indexOf(x) === i), [preview.coverUrl, preview.photos]);
+  const selectedBlock = sel?.block;
+  const liveUrl = pageSlug ? `${site.url}/${pageSlug}` : site.url;
 
   return (
     <div className="builder">
       <div className="builder-bar">
-        <div className="stack gap-2">
-          <span className="small muted" role="status" aria-live="polite">
-            {saveState === "saving" ? "Saving…" : saveState === "error" ? "Not saved" : changed ? "Draft saved. Not live yet." : site.publishedAt ? `Live. Published ${when(site.publishedAt)}` : "Live"}
-          </span>
-          <a className="small row gap-4" href={site.url} target="_blank" rel="noreferrer">{site.shortUrl} <ExternalLink size={13} strokeWidth={1.6} aria-hidden="true" /></a>
+        <div className="row gap-16">
+          <div className="row gap-2" role="group" aria-label="Undo">
+            <button className="icon-btn" aria-label="Undo" title="Undo (Ctrl+Z)" disabled={!history.current.canUndo} onClick={() => step("undo")}><Undo2 size={17} strokeWidth={1.6} /></button>
+            <button className="icon-btn" aria-label="Redo" title="Redo (Ctrl+Shift+Z)" disabled={!history.current.canRedo} onClick={() => step("redo")}><Redo2 size={17} strokeWidth={1.6} /></button>
+          </div>
+          <div className="stack gap-2">
+            <span className="small muted" role="status" aria-live="polite">
+              {saveState === "saving" ? "Saving…" : saveState === "error" ? "Not saved" : changed ? "Draft saved. Not live yet." : site.publishedAt ? `Live. Published ${when(site.publishedAt)}` : "Live"}
+            </span>
+            <a className="small row gap-4" href={liveUrl} target="_blank" rel="noreferrer">{site.shortUrl}{pageSlug ? `/${pageSlug}` : ""} <ExternalLink size={13} strokeWidth={1.6} aria-hidden="true" /></a>
+          </div>
         </div>
         <div className="row gap-8">
           {site.unpublishedChanges && (
@@ -164,190 +346,77 @@ export function Builder({ site }: { site: Site }) {
           </button>
         </div>
       </div>
-      {error && <p className="field-error" role="alert">{error}</p>}
+      {error && <p className="field-error" role="alert">{error} <button className="link-btn small" onClick={() => setError(null)}>Dismiss</button></p>}
 
       <div className="builder-grid">
         <aside className="builder-side" aria-label="Edit your site">
-          <section className="stack gap-12">
-            <h2 className="label-strong">Template</h2>
-            <div className="tpl-grid">
-              {site.templates?.map((t) => (
-                <button key={t.key} className="tpl" aria-pressed={doc.template === t.key} onClick={() => doc.template !== t.key && template.mutate({ template: t.key!, reset: false })} disabled={template.isPending}>
-                  <span className={`tpl-swatch tpl-${t.key}`} aria-hidden="true"><span /></span>
-                  <strong>{t.name}</strong>
-                  <span className="caption muted">{t.description}</span>
-                </button>
-              ))}
-            </div>
-            <button className="link-btn small" onClick={() => window.confirm("Start again from this template? Your sections and their text are replaced.") && template.mutate({ template: doc.template ?? "studio", reset: true })}>
-              Start again from this template
-            </button>
-          </section>
+          <div className="segmented seg-fill builder-tabs" role="tablist" aria-label="Builder">
+            {TABS.map((t) => (
+              <button key={t.key} role="tab" aria-selected={tab === t.key} className={tab === t.key ? "on" : ""} onClick={() => setTab(t.key)}>{t.label}</button>
+            ))}
+          </div>
 
-          <section className="stack gap-12">
-            <h2 className="label-strong">Colour</h2>
-            <div className="row gap-8" style={{ flexWrap: "wrap" }}>
-              {palette.map(([name, hex]) => (
-                <button key={name} className="swatch" style={{ background: hex }} aria-label={name} title={name} aria-pressed={doc.brandColour?.toUpperCase() === hex.toUpperCase()} onClick={() => change({ ...doc, brandColour: hex })} />
-              ))}
-              {site.pro ? (
-                <label className="swatch swatch-custom" title="Any colour">
-                  <span className="sr-only">Any colour</span>
-                  <input type="color" value={doc.brandColour ?? "#0B0B0B"} onChange={(e) => change({ ...doc, brandColour: e.target.value.toUpperCase() })} />
-                </label>
-              ) : (
-                <span className="caption muted">Any colour with Pro</span>
-              )}
-            </div>
-          </section>
-
-          <section className="stack gap-8">
-            <h2 className="label-strong">Sections</h2>
-            <ol className="blocks">
-              {blocks.map((b, i) => {
-                const t = typeOf(b.type);
-                const isOpen = open === b.id;
-                return (
-                  <li key={b.id} className={`block ${b.enabled === false ? "off" : ""}`}>
-                    <div className="block-head">
-                      <button className="block-name" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : b.id!)}>
-                        <ChevronDown size={16} strokeWidth={1.6} aria-hidden="true" style={{ transform: isOpen ? "rotate(180deg)" : undefined }} />
-                        <span>{(b.props?.title as string) || t?.name || b.type}</span>
-                      </button>
-                      {i > 0 && (
-                        <div className="row gap-2">
-                          <button className="icon-btn" aria-label={`Move ${t?.name} up`} onClick={() => move(i, -1)} disabled={i === 1}><ArrowUp size={15} strokeWidth={1.6} /></button>
-                          <button className="icon-btn" aria-label={`Move ${t?.name} down`} onClick={() => move(i, 1)} disabled={i === blocks.length - 1}><ArrowDown size={15} strokeWidth={1.6} /></button>
-                          <button className="icon-btn" aria-label={b.enabled === false ? `Show ${t?.name}` : `Hide ${t?.name}`} aria-pressed={b.enabled === false} onClick={() => setBlock(i, { ...b, enabled: b.enabled === false })}>
-                            {b.enabled === false ? <EyeOff size={15} strokeWidth={1.6} /> : <Eye size={15} strokeWidth={1.6} />}
-                          </button>
-                          {t?.repeatable || !["services", "drops", "shop"].includes(b.type ?? "") ? (
-                            <button className="icon-btn" aria-label={`Remove ${t?.name}`} onClick={() => setBlocks(blocks.filter((_, j) => j !== i))}><Trash2 size={15} strokeWidth={1.6} /></button>
-                          ) : null}
-                        </div>
-                      )}
-                    </div>
-                    {isOpen && t && (
-                      <div className="block-body">
-                        {t.description && <p className="caption muted">{t.description}</p>}
-                        {t.fields?.map((f) => (
-                          <FieldEditor key={f.key} field={f} block={b} photos={photos} onChange={(props) => setBlock(i, { ...b, props })} />
-                        ))}
-                        {!t.fields?.length && <p className="small muted">Nothing to set. This section fills itself from your details.</p>}
-                      </div>
-                    )}
-                  </li>
-                );
-              })}
-            </ol>
-            {addable.length > 0 && (
-              <label className="add-block">
-                <Plus size={16} strokeWidth={1.6} aria-hidden="true" />
-                <select className="select" value="" onChange={(e) => e.target.value && add(e.target.value)} aria-label="Add a section">
-                  <option value="">Add a section</option>
-                  {addable.map((t) => <option key={t.type} value={t.type}>{t.name}</option>)}
-                </select>
-              </label>
-            )}
-          </section>
+          {tab === "pages" && (
+            <PagesPanel doc={doc} current={page} onOpen={(p) => { openPage(p); setTab("sections"); }} change={change} reserved={reserved}
+              pageLimit={site.pageLimit ?? 2} pro={!!site.pro} businessType={business.type} />
+          )}
+          {tab === "sections" && (
+            selectedBlock ? (
+              <Inspector
+                key={selectedBlock.id}
+                doc={doc}
+                block={selectedBlock}
+                type={typeOf(selectedBlock.type)}
+                photos={photos}
+                change={change}
+                onBack={() => setSelected(null)}
+                onDuplicate={typeOf(selectedBlock.type)?.repeatable ? () => { const r = duplicateBlock(doc, selectedBlock.id!); if (r) { change(r.doc); select(r.id, true); } } : undefined}
+                onRemove={() => { change(removeBlock(doc, selectedBlock.id!)); setSelected(null); }}
+                removable={removable(selectedBlock)}
+                styleOptions={blockStyleOptions}
+                onUpload={onUpload}
+              />
+            ) : (
+              <div className="stack gap-12">
+                <div className="row" style={{ justifyContent: "space-between" }}>
+                  <h2 className="label-strong">{pageTitle}</h2>
+                  <button className="link-btn small" onClick={() => setTab("pages")}>Change page</button>
+                </div>
+                <SectionsPanel doc={doc} page={page} types={types} selected={selected} onSelect={(id) => select(id, true)} change={change}
+                  onAdd={(type) => { const r = addBlock(doc, page, type, selected); change(r.doc); select(r.id, true); }} />
+              </div>
+            )
+          )}
+          {tab === "design" && (
+            <DesignPanel doc={doc} change={change} templates={site.templates ?? []} onTemplate={(key, reset) => template.mutate({ template: key, reset })}
+              templateBusy={template.isPending} palette={palette} pro={!!site.pro} styleOptions={styleOptions} />
+          )}
+          {tab === "photos" && <PhotosPanel doc={doc} change={change} businessPhotos={businessPhotos} onUpload={onUpload} />}
         </aside>
 
         <div className="builder-preview">
           <div className="preview-bar">
-            <span className="caption muted">Preview</span>
+            <div className="row gap-8">
+              <label className="sr-only" htmlFor="canvas-page">Page</label>
+              <select id="canvas-page" className="select select-small" value={page ?? ""} onChange={(e) => openPage(e.target.value || null)}>
+                <option value="">Home</option>
+                {doc.pages?.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
+              </select>
+              <span className="caption muted">Click a section to edit it. Click text to type.</span>
+            </div>
             <div className="segmented" role="group" aria-label="Preview size">
               <button className={device === "desktop" ? "on" : ""} aria-pressed={device === "desktop"} onClick={() => setDevice("desktop")}><Monitor size={15} strokeWidth={1.6} aria-hidden="true" /> Computer</button>
               <button className={device === "phone" ? "on" : ""} aria-pressed={device === "phone"} onClick={() => setDevice("phone")}><Smartphone size={15} strokeWidth={1.6} aria-hidden="true" /> Phone</button>
             </div>
           </div>
-          <div ref={frame} className={`preview-frame ${device}`} onClickCapture={(e) => { if ((e.target as HTMLElement).closest("a")) e.preventDefault(); }}>
+          <div ref={frame} className={`preview-frame ${device}`} onClickCapture={onCanvasClick} data-testid="canvas">
             {/* A computer preview is drawn at full desktop width and scaled to fit, so it looks as it will on a laptop. */}
-            <div style={device === "desktop" && frameWidth ? { width: DESKTOP_WIDTH, zoom: frameWidth / DESKTOP_WIDTH } : undefined}>
-              <SiteRenderer profile={preview} doc={doc} slug={business.slug!} preview showPoweredBy={site.showPoweredBy} />
+            <div style={device === "desktop" && frameWidth ? ({ width: DESKTOP_WIDTH, zoom: frameWidth / DESKTOP_WIDTH, "--canvas-zoom": frameWidth / DESKTOP_WIDTH } as React.CSSProperties) : undefined}>
+              <SiteRenderer profile={preview} doc={doc} page={pageSlug} slug={business.slug!} preview showPoweredBy={site.showPoweredBy} edit={edit} />
             </div>
           </div>
         </div>
       </div>
     </div>
   );
-}
-
-function FieldEditor({ field: f, block, photos, onChange }: { field: Field; block: Block; photos: string[]; onChange: (props: Record<string, unknown>) => void }) {
-  const props = block.props ?? {};
-  const id = `${block.id}-${f.key}`;
-  const set = (v: unknown) => {
-    const next = { ...props };
-    if (v === undefined || v === "") delete next[f.key!];
-    else next[f.key!] = v;
-    onChange(next);
-  };
-  const value = props[f.key!];
-  switch (f.kind) {
-    case "text":
-      return (
-        <div className="field">
-          <label htmlFor={id}>{f.label}</label>
-          <input id={id} className="input" maxLength={f.max} value={(value as string) ?? ""} placeholder="Uses your details" onChange={(e) => set(e.target.value)} />
-        </div>
-      );
-    case "longtext":
-      return (
-        <div className="field">
-          <label htmlFor={id}>{f.label}</label>
-          <textarea id={id} className="input textarea" maxLength={f.max} rows={4} value={(value as string) ?? ""} placeholder="Uses your details" onChange={(e) => set(e.target.value)} />
-        </div>
-      );
-    case "choice":
-      return (
-        <div className="field">
-          <span className="label-like">{f.label}</span>
-          <div className="segmented" role="group" aria-label={f.label}>
-            {f.options?.map((o) => (
-              <button key={o} className={(value ?? f.options?.[0]) === o ? "on" : ""} aria-pressed={(value ?? f.options?.[0]) === o} onClick={() => set(o)}>
-                {o[0].toUpperCase() + o.slice(1)}
-              </button>
-            ))}
-          </div>
-        </div>
-      );
-    case "image":
-      return (
-        <div className="field">
-          <span className="label-like">{f.label}</span>
-          {photos.length ? (
-            <div className="pick-photos">
-              <button className={!value ? "on" : ""} aria-pressed={!value} onClick={() => set(undefined)}>Auto</button>
-              {photos.slice(0, 11).map((src) => (
-                <button key={src} className={value === src ? "on" : ""} aria-pressed={value === src} aria-label="Use this photo" onClick={() => set(src)}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={src} alt="" />
-                </button>
-              ))}
-            </div>
-          ) : (
-            <p className="caption muted">Add photos in the Kerbstall app under Details to choose one here.</p>
-          )}
-        </div>
-      );
-    case "faq": {
-      const items = (Array.isArray(value) ? value : []) as { q?: string; a?: string }[];
-      const put = (next: { q?: string; a?: string }[]) => set(next.length ? next : undefined);
-      return (
-        <div className="stack gap-12">
-          {items.map((it, k) => (
-            <div key={k} className="stack gap-6 faq-edit">
-              <input className="input" aria-label={`Question ${k + 1}`} placeholder="Question" maxLength={160} value={it.q ?? ""} onChange={(e) => put(items.map((x, j) => (j === k ? { ...x, q: e.target.value } : x)))} />
-              <textarea className="input textarea" aria-label={`Answer ${k + 1}`} placeholder="Answer" maxLength={1000} rows={3} value={it.a ?? ""} onChange={(e) => put(items.map((x, j) => (j === k ? { ...x, a: e.target.value } : x)))} />
-              <button className="link-btn small" onClick={() => put(items.filter((_, j) => j !== k))}>Remove question</button>
-            </div>
-          ))}
-          {items.length < (f.max ?? 12) && (
-            <button className="btn btn-secondary btn-small" onClick={() => put([...items, { q: "", a: "" }])}><Plus size={15} strokeWidth={1.6} aria-hidden="true" /> Add a question</button>
-          )}
-        </div>
-      );
-    }
-    default:
-      return null;
-  }
 }

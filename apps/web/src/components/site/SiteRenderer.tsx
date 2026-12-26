@@ -5,13 +5,46 @@ import type { Schemas } from "@plug/api-client";
 import { duration, money, time } from "@/lib/format";
 
 /**
- * Draws a business's site from its document: the live site at /{slug} and the builder's preview use the same code,
- * so what the owner sees while editing is what goes live. No hooks, so it renders on the server and in the browser.
+ * Draws a business's site from its document: the live site at /{slug}, its pages at /{slug}/{page} and the builder's
+ * canvas use the same code, so what the owner sees while editing is what goes live. No hooks, so it renders on the
+ * server and in the browser. With `edit`, text can be typed over in place and each section can be selected.
  */
 
 export type Profile = Schemas["ProfileServiceProfile"];
-export type Block = { id?: string; type?: string; enabled?: boolean; props?: Record<string, unknown> };
-export type SiteDoc = { template?: string; brandColour?: string; blocks?: Block[] };
+export type Block = { id?: string; type?: string; enabled?: boolean; props?: Record<string, unknown>; style?: Record<string, unknown> | null };
+export type SitePage = { id?: string; slug?: string; title?: string; inNav?: boolean; blocks?: Block[] };
+export type SiteStyle = { font?: string; palette?: string; corners?: string; buttons?: string };
+export type SiteDoc = { template?: string; brandColour?: string; blocks?: Block[]; pages?: SitePage[]; style?: SiteStyle | null; media?: string[] };
+
+/** What the builder hands the renderer: which section is selected, and how a typed-over text is saved. */
+export type EditApi = {
+  selected: string | null;
+  /** Saves text typed over a field. An empty string goes back to the business's own details. */
+  setText: (blockId: string, key: string, value: string) => void;
+  /** Tools drawn on the selected section. */
+  toolbar: (b: Block) => ReactNode;
+  /** Shown in place of a section that has nothing to show yet, so it can still be selected. */
+  emptyNote: (b: Block) => string;
+};
+
+/** Each template's look when a document has no style of its own. Matches SiteDocument.TEMPLATES in the API. */
+export const TEMPLATE_STYLE: Record<string, Required<SiteStyle>> = {
+  studio: { font: "clean", palette: "light", corners: "soft", buttons: "solid" },
+  editorial: { font: "editorial", palette: "cream", corners: "square", buttons: "solid" },
+  evening: { font: "clean", palette: "dark", corners: "soft", buttons: "solid" },
+  market: { font: "bold", palette: "light", corners: "round", buttons: "solid" },
+};
+
+export function styleOf(doc: SiteDoc): Required<SiteStyle> {
+  const base = TEMPLATE_STYLE[doc.template ?? "studio"] ?? TEMPLATE_STYLE.studio!;
+  return { ...base, ...Object.fromEntries(Object.entries(doc.style ?? {}).filter(([, v]) => !!v)) } as Required<SiteStyle>;
+}
+
+/** The blocks of a page: the home page when slug is empty. Null when there is no such page. */
+export function pageBlocks(doc: SiteDoc, page?: string | null): Block[] | null {
+  if (!page) return doc.blocks ?? [];
+  return doc.pages?.find((x) => x.slug === page)?.blocks ?? null;
+}
 
 type Ctx = {
   p: Profile;
@@ -19,6 +52,7 @@ type Ctx = {
   ref?: string;
   cta: { href: string; label: string } | null;
   tz: string;
+  edit?: EditApi;
 };
 
 export function withRef(path: string, ref?: string) {
@@ -28,21 +62,80 @@ export function withRef(path: string, ref?: string) {
 
 const str = (v: unknown) => (typeof v === "string" && v.trim() ? v : undefined);
 
-/** Readable text on a brand colour: white on dark colours, ink on light ones. */
-function onColour(hex: string) {
+function luminance(hex: string) {
   const n = parseInt(hex.slice(1), 16);
   const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => {
     const s = c / 255;
     return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
   });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.4 ? "#0B0B0B" : "#FFFFFF";
+  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
 }
 
+/** Readable text on a brand colour: white on dark colours, ink on light ones. */
+function onColour(hex: string) {
+  return luminance(hex) > 0.4 ? "#0B0B0B" : "#FFFFFF";
+}
+
+const DARK_PALETTES = new Set(["dark", "night"]);
+
 function siteStyle(doc: SiteDoc): CSSProperties {
-  let brand = doc.brandColour && /^#[0-9a-fA-F]{6}$/.test(doc.brandColour) ? doc.brandColour.toUpperCase() : "#0B0B0B";
-  // Black buttons disappear on the dark template; they turn white there.
-  if (doc.template === "evening" && brand === "#0B0B0B") brand = "#FFFFFF";
-  return { "--brand": brand, "--on-brand": onColour(brand) } as CSSProperties;
+  const raw = doc.brandColour && /^#[0-9a-fA-F]{6}$/.test(doc.brandColour) ? doc.brandColour.toUpperCase() : "#0B0B0B";
+  // A very dark brand colour disappears on a dark background; buttons turn white there, on the whole site or a section.
+  const onDark = luminance(raw) < 0.06 ? "#FFFFFF" : raw;
+  const brand = DARK_PALETTES.has(styleOf(doc).palette) ? onDark : raw;
+  return { "--brand": brand, "--on-brand": onColour(brand), "--brand-on-dark": onDark, "--on-brand-dark": onColour(onDark) } as CSSProperties;
+}
+
+/** Classes and variables for a section's own style: background, spacing and alignment. */
+function blockLook(b: Block): { className: string; style?: CSSProperties } {
+  const st = b.style ?? {};
+  const bg = str(st.background);
+  const img = bg === "image" ? str(st.backgroundImage) : undefined;
+  const cls = [
+    bg && bg !== "default" && (bg !== "image" || img) ? `bs-bg-${bg}` : "",
+    str(st.spacing) && st.spacing !== "normal" ? `bs-sp-${st.spacing}` : "",
+    st.align === "center" ? "bs-al-center" : "",
+  ].filter(Boolean).join(" ");
+  return { className: cls, style: img ? ({ "--bs-img": `url("${img.replace(/["\\]/g, "")}")` } as CSSProperties) : undefined };
+}
+
+/** Text the owner can type over in the builder; plain text everywhere else. */
+function Txt({ ctx, b, k, value, fallback, as: Tag = "span", className, multiline = false }: {
+  ctx: Ctx; b: Block; k: string; value?: string; fallback?: string | null; as?: "span" | "h1" | "h2" | "p" | "strong"; className?: string; multiline?: boolean;
+}) {
+  const shown = value ?? fallback ?? "";
+  if (!ctx.edit || !b.id) return shown ? <Tag className={className}>{shown}</Tag> : null;
+  const edit = ctx.edit;
+  return (
+    <Tag
+      key={shown}
+      className={`${className ?? ""} e-text`}
+      contentEditable
+      suppressContentEditableWarning
+      spellCheck
+      role="textbox"
+      aria-multiline={multiline || undefined}
+      aria-label={`Edit ${k}`}
+      data-placeholder={fallback ?? "Type here"}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" && !multiline) { e.preventDefault(); e.currentTarget.blur(); }
+        if (e.key === "Escape") { e.currentTarget.innerText = shown; e.currentTarget.blur(); }
+      }}
+      onPaste={(e) => {
+        // Plain text only, so pasted styling cannot sneak in.
+        e.preventDefault();
+        document.execCommand("insertText", false, e.clipboardData.getData("text/plain"));
+      }}
+      onBlur={(e) => {
+        const next = e.currentTarget.innerText.replace(/\u00a0/g, " ").trim();
+        if (next === shown.trim()) return;
+        // Typing the automatic text back in, or clearing the field, means "use my details".
+        edit.setText(b.id!, k, next === (fallback ?? "").trim() ? "" : next);
+      }}
+    >
+      {shown}
+    </Tag>
+  );
 }
 
 /** The main action for this business: book, order this week's menu, or shop. */
@@ -61,38 +154,75 @@ export function mainAction(p: Profile, slug: string, ref?: string) {
 
 const NAV: Record<string, string> = { services: "Services", drops: "Menu", shop: "Shop", gallery: "Gallery", reviews: "Reviews", about: "About", location: "Find us", faq: "Questions" };
 
-export function SiteRenderer({ profile: p, doc, slug, refParam, showPoweredBy, preview = false }: {
+export function SiteRenderer({ profile: p, doc, slug, page = null, refParam, showPoweredBy, preview = false, edit }: {
   profile: Profile;
   doc: SiteDoc;
   slug: string;
+  /** Which page to draw: empty for the home page, otherwise a page's address. */
+  page?: string | null;
   refParam?: string;
   showPoweredBy?: boolean;
   preview?: boolean;
+  edit?: EditApi;
 }) {
-  const ctx: Ctx = { p, slug, ref: refParam, cta: mainAction(p, slug, refParam), tz: "Europe/London" };
-  const blocks = (doc.blocks ?? []).filter((b) => b.enabled !== false);
-  const nav = blocks.filter((b) => b.type && NAV[b.type] && hasContent(b, p)).slice(0, 4);
+  const ctx: Ctx = { p, slug, ref: refParam, cta: mainAction(p, slug, refParam), tz: "Europe/London", edit };
+  const look = styleOf(doc);
+  const blocks = (pageBlocks(doc, page) ?? []).filter((b) => edit || b.enabled !== false);
+  const menuPages = (doc.pages ?? []).filter((x) => x.inNav && x.slug);
+  // With pages, the menu goes between pages; without, it jumps to sections on the one page.
+  const nav: { key: string; href: string; label: string; page?: string; current?: boolean }[] = menuPages.length
+    ? [
+        { key: "home", href: withRef(`/${slug}`, refParam), label: "Home", page: "", current: !page },
+        ...menuPages.map((x) => ({ key: x.id ?? x.slug!, href: withRef(`/${slug}/${x.slug}`, refParam), label: x.title ?? x.slug!, page: x.slug!, current: page === x.slug })),
+      ].slice(0, 6)
+    : blocks.filter((b) => b.enabled !== false && b.type && NAV[b.type] && hasContent(b, p)).slice(0, 4)
+        .map((b) => ({ key: b.id!, href: `#${b.id}`, label: str(b.props?.title) ?? NAV[b.type!]! }));
   return (
-    <div className="site" data-template={doc.template ?? "studio"} data-preview={preview || undefined} style={siteStyle(doc)}>
+    <div
+      className="site"
+      data-template={doc.template ?? "studio"}
+      data-font={look.font}
+      data-palette={look.palette}
+      data-corners={look.corners}
+      data-buttons={look.buttons}
+      data-preview={preview || undefined}
+      data-editing={edit ? true : undefined}
+      style={siteStyle(doc)}
+    >
       <header className="s-nav">
-        <a href={`#top`} className="s-brand">
+        <a href={menuPages.length ? withRef(`/${slug}`, refParam) : "#top"} className="s-brand" data-page={menuPages.length ? "" : undefined}>
           {p.logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={p.logoUrl} alt="" />
           ) : null}
           <span>{p.name}</span>
         </a>
-        <nav aria-label="Sections" className="s-links">
-          {nav.map((b) => (
-            <a key={b.id} href={`#${b.id}`}>{str(b.props?.title) ?? NAV[b.type!]}</a>
+        <nav aria-label={menuPages.length ? "Pages" : "Sections"} className="s-links">
+          {nav.map((n) => (
+            <a key={n.key} href={n.href} data-page={n.page} aria-current={n.current ? "page" : undefined}>{n.label}</a>
           ))}
         </nav>
         {ctx.cta && <Link href={ctx.cta.href} className="s-btn s-btn-small">{ctx.cta.label}</Link>}
       </header>
       <main id="top">
-        {blocks.map((b) => (
-          <BlockView key={b.id} b={b} ctx={ctx} />
-        ))}
+        {blocks.map((b) => {
+          const view = <BlockView b={b} ctx={ctx} />;
+          if (!edit) return <BlockSlot key={b.id}>{view}</BlockSlot>;
+          const empty = !hasContent(b, p);
+          return (
+            <div
+              key={b.id}
+              className="e-block"
+              data-block={b.id}
+              data-selected={edit.selected === b.id || undefined}
+              data-hidden={b.enabled === false || undefined}
+            >
+              {empty ? <div className="e-empty"><span>{edit.emptyNote(b)}</span></div> : view}
+              {edit.selected === b.id && <div className="e-tools">{edit.toolbar(b)}</div>}
+            </div>
+          );
+        })}
+        {edit && !blocks.length && <div className="e-empty e-empty-page"><span>This page is empty. Add a section from the panel.</span></div>}
       </main>
       <footer className="s-foot">
         <div className="s-wrap s-foot-inner">
@@ -106,7 +236,7 @@ export function SiteRenderer({ profile: p, doc, slug, refParam, showPoweredBy, p
                 <Instagram size={16} strokeWidth={1.6} aria-hidden="true" /> {p.instagram.startsWith("@") ? p.instagram : `@${p.instagram}`}
               </a>
             )}
-            {showPoweredBy !== false && <a href="https://kerbstall.com" target="_blank" rel="noreferrer">Powered by plug</a>}
+            {showPoweredBy !== false && <a href="https://kerbstall.com" target="_blank" rel="noreferrer">Powered by Kerbstall</a>}
           </div>
         </div>
       </footer>
@@ -117,6 +247,10 @@ export function SiteRenderer({ profile: p, doc, slug, refParam, showPoweredBy, p
       )}
     </div>
   );
+}
+
+function BlockSlot({ children }: { children: ReactNode }) {
+  return <>{children}</>;
 }
 
 /** Whether a block has anything to show for this business, so empty sections stay off the live site. */
@@ -136,13 +270,17 @@ export function hasContent(b: Block, p: Profile) {
   }
 }
 
-function Section({ b, title, intro, children, className }: { b: Block; title: string; intro?: string; children: ReactNode; className?: string }) {
+function Section({ b, ctx, fallback, intro = true, children, className }: { b: Block; ctx: Ctx; fallback: string; intro?: boolean | string; children: ReactNode; className?: string }) {
+  const look = blockLook(b);
+  const props = b.props ?? {};
   return (
-    <section id={b.id} className={`s-section ${className ?? ""}`} aria-labelledby={`${b.id}-h`}>
+    <section id={b.id} className={`s-section ${className ?? ""} ${look.className}`} style={look.style} aria-labelledby={`${b.id}-h`}>
       <div className="s-wrap">
         <div className="s-head">
-          <h2 id={`${b.id}-h`} className="s-h2">{title}</h2>
-          {intro && <p className="s-intro">{intro}</p>}
+          <span id={`${b.id}-h`} className="s-h2-wrap"><Txt ctx={ctx} b={b} k="title" value={str(props.title)} fallback={fallback} as="h2" className="s-h2" /></span>
+          {typeof intro === "string"
+            ? <p className="s-intro">{intro}</p>
+            : intro && (str(props.intro) || ctx.edit) && <Txt ctx={ctx} b={b} k="intro" value={str(props.intro)} fallback={ctx.edit ? "Add a line under the title" : undefined} as="p" className="s-intro" multiline />}
         </div>
         {children}
       </div>
@@ -153,15 +291,14 @@ function Section({ b, title, intro, children, className }: { b: Block; title: st
 function BlockView({ b, ctx }: { b: Block; ctx: Ctx }) {
   if (!hasContent(b, ctx.p)) return null;
   const props = b.props ?? {};
-  const title = (fallback: string) => str(props.title) ?? fallback;
-  const intro = str(props.intro);
+  const look = blockLook(b);
   const { p, slug, ref } = ctx;
   switch (b.type) {
     case "hero":
       return <Hero b={b} ctx={ctx} />;
     case "services":
       return (
-        <Section b={b} title={title("Services")} intro={intro}>
+        <Section b={b} ctx={ctx} fallback="Services">
           <div className="s-services">
             {(p.services ?? []).map((g) => (
               <div key={g.name} className="s-group">
@@ -187,7 +324,7 @@ function BlockView({ b, ctx }: { b: Block; ctx: Ctx }) {
       );
     case "drops":
       return (
-        <Section b={b} title={title("This week's menu")} intro={intro}>
+        <Section b={b} ctx={ctx} fallback="This week's menu">
           <div className="s-cards">
             {p.drops?.filter((d) => d.takingOrders).map((d) => (
               <Link key={d.id} href={withRef(`/${slug}/drops/${d.id}`, ref)} className="s-card">
@@ -206,7 +343,7 @@ function BlockView({ b, ctx }: { b: Block; ctx: Ctx }) {
       );
     case "shop":
       return (
-        <Section b={b} title={title("Shop")} intro={intro}>
+        <Section b={b} ctx={ctx} fallback="Shop">
           <div className="s-cards s-cards-4">
             {p.products!.slice(0, 8).map((it) => (
               <Link key={it.id} href={withRef(`/${slug}/shop/${it.id}`, ref)} className="s-card">
@@ -224,7 +361,7 @@ function BlockView({ b, ctx }: { b: Block; ctx: Ctx }) {
       );
     case "gallery":
       return (
-        <Section b={b} title={title("Gallery")}>
+        <Section b={b} ctx={ctx} fallback="Gallery" intro={false}>
           <div className={props.layout === "strip" ? "s-strip" : "s-gallery"}>
             {p.photos!.slice(0, 9).map((src, i) => (
               // eslint-disable-next-line @next/next/no-img-element
@@ -235,7 +372,7 @@ function BlockView({ b, ctx }: { b: Block; ctx: Ctx }) {
       );
     case "reviews":
       return (
-        <Section b={b} title={title("Reviews")} intro={p.ratingCount ? `${p.rating?.toFixed(1)} from ${p.ratingCount} ${p.ratingCount === 1 ? "review" : "reviews"}` : undefined}>
+        <Section b={b} ctx={ctx} fallback="Reviews" intro={p.ratingCount ? `${p.rating?.toFixed(1)} from ${p.ratingCount} ${p.ratingCount === 1 ? "review" : "reviews"}` : false}>
           <div className="s-reviews">
             {p.reviews!.reviews!.slice(0, 6).map((r) => (
               <figure key={r.id} className="s-review">
@@ -255,15 +392,17 @@ function BlockView({ b, ctx }: { b: Block; ctx: Ctx }) {
     case "about": {
       const img = str(props.imageUrl) ?? p.photos?.[1] ?? p.coverUrl;
       return (
-        <section id={b.id} className="s-section" aria-labelledby={`${b.id}-h`}>
+        <section id={b.id} className={`s-section ${look.className}`} style={look.style} aria-labelledby={`${b.id}-h`}>
           <div className={`s-wrap s-about ${img ? "" : "s-about-text"}`}>
             {img && (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={img} alt="" loading="lazy" />
             )}
             <div className="s-about-copy">
-              <h2 id={`${b.id}-h`} className="s-h2">{title(`About ${p.name}`)}</h2>
-              {(str(props.body) ?? p.bio ?? "").split(/\n{2,}/).map((para, i) => <p key={i}>{para}</p>)}
+              <span id={`${b.id}-h`} className="s-h2-wrap"><Txt ctx={ctx} b={b} k="title" value={str(props.title)} fallback={`About ${p.name}`} as="h2" className="s-h2" /></span>
+              {ctx.edit
+                ? <Txt ctx={ctx} b={b} k="body" value={str(props.body)} fallback={p.bio ?? "Tell people your story"} as="p" className="s-body" multiline />
+                : (str(props.body) ?? p.bio ?? "").split(/\n{2,}/).map((para, i) => <p key={i}>{para}</p>)}
             </div>
           </div>
         </section>
@@ -271,7 +410,7 @@ function BlockView({ b, ctx }: { b: Block; ctx: Ctx }) {
     }
     case "team":
       return (
-        <Section b={b} title={title("Team")} intro={intro}>
+        <Section b={b} ctx={ctx} fallback="Team">
           <ul className="s-team">
             {p.team!.map((name) => (
               <li key={name}>
@@ -284,7 +423,7 @@ function BlockView({ b, ctx }: { b: Block; ctx: Ctx }) {
       );
     case "location":
       return (
-        <Section b={b} title={title("Find us")} intro={intro}>
+        <Section b={b} ctx={ctx} fallback="Find us">
           <div className="s-location">
             <div className="stack gap-8">
               {p.place && (
@@ -315,7 +454,7 @@ function BlockView({ b, ctx }: { b: Block; ctx: Ctx }) {
       );
     case "faq":
       return (
-        <Section b={b} title={title("Questions")}>
+        <Section b={b} ctx={ctx} fallback="Questions" intro={false}>
           <div className="s-faq">
             {(props.items as { q?: string; a?: string }[]).map((it, i) => (
               <details key={i}>
@@ -328,22 +467,24 @@ function BlockView({ b, ctx }: { b: Block; ctx: Ctx }) {
       );
     case "text":
       return (
-        <section id={b.id} className="s-section">
+        <section id={b.id} className={`s-section ${look.className}`} style={look.style}>
           <div className="s-wrap s-text">
-            {str(props.title) && <h2 className="s-h2">{str(props.title)}</h2>}
-            {(str(props.body) ?? "").split(/\n{2,}/).map((para, i) => <p key={i}>{para}</p>)}
+            {(str(props.title) || ctx.edit) && <Txt ctx={ctx} b={b} k="title" value={str(props.title)} fallback={ctx.edit ? "Add a title" : undefined} as="h2" className="s-h2" />}
+            {ctx.edit
+              ? <Txt ctx={ctx} b={b} k="body" value={str(props.body)} fallback="Write something here" as="p" className="s-body" multiline />
+              : (str(props.body) ?? "").split(/\n{2,}/).map((para, i) => <p key={i}>{para}</p>)}
           </div>
         </section>
       );
     case "cta":
       return (
-        <section id={b.id} className="s-band">
+        <section id={b.id} className={`s-band ${look.className}`} style={look.style}>
           <div className="s-wrap s-band-inner">
             <div className="stack gap-8">
-              <h2 className="s-h2">{str(props.title) ?? (ctx.cta ? `${ctx.cta.label} with ${p.name}` : p.name)}</h2>
-              {str(props.body) && <p>{str(props.body)}</p>}
+              <Txt ctx={ctx} b={b} k="title" value={str(props.title)} fallback={ctx.cta ? `${ctx.cta.label} with ${p.name}` : p.name} as="h2" className="s-h2" />
+              {(str(props.body) || ctx.edit) && <Txt ctx={ctx} b={b} k="body" value={str(props.body)} fallback={ctx.edit ? "Add a line of text" : undefined} as="p" multiline />}
             </div>
-            {ctx.cta && <Link href={ctx.cta.href} className="s-btn s-btn-light">{str(props.buttonLabel) ?? ctx.cta.label}</Link>}
+            {ctx.cta && <Link href={ctx.cta.href} className="s-btn s-btn-light"><Txt ctx={ctx} b={b} k="buttonLabel" value={str(props.buttonLabel)} fallback={ctx.cta.label} /></Link>}
           </div>
         </section>
       );
@@ -357,7 +498,6 @@ function Hero({ b, ctx }: { b: Block; ctx: Ctx }) {
   const props = b.props ?? {};
   const layout = props.layout === "full" || props.layout === "minimal" ? props.layout : "split";
   const img = str(props.imageUrl) ?? p.coverUrl ?? p.photos?.[0];
-  const headline = str(props.headline) ?? p.tagline ?? p.name;
   const sub = str(props.subheadline) ?? (str(props.headline) ? p.tagline : undefined) ?? p.bio?.split(/(?<=\.)\s/)[0];
   const label = str(props.buttonLabel) ?? ctx.cta?.label;
   const meta = (
@@ -372,14 +512,15 @@ function Hero({ b, ctx }: { b: Block; ctx: Ctx }) {
   const copy = (
     <div className="s-hero-copy">
       <p className="s-eyebrow">{p.name}</p>
-      <h1 className="s-h1">{headline}</h1>
-      {sub && <p className="s-sub">{sub}</p>}
+      <Txt ctx={ctx} b={b} k="headline" value={str(props.headline)} fallback={p.tagline ?? p.name} as="h1" className="s-h1" />
+      {(sub || ctx.edit) && <Txt ctx={ctx} b={b} k="subheadline" value={str(props.subheadline)} fallback={sub ?? "Add a line under the headline"} as="p" className="s-sub" multiline />}
       {meta}
-      {ctx.cta && label && <Link href={ctx.cta.href} className="s-btn">{label}</Link>}
+      {ctx.cta && label && <Link href={ctx.cta.href} className="s-btn"><Txt ctx={ctx} b={b} k="buttonLabel" value={str(props.buttonLabel)} fallback={ctx.cta.label} /></Link>}
     </div>
   );
+  const look = blockLook(b);
   return (
-    <section id={b.id} className={`s-hero s-hero-${layout} ${img ? "" : "s-hero-noimg"}`}>
+    <section id={b.id} className={`s-hero s-hero-${layout} ${img ? "" : "s-hero-noimg"} ${look.className}`} style={look.style}>
       {layout === "full" && img && (
         <>
           {/* eslint-disable-next-line @next/next/no-img-element */}

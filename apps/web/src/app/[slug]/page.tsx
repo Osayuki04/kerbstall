@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { SiteRenderer, type Block } from "@/components/site/SiteRenderer";
-import { loadBusiness } from "@/lib/site";
+import { SiteRenderer } from "@/components/site/SiteRenderer";
+import { loadBusiness, publishedDoc } from "@/lib/site";
 
 type Params = { slug: string };
 type Search = { ref?: string };
@@ -29,9 +29,6 @@ export default async function BusinessSite({ params, searchParams }: { params: P
   if (!data) notFound();
   const { profile: p, site } = data;
   const food = p.type === "food" || p.type === "products";
-  const blocks: Block[] = site.blocks?.length
-    ? (site.blocks as Block[])
-    : (site.sections ?? ["hero"]).map((t) => ({ id: t, type: t, enabled: true, props: t === "hero" && site.headline ? { headline: site.headline } : {} }));
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -49,7 +46,7 @@ export default async function BusinessSite({ params, searchParams }: { params: P
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <SiteRenderer
         profile={p}
-        doc={{ template: site.theme, brandColour: site.brandColour, blocks }}
+        doc={publishedDoc(site)}
         slug={slug}
         refParam={ref}
         showPoweredBy={site.showPoweredBy}
