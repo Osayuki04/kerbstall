@@ -81,10 +81,15 @@ export default function Start() {
             </div>
           </div>
           <div className="wide" style={{ marginTop: 56 }}>
-            <div className="hx-shot">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/marketing/site-sharplines.jpg" alt="Sharp Lines Barbers' website, made on Kerbstall" fetchPriority="high" />
-            </div>
+            <SiteShowcase
+              joined
+              sites={[
+                { slug: "ivyhair", name: "Ivy Hair Studio", trade: "Braids", template: "Soft" },
+                { slug: "sharplines", name: "Sharp Lines Barbers", trade: "Barber", template: "After dark" },
+                { slug: "mamats", name: "Mama T's Kitchen", trade: "Home cooking", template: "Bold" },
+                { slug: "crumbandco", name: "Crumb & Co", trade: "Bakery", template: "Classic" },
+              ]}
+            />
           </div>
         </section>
 
@@ -112,19 +117,11 @@ export default function Start() {
               <h2 id="websites-title" className="hx-h2">Your own website, live today.</h2>
               <p className="hx-sub">
                 Ten designs for every kind of business, with the sections and words already written. Add your photos and prices, click any text to change it,
-                and publish. Bookings, your shop and your reviews are built in. Click a site below to look around it.
+                and publish. Bookings, your shop and your reviews are built in. Click any site at the top of this page to look around it.
               </p>
             </div>
             <Link href="/start/setup" className="btn btn-primary">Build your website</Link>
           </div>
-          <SiteShowcase
-            sites={[
-              { slug: "ivyhair", name: "Ivy Hair Studio", trade: "Braids", template: "Soft" },
-              { slug: "sharplines", name: "Sharp Lines Barbers", trade: "Barber", template: "After dark" },
-              { slug: "mamats", name: "Mama T's Kitchen", trade: "Home cooking", template: "Bold" },
-              { slug: "crumbandco", name: "Crumb & Co", trade: "Bakery", template: "Classic" },
-            ]}
-          />
           <div className="hx-site-points">
             {[
               ["Designs for your trade", "Starters for hair, nails, barbers, tutors, photographers, food and shops."],

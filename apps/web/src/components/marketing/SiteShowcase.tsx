@@ -6,7 +6,8 @@ import { ArrowUpRight, X } from "lucide-react";
 export type ShowcaseSite = { slug: string; name: string; trade: string; template: string };
 
 /** Four real Kerbstall websites, each on a different template. Clicking one opens the whole live site in a pop-up. */
-export function SiteShowcase({ sites }: { sites: ShowcaseSite[] }) {
+/** "joined" puts the four together as one picture: no gaps, no corners, no captions. */
+export function SiteShowcase({ sites, joined = false }: { sites: ShowcaseSite[]; joined?: boolean }) {
   const [open, setOpen] = useState<ShowcaseSite | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
 
@@ -19,18 +20,20 @@ export function SiteShowcase({ sites }: { sites: ShowcaseSite[] }) {
 
   return (
     <>
-      <div className="sc">
+      <div className={joined ? "sc sc-joined" : "sc"}>
         {sites.map((s) => (
           <button key={s.slug} type="button" className="sc-card" onClick={() => setOpen(s)} aria-label={`See ${s.name}'s website`}>
             <span className="sc-shot">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={`/marketing/site-${s.slug}.jpg`} alt="" loading="lazy" />
-              <span className="sc-view">See the whole site</span>
+              {!joined && <span className="sc-view">See the whole site</span>}
             </span>
-            <span className="sc-meta">
-              <span className="heading">{s.name}</span>
-              <span className="small muted">{s.trade} · {s.template} template</span>
-            </span>
+            {!joined && (
+              <span className="sc-meta">
+                <span className="heading">{s.name}</span>
+                <span className="small muted">{s.trade} · {s.template} template</span>
+              </span>
+            )}
           </button>
         ))}
       </div>
