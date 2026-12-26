@@ -7,7 +7,7 @@ import { money } from "@/lib/format";
 export function BusinessCard({ b }: { b: Schemas["SearchServiceCard"] }) {
   const place = b.distanceLabel ?? b.area;
   return (
-    <Link href={`/${b.slug}`} className="biz" aria-label={`${b.name}, ${b.tagline ?? ""}`}>
+    <Link href={`/explore/${b.slug}`} className="biz" aria-label={`${b.name}, ${b.tagline ?? ""}`}>
       <div className="biz-photo">
         {b.coverUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
