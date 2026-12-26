@@ -181,3 +181,23 @@ The first style guide (`packages/ui-tokens`: forest green, cream, DM Sans) made 
 wellness brand and fought with people's own photos. It is replaced by `packages/design`: ink on white, Geist,
 hairlines instead of shadows, and colour only from photos, a business's own site colour and errors. The booking and
 checkout price sits in a black "ticket" bar so the amount is always in view. See [DESIGN.md](../DESIGN.md).
+
+## The site builder becomes a multi-page website builder (2026-12-26)
+
+The site builder is Kerbstall's main feature for student businesses, so it has to build a real website, not a
+profile page. Each site now has a home page plus its own pages (About, Services, Contact and so on, served at
+`/{business}/{page}`), each with its own sections. A site-wide style (font, background palette, corners and button
+style) sits on top of the template, and each section can set its own background (including a photo), spacing and
+alignment. The owner edits on the page itself: click a section to select it, click text to type over it, drag to
+reorder, undo and redo. Photos upload from the computer into a site photo library.
+
+- **One document, optional fields.** Pages, style and the photo library are optional fields on the existing draft and
+  published documents, so sites saved before still read, and the phone builder (which only edits the home page's
+  sections) keeps working: the API keeps what it does not send.
+- **Two extra pages on the free plan, nine on Pro.** Enough for Home, About and Contact on free. After a downgrade
+  the extra pages stay in the document but are not served, so upgrading again brings them back.
+- **Reserved page addresses.** `book`, `shop`, `drops` and the paths custom domains share with Kerbstall cannot be
+  page addresses.
+- **Section ids are unique across the whole site**, because they are anchors on the live page and keys in the editor.
+- **Choosing a template brings its look** (font, palette, corners) but keeps pages, sections, words and photos.
+  "Start again" replaces pages and sections and keeps photos.
