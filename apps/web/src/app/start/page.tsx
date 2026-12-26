@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { MarketingFooter } from "@/components/marketing/MarketingFooter";
 import { MarketingHeader } from "@/components/marketing/MarketingHeader";
 import { FeatureTabs } from "@/components/marketing/FeatureTabs";
+import { GetStarted } from "@/components/marketing/GetStarted";
 import { KeyFeatures } from "@/components/marketing/KeyFeatures";
 import { PricingPlans } from "@/components/marketing/PricingPlans";
 import { SiteShowcase } from "@/components/marketing/SiteShowcase";
@@ -10,7 +11,7 @@ import { demoPhoto } from "@/lib/photos";
 
 export const metadata: Metadata = {
   title: "Sell on Kerbstall",
-  description: "Bookings, a shop and your own website. On Pro, an agent answers your phone and takes bookings, and another runs your business on WhatsApp. Free to start.",
+  description: "Your own website, a phone that books customers while you sleep, and your whole business in one WhatsApp chat. Free to start.",
 };
 
 const STARTERS = [
@@ -80,8 +81,7 @@ export default function Start() {
           <div className="wide hx-hero-copy">
             <h1 id="hero-title" className="hx-display">Run your business on Kerbstall.</h1>
             <p className="hx-lede">
-              Bookings, a shop and a website with your name on it. On Pro, an agent answers your phone and takes bookings, and another runs your
-              business with you on WhatsApp. Free to start.
+              Your own website, a phone that books customers while you sleep, and your whole business in one WhatsApp chat. Free to start.
             </p>
             <div className="hx-close-actions">
               <Link href="/start/setup" className="btn btn-primary" data-testid="start-setup">List your business free</Link>
@@ -207,38 +207,7 @@ export default function Start() {
           <PricingPlans />
         </section>
 
-        <section className="wide hx-block" aria-labelledby="join">
-          <div className="hx-head">
-            <div className="stack gap-12">
-              <h2 id="join" className="hx-h2">Get started</h2>
-              <p className="hx-sub">Free to join. Pick how you want to use Kerbstall.</p>
-            </div>
-          </div>
-          <div className="hx-join">
-            <Link href="/sign-in?mode=sign-up" className="hx-join-card">
-              <div className="hx-join-photo">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={demoPhoto("prepbydami/cover.jpg")} alt="A meal prep bowl" loading="lazy" />
-              </div>
-              <div className="hx-join-copy">
-                <h3>Sign up as a customer</h3>
-                <p>Book haircuts, nails and tutoring, and order food and products from student businesses near you.</p>
-                <span className="btn btn-secondary">Create an account</span>
-              </div>
-            </Link>
-            <Link href="/start/setup" className="hx-join-card dark">
-              <div className="hx-join-photo">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={demoPhoto("fadefactory/1.jpg")} alt="A barber at work" loading="lazy" />
-              </div>
-              <div className="hx-join-copy">
-                <h3>List your business</h3>
-                <p>Take bookings and orders, get your own website and get paid to your bank. Set up in about five minutes.</p>
-                <span className="btn btn-inverse">List your business free</span>
-              </div>
-            </Link>
-          </div>
-        </section>
+        <GetStarted />
 
         <section className="wide hx-block hx-faq-wrap" aria-labelledby="faq">
           <h2 id="faq" className="hx-h2">Questions from businesses</h2>

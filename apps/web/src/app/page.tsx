@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { ArrowRight, Search } from "lucide-react";
 import { MarketingFooter } from "@/components/marketing/MarketingFooter";
 import { MarketingHeader } from "@/components/marketing/MarketingHeader";
+import { GetStarted } from "@/components/marketing/GetStarted";
 import { PhotoRail } from "@/components/marketing/PhotoRail";
 import { TopRated } from "@/components/marketing/TopRated";
 import { demoPhoto } from "@/lib/photos";
@@ -204,6 +205,8 @@ export default async function Home() {
             <Link href="/start/setup" className="btn btn-primary">List your business free</Link>
           </div>
         </section>
+
+        <GetStarted />
 
         <section className="wide hx-block hx-faq-wrap" aria-labelledby="faq">
           <div className="stack gap-12">
