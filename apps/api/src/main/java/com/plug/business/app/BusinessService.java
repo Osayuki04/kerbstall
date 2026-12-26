@@ -36,7 +36,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class BusinessService {
     static final Set<String> RESERVED_SLUGS = Set.of("admin", "api", "dashboard", "explore", "s", "login", "signup",
         "help", "about", "terms", "privacy", "app", "www", "verify", "business", "plug", "settings", "static", "_next",
-        "resolve", "search", "shop", "book", "orders", "bookings", "inbox", "account", "auth", "checkout", "poster", "og");
+        "resolve", "search", "shop", "book", "orders", "bookings", "inbox", "account", "auth", "checkout", "poster", "og",
+        "pricing", "start", "sign-in", "join", "pay", "reset-password", "forgot-password");
 
     public record CreateBusiness(String name, String type, String setup, List<String> categories, String country,
                                  String slug, String phone, String email) {}
